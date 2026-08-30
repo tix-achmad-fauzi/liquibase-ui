@@ -22,24 +22,8 @@ Before planning, read and apply the patterns from these skill files:
     - `.cursor/skills/design-patterns/SKILL.md` — Extensible design (Builder, Factory, Strategy,
       etc.) when relevant to the feature
 - **Conditionally load (when search or indexing is in scope):**
-    - `.cursor/skills/postgresql-pg-trgm/SKILL.md` — If the task involves fuzzy/typo-tolerant
-      text search, trigram similarity ranking, pg_trgm extension setup, or GIN/GiST indexes for
-      LIKE/ILIKE queries
-    - `.cursor/skills/spring-data-redis/SKILL.md` — If the task involves Redis integration,
-      caching (@Cacheable), pub/sub, distributed locks, RedisTemplate, or Lettuce client
-      configuration
-    - `.cursor/skills/i18n-localization/SKILL.md` — If the task involves i18n, translation
-      properties, `getTranslation()`, `LocaleChangeObserver`, locale switching, or RTL support
-    - `.cursor/skills/opentelemetry-spring-boot-starter/SKILL.md` — If the task involves
-      observability, tracing, metrics, logs, `otel.*` configuration, exporters, samplers, or
-      OpenTelemetry Spring Boot starter integration decisions
-    - `.cursor/skills/boot-ui/SKILL.md` — If the task involves BootUI integration, `/bootui` or
-      `/bootui/api/**` endpoints, `bootui.*` properties, BootUI MCP server setup, or advisor-scan
-      remediation workflows
-    - `.cursor/skills/resend/SKILL.md` — If the task involves Resend transactional/marketing email,
-      Java SDK integration, domain verification, templates, or webhook event handling
-    - `.cursor/skills/xendit/SKILL.md` — If the task involves Xendit subscription billing,
-      Invoice API integration, checkout URLs, or webhook callback handling
+    - `.cursor/skills/jacoco/SKILL.md` — If planning includes coverage gates, branch-coverage goals,
+      or reporting requirements
     - `.cursor/skills/index.json` — JavaFX skill catalog; if the task involves JavaFX UI (scenes,
       stages, FXML, CSS, bindings, controls, FX-thread concurrency, packaging, or desktop shell),
       load the matching `javafx-*` skills under `.cursor/skills/`

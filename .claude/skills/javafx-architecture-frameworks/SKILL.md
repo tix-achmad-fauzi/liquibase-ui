@@ -65,8 +65,8 @@ public final class DashboardViewModel {
 - Reach for MVP, MVVM, MVCI, or framework-backed shells when many views share state and navigation.
 - Keep one owner for navigation and service construction instead of letting controllers instantiate
   each other ad hoc.
-- Use `javafx-reactive-binding-state` for implementation details of reducers, streams, or
-  synchronized state pipelines.
+- For reducers, streams, or synchronized state pipelines, apply the same explicit state-ownership
+  rules from this skill and the core properties/bindings guidance.
 
 ## Gotchas
 

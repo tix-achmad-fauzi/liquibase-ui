@@ -22,24 +22,8 @@ Before planning, read and apply the patterns from these skill files:
     - `.claude/skills/design-patterns/SKILL.md` — Extensible design (Builder, Factory, Strategy,
       etc.) when relevant to the feature
 - **Conditionally load (when search or indexing is in scope):**
-    - `.claude/skills/postgresql-pg-trgm/SKILL.md` — If the task involves fuzzy/typo-tolerant
-      text search, trigram similarity ranking, pg_trgm extension setup, or GIN/GiST indexes for
-      LIKE/ILIKE queries
-    - `.claude/skills/spring-data-redis/SKILL.md` — If the task involves Redis integration,
-      caching (@Cacheable), pub/sub, distributed locks, RedisTemplate, or Lettuce client
-      configuration
-    - `.claude/skills/i18n-localization/SKILL.md` — If the task involves i18n, translation
-      properties, `getTranslation()`, `LocaleChangeObserver`, locale switching, or RTL support
-    - `.claude/skills/opentelemetry-spring-boot-starter/SKILL.md` — If the task involves
-      observability, tracing, metrics, logs, `otel.*` configuration, exporters, samplers, or
-      OpenTelemetry Spring Boot starter integration decisions
-    - `.claude/skills/boot-ui/SKILL.md` — If the task involves BootUI integration, `/bootui` or
-      `/bootui/api/**` endpoints, `bootui.*` properties, BootUI MCP server setup, or advisor-scan
-      remediation workflows
-    - `.claude/skills/resend/SKILL.md` — If the task involves Resend transactional/marketing email,
-      Java SDK integration, domain verification, templates, or webhook event handling
-    - `.claude/skills/xendit/SKILL.md` — If the task involves Xendit subscription billing,
-      Invoice API integration, checkout URLs, or webhook callback handling
+    - `.claude/skills/jacoco/SKILL.md` — If planning includes coverage gates, branch-coverage goals,
+      or reporting requirements
     - `.claude/skills/index.json` — JavaFX skill catalog; if the task involves JavaFX UI (scenes,
       stages, FXML, CSS, bindings, controls, FX-thread concurrency, packaging, or desktop shell),
       load the matching `javafx-*` skills under `.claude/skills/`

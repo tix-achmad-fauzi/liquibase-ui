@@ -25,27 +25,9 @@ Before reviewing, read and apply the patterns from these skill files:
     - `.cursor/skills/code-quality/SKILL.md` — Code review checklist, API contracts, null safety,
       exceptions, performance
     - `.cursor/skills/spring-boot/SKILL.md` — Spring Boot architecture and layer boundaries
-    - `.cursor/skills/jpa-patterns/SKILL.md` — JPA queries, transactions, N+1, lazy loading (for
-      Data layer review dimensions)
 - **Conditionally load (when search queries or trigram indexes are in scope):**
-    - `.cursor/skills/postgresql-pg-trgm/SKILL.md` — If the task involves fuzzy/typo-tolerant
-      text search, trigram similarity ranking, pg_trgm extension setup, or GIN/GiST indexes for
-      LIKE/ILIKE queries
-    - `.cursor/skills/spring-data-redis/SKILL.md` — If the task involves Redis integration,
-      caching (@Cacheable), pub/sub, distributed locks, RedisTemplate, or Lettuce client
-      configuration
-    - `.cursor/skills/i18n-localization/SKILL.md` — If the task involves i18n, translation
-      properties, `getTranslation()`, `LocaleChangeObserver`, locale switching, or RTL support
-    - `.cursor/skills/opentelemetry-spring-boot-starter/SKILL.md` — If the task involves
-      OpenTelemetry traces/metrics/logs, correlation IDs, `otel.*` config, instrumentations,
-      exporters, declarative or programmatic starter configuration
-    - `.cursor/skills/boot-ui/SKILL.md` — If the scope includes BootUI integration or behavior,
-      `/bootui` and `/bootui/api/**` routes, `bootui.*` safety/panel settings, or MCP/advisor
-      workflow implementation
-    - `.cursor/skills/resend/SKILL.md` — If the scope includes Resend clients, email send/batch
-      paths, idempotency keys, domain/From handling, or Resend webhook verification
-    - `.cursor/skills/xendit/SKILL.md` — If the scope includes XenditClient, BillingService,
-      invoice webhooks, callback token verification, or billing status sync
+    - `.cursor/skills/jacoco/SKILL.md` — If review scope includes coverage thresholds, branch gaps,
+      or JaCoCo report interpretation
     - `.cursor/skills/index.json` — JavaFX skill catalog; if the scope includes JavaFX UI (scenes,
       stages, FXML, CSS, bindings, controls, FX-thread concurrency, packaging, or desktop shell),
       load the matching `javafx-*` skills under `.cursor/skills/`

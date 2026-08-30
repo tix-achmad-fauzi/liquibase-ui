@@ -65,8 +65,8 @@ public class CounterView extends VBox {
 - Expose properties when other UI parts need to bind to them.
 - Prefer bindings for derived display values and listeners for side effects.
 - Keep domain logic out of event handlers when a presentation model would make the state clearer.
-- Use `javafx-reactive-binding-state` when the requirement moves beyond core properties into event
-  streams, reducers, or cross-client state synchronization.
+- When requirements move beyond core properties into event streams, reducers, or cross-client state
+  synchronization, keep a single state owner and clear update boundaries.
 
 ## Gotchas
 

@@ -80,8 +80,8 @@ public class LoaderView extends VBox {
 - Prefer `Task` for one-shot work and `Service` for restartable workflows.
 - Bind message and progress properties so the UI reflects worker state without manual polling.
 - Keep executor ownership explicit when the application manages many background operations.
-- Use `javafx-architecture-frameworks` for overall application service design and
-  `javafx-reactive-binding-state` for stream-based state pipelines.
+- Use `javafx-architecture-frameworks` for overall application service design and keep stream-based
+  state pipelines under one explicit owner.
 
 ## Gotchas
 

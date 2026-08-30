@@ -77,5 +77,5 @@ public class MainApp extends Application {
 
 - The `Stage` is only available in `start(Stage)`, not in `init()`.
 - UI changes must run on the JavaFX Application Thread.
-- `javafx-project-starter` is the right skill for generating a new app skeleton; this skill is for
-  lifecycle semantics and ownership boundaries inside an app.
+- This skill is for lifecycle semantics and ownership boundaries inside an app; pair it with
+  architecture/UI skills when you need broader application scaffolding guidance.

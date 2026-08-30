@@ -20,28 +20,10 @@ Before implementing, read and apply the patterns from these skill files:
     - `.cursor/skills/spring-boot/SKILL.md` — Spring Boot implementation patterns (controllers,
       services, configuration)
 - **Conditionally load (based on each task's scope in PLAN.md):**
-    - `.cursor/skills/jpa-patterns/SKILL.md` — If the task involves repositories, entities, queries,
-      or transactions
     - `.cursor/skills/design-patterns/SKILL.md` — If the task involves new components, factories, or
       extensible behavior
-    - `.cursor/skills/postgresql-pg-trgm/SKILL.md` — If the task involves fuzzy/typo-tolerant
-      text search, trigram similarity ranking, pg_trgm extension setup, or GIN/GiST indexes for
-      LIKE/ILIKE queries
-    - `.cursor/skills/spring-data-redis/SKILL.md` — If the task involves Redis integration,
-      caching (@Cacheable), pub/sub, distributed locks, RedisTemplate, or Lettuce client
-      configuration
-    - `.cursor/skills/i18n-localization/SKILL.md` — If the task involves i18n, translation
-      properties, `getTranslation()`, `LocaleChangeObserver`, locale switching, or RTL support
-    - `.cursor/skills/opentelemetry-spring-boot-starter/SKILL.md` — If the task involves
-      observability, tracing, metrics, logs, `otel.*` configuration, exporters, samplers, or
-      OpenTelemetry Spring Boot starter instrumentation tuning
-    - `.cursor/skills/boot-ui/SKILL.md` — If the task involves BootUI starter integration,
-      `/bootui` UI/API behavior, `bootui.*` configuration, MCP endpoint wiring, or advisor scan
-      fix-and-rescan flows
-    - `.cursor/skills/resend/SKILL.md` — If the task involves Resend email sending, Java SDK
-      (`com.resend`), domains/API keys, templates, batch/idempotency, or Resend webhooks (Svix)
-    - `.cursor/skills/xendit/SKILL.md` — If the task involves Xendit invoices, hosted checkout,
-      subscription billing, `x-callback-token` webhooks, or billing invoice sync
+    - `.cursor/skills/jacoco/SKILL.md` — If the task involves coverage targets, branch coverage, or
+      JaCoCo gate/config updates
     - `.cursor/skills/index.json` — JavaFX skill catalog; if the task involves JavaFX UI (scenes,
       stages, FXML, CSS, bindings, controls, FX-thread concurrency, packaging, or desktop shell),
       load the matching `javafx-*` skills under `.cursor/skills/`
