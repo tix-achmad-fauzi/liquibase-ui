@@ -3,15 +3,32 @@ package io.github.liquibaseui.core.domain.project;
 import java.util.Objects;
 import java.util.Optional;
 
-public record ConnectionEndpoint(String host, int port, String database, String jdbcUrlOverride) {
+public record ConnectionEndpoint(String host, int port, String database, String jdbcUrlOverride, String connectionString) {
+
+  public ConnectionEndpoint(String host, int port, String database, String jdbcUrlOverride) {
+    this(host, port, database, jdbcUrlOverride, null);
+  }
+
+  public static ConnectionEndpoint mongo(String connectionString, String database) {
+    return new ConnectionEndpoint(null, 0, database, null, connectionString);
+  }
 
   public ConnectionEndpoint {
-    host = normalized(host, "host");
-    if (port < 1 || port > 65_535) {
-      throw new IllegalArgumentException("port must be between 1 and 65535");
-    }
+    connectionString = optionalNormalized(connectionString);
     database = normalized(database, "database");
     jdbcUrlOverride = optionalNormalized(jdbcUrlOverride);
+
+    if (connectionString == null) {
+      host = normalized(host, "host");
+      if (port < 1 || port > 65_535) {
+        throw new IllegalArgumentException("port must be between 1 and 65535");
+      }
+    } else {
+      host = optionalNormalized(host);
+      if (port != 0 && (port < 1 || port > 65_535)) {
+        throw new IllegalArgumentException("port must be 0 or between 1 and 65535");
+      }
+    }
   }
 
   private static String normalized(String value, String fieldName) {
@@ -33,5 +50,13 @@ public record ConnectionEndpoint(String host, int port, String database, String 
 
   public Optional<String> jdbcUrlOverrideOptional() {
     return Optional.ofNullable(jdbcUrlOverride);
+  }
+
+  public Optional<String> connectionStringOptional() {
+    return Optional.ofNullable(connectionString);
+  }
+
+  public boolean supportsJdbc() {
+    return connectionString == null;
   }
 }

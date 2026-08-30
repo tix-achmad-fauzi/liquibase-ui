@@ -13,6 +13,14 @@ public interface DatabaseStateReader {
 
   List<HistoryEntry> history(ConnectionId connectionId, int limit);
 
+  default List<ChangesetStatus> status(ConnectionId connectionId, String trackingTableName) {
+    return status(connectionId);
+  }
+
+  default List<HistoryEntry> history(ConnectionId connectionId, int limit, String trackingTableName) {
+    return history(connectionId, limit);
+  }
+
   record ChangesetStatus(ChangesetKey key, Checksum checksum, ChangesetState state) {
   }
 

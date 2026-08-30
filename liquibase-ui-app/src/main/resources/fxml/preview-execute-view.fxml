@@ -2,6 +2,7 @@
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.TextArea?>
+<?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 <VBox xmlns="http://javafx.com/javafx/21"
@@ -9,10 +10,16 @@
       fx:controller="io.github.liquibaseui.app.view.PreviewExecuteController"
       spacing="10"
       styleClass="screen">
+    <Label fx:id="protectedBannerLabel" text="%preview.protectedBanner" styleClass="protected-banner"/>
     <Label text="%preview.title" styleClass="screen-title"/>
     <TextArea fx:id="previewTextArea" prefHeight="260.0" wrapText="false"/>
+    <Label text="%preview.confirmationHint"/>
+    <TextField fx:id="confirmationTextField" promptText="%preview.confirmationPrompt"/>
+    <Label text="%preview.overrideReason"/>
+    <TextArea fx:id="overrideReasonTextArea" prefHeight="80.0" wrapText="true"/>
     <HBox spacing="8">
         <Button text="%preview.copy"/>
         <Button text="%preview.save"/>
+        <Button fx:id="executeButton" text="%preview.execute"/>
     </HBox>
 </VBox>

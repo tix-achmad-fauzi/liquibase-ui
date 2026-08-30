@@ -4,6 +4,7 @@ import java.nio.file.Path;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 
 public record Project(
@@ -41,5 +42,12 @@ public record Project(
         throw new IllegalArgumentException("environment rank must be unique");
       }
     }
+  }
+
+  public Optional<Environment> findEnvironment(EnvironmentId environmentId) {
+    Objects.requireNonNull(environmentId, "environmentId is required");
+    return environments.stream()
+        .filter(value -> value.id().equals(environmentId))
+        .findFirst();
   }
 }

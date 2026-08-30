@@ -25,8 +25,13 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.jar.Attributes;
 import java.util.jar.JarFile;
 import java.util.jar.Manifest;
+import liquibase.Liquibase;
 
 public class FileSystemArtifactRegistry implements ArtifactRegistry {
+
+  private static final String PINNED_LIQUIBASE_VERSION = "4.32.0";
+  private static final String COMPATIBILITY_MISMATCH_PREFIX = "Extension Liquibase compatibility mismatch:";
+  private static final String COMPATIBILITY_UNKNOWN_PREFIX = "Extension Liquibase compatibility unknown:";
 
   private volatile RegistrySnapshot currentSnapshot = new RegistrySnapshot(List.of(), List.of());
   private final Map<ArtifactId, RuntimeEntry> runtimes = new ConcurrentHashMap<>();
@@ -53,7 +58,7 @@ public class FileSystemArtifactRegistry implements ArtifactRegistry {
         () -> new CoreException(ErrorCode.DRIVER_MISSING, "Driver artifact is missing: " + id.sha256())
     );
     if (!descriptor.valid()) {
-      throw new CoreException(ErrorCode.DRIVER_INVALID, descriptor.warning());
+      throw new CoreException(resolveErrorCode(descriptor), descriptor.warning());
     }
 
     RuntimeEntry entry = runtimes.computeIfAbsent(id, ignored -> new RuntimeEntry(createClassLoader(descriptor.file())));
@@ -119,6 +124,14 @@ public class FileSystemArtifactRegistry implements ArtifactRegistry {
               warning = "JDBC service descriptor is empty";
             }
           }
+        } else {
+          ExtensionCompatibility compatibility = evaluateExtensionCompatibility(manifest);
+          if (compatibility.status() == CompatibilityStatus.INCOMPATIBLE) {
+            valid = false;
+            warning = compatibility.message();
+          } else if (compatibility.status() == CompatibilityStatus.UNKNOWN) {
+            warning = compatibility.message();
+          }
         }
       }
 
@@ -171,6 +184,65 @@ public class FileSystemArtifactRegistry implements ArtifactRegistry {
     }
   }
 
+  private static ErrorCode resolveErrorCode(ArtifactDescriptor descriptor) {
+    if (descriptor.warning() != null && descriptor.warning().startsWith(COMPATIBILITY_MISMATCH_PREFIX)) {
+      return ErrorCode.EXTENSION_INCOMPATIBLE;
+    }
+    return ErrorCode.DRIVER_INVALID;
+  }
+
+  private static ExtensionCompatibility evaluateExtensionCompatibility(Manifest manifest) {
+    if (manifest == null) {
+      return new ExtensionCompatibility(
+          CompatibilityStatus.UNKNOWN,
+          COMPATIBILITY_UNKNOWN_PREFIX + " missing manifest metadata"
+      );
+    }
+    Attributes attributes = manifest.getMainAttributes();
+    String declaredVersion = firstNonBlank(
+        attributes.getValue("Liquibase-Core-Version"),
+        attributes.getValue("Liquibase-Version"),
+        attributes.getValue("Liquibase-Compatibility-Version")
+    );
+    if (declaredVersion == null) {
+      return new ExtensionCompatibility(
+          CompatibilityStatus.UNKNOWN,
+          COMPATIBILITY_UNKNOWN_PREFIX
+              + " expected manifest attribute Liquibase-Core-Version (or Liquibase-Version)"
+      );
+    }
+
+    String runtimeVersion = currentLiquibaseVersion();
+    if (declaredVersion.equals(runtimeVersion)) {
+      return new ExtensionCompatibility(CompatibilityStatus.COMPATIBLE, null);
+    }
+    return new ExtensionCompatibility(
+        CompatibilityStatus.INCOMPATIBLE,
+        COMPATIBILITY_MISMATCH_PREFIX + " requires " + declaredVersion + " but runtime is " + runtimeVersion
+    );
+  }
+
+  private static String firstNonBlank(String... values) {
+    for (String value : values) {
+      if (value == null) {
+        continue;
+      }
+      String trimmed = value.trim();
+      if (!trimmed.isEmpty()) {
+        return trimmed;
+      }
+    }
+    return null;
+  }
+
+  private static String currentLiquibaseVersion() {
+    String runtimeVersion = Liquibase.class.getPackage().getImplementationVersion();
+    if (runtimeVersion == null || runtimeVersion.isBlank()) {
+      return PINNED_LIQUIBASE_VERSION;
+    }
+    return runtimeVersion;
+  }
+
   private final class ArtifactRuntimeHandle implements ArtifactRuntime {
 
     private final ArtifactId id;
@@ -212,5 +284,14 @@ public class FileSystemArtifactRegistry implements ArtifactRegistry {
     private RuntimeEntry(URL artifactUrl) {
       this.classLoader = new IsolatedArtifactClassLoader(artifactUrl);
     }
+  }
+
+  private enum CompatibilityStatus {
+    COMPATIBLE,
+    INCOMPATIBLE,
+    UNKNOWN
+  }
+
+  private record ExtensionCompatibility(CompatibilityStatus status, String message) {
   }
 }

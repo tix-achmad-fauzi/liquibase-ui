@@ -4,5 +4,7 @@ public enum ChangesetState {
   NOT_DEPLOYED,
   PENDING,
   DEPLOYED,
-  FAILED
+  FAILED,
+  CHECKSUM_DRIFT,
+  BLOCKED_BY_GATE
 }

@@ -61,4 +61,31 @@ class LiquibaseDatabaseStateReaderTest {
     assertThat(entry.executedAt()).isEqualTo(now);
     assertThat(entry.executionMillis()).isEqualTo(1250L);
   }
+
+  @Test
+  void statusAndHistory_whenScopedTrackingTableUsed_callsScopedSuppliers() {
+    ConnectionId connectionId = ConnectionId.random();
+    LiquibaseDatabaseStateReader reader = new LiquibaseDatabaseStateReader(
+        id -> List.of(),
+        id -> List.of(),
+        (id, table) -> List.of(new DatabaseStateReader.ChangesetStatus(
+            new ChangesetKey(Path.of(table + ".yaml"), "demo", "1"),
+            new Checksum("LIQUIBASE", "8:abc"),
+            ChangesetState.DEPLOYED
+        )),
+        (id, table) -> List.of(new DatabaseStateReader.HistoryEntry(
+            "deploy-" + table,
+            Instant.parse("2026-08-30T00:00:00Z"),
+            1L,
+            new ChangesetKey(Path.of(table + ".yaml"), "demo", "1"),
+            new Checksum("LIQUIBASE", "8:abc")
+        ))
+    );
+
+    var scopedStatus = reader.status(connectionId, "DATABASECHANGELOG_DML");
+    var scopedHistory = reader.history(connectionId, 5, "DATABASECHANGELOG_DML");
+
+    assertThat(scopedStatus.getFirst().key().path().toString()).contains("DATABASECHANGELOG_DML");
+    assertThat(scopedHistory.getFirst().deploymentId()).isEqualTo("deploy-DATABASECHANGELOG_DML");
+  }
 }

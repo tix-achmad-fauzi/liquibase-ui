@@ -8,4 +8,8 @@ public interface MigrationEngine {
   String preview(OperationPlan plan);
 
   ExecutionResult execute(OperationPlan plan);
+
+  default ExecutionResult execute(OperationPlan plan, String observedFingerprint) {
+    return execute(plan);
+  }
 }

@@ -1,11 +1,54 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ListView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Priority?>
 <?import javafx.scene.layout.VBox?>
-<VBox xmlns="http://javafx.com/javafx/21"
+<HBox xmlns="http://javafx.com/javafx/21"
       xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="io.github.liquibaseui.app.view.ConnectionsViewController"
-      spacing="10"
+      spacing="12"
       styleClass="screen">
-    <Label text="%connections.title" styleClass="screen-title"/>
-    <Label fx:id="selectedConnectionLabel" text="%connections.selected"/>
-</VBox>
+    <VBox spacing="8" HBox.hgrow="ALWAYS">
+        <Label text="Connections" styleClass="screen-title"/>
+        <ListView fx:id="connectionListView" prefWidth="320.0" prefHeight="500.0" VBox.vgrow="ALWAYS"/>
+    </VBox>
+    <VBox spacing="10" HBox.hgrow="ALWAYS">
+        <Label text="Connection details" styleClass="screen-title"/>
+        <Label fx:id="selectedConnectionLabel"/>
+        <VBox fx:id="jdbcDetailPane" spacing="8">
+            <Label text="JDBC connection"/>
+            <GridPane hgap="8" vgap="8">
+                <columnConstraints>
+                    <ColumnConstraints percentWidth="35"/>
+                    <ColumnConstraints percentWidth="65"/>
+                </columnConstraints>
+                <Label text="Host" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
+                <TextField fx:id="jdbcHostField" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+                <Label text="Port" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
+                <TextField fx:id="jdbcPortField" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+                <Label text="Database" GridPane.columnIndex="0" GridPane.rowIndex="2"/>
+                <TextField fx:id="jdbcDatabaseField" GridPane.columnIndex="1" GridPane.rowIndex="2"/>
+            </GridPane>
+        </VBox>
+        <VBox fx:id="mongoDetailPane" spacing="8" managed="false" visible="false">
+            <Label text="MongoDB connection"/>
+            <GridPane hgap="8" vgap="8">
+                <columnConstraints>
+                    <ColumnConstraints percentWidth="35"/>
+                    <ColumnConstraints percentWidth="65"/>
+                </columnConstraints>
+                <Label text="Connection string" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
+                <TextField fx:id="mongoConnectionStringField" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+                <Label text="Database" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
+                <TextField fx:id="mongoDatabaseField" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+            </GridPane>
+        </VBox>
+        <Button fx:id="testConnectionButton" text="Test connection" onAction="#testConnection"/>
+        <Label fx:id="connectionStatusLabel" wrapText="true"/>
+    </VBox>
+</HBox>

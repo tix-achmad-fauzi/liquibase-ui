@@ -19,7 +19,12 @@ public class PreviewMigrationEngine implements MigrationEngine {
   @Override
   public String preview(OperationPlan plan) {
     Objects.requireNonNull(plan, "plan is required");
-    return previewSqlGenerator.generateUpdateSql(plan.connectionId());
+    return previewSqlGenerator.generateUpdateSql(
+        plan.connectionId(),
+        plan.type(),
+        plan.trackingTableName(),
+        plan.lockTableName()
+    );
   }
 
   @Override

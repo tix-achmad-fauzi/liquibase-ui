@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ListView?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Priority?>
+<?import javafx.scene.layout.VBox?>
+<HBox xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="io.github.liquibaseui.app.view.ChangelogsController"
+      spacing="12"
+      styleClass="screen">
+    <VBox spacing="8" styleClass="changelog-card" HBox.hgrow="ALWAYS">
+        <Label text="ddl/" styleClass="screen-title"/>
+        <Label text="Promotion-gated" styleClass="changelog-badge-gated"/>
+        <Label fx:id="ddlCardSubtitle"/>
+        <ListView fx:id="ddlListView" prefHeight="460.0" VBox.vgrow="ALWAYS"/>
+    </VBox>
+    <VBox spacing="8" styleClass="changelog-card" HBox.hgrow="ALWAYS">
+        <Label text="dml/" styleClass="screen-title"/>
+        <Label text="Free-running" styleClass="changelog-badge-free"/>
+        <Label fx:id="dmlCardSubtitle"/>
+        <ListView fx:id="dmlListView" prefHeight="460.0" VBox.vgrow="ALWAYS"/>
+    </VBox>
+</HBox>

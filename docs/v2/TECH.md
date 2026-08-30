@@ -231,35 +231,34 @@ Cell click → Liquibase history row + sanitized audit annotations.
 Embedded H2 at `~/.liquibase-ui/audit.mv.db`.
 
 ```sql
-audit_event (
-  event_id UUID PRIMARY KEY,
-  operation_id UUID NOT NULL,
-  event_sequence INT NOT NULL,
-  event_type VARCHAR NOT NULL,
-  occurred_at TIMESTAMP WITH TIME ZONE NOT NULL,
-  os_user VARCHAR NOT NULL,
-  project_id UUID NOT NULL,
-  project_name VARCHAR NOT NULL,
-  environment_id UUID NOT NULL,
-  environment_name VARCHAR NOT NULL,
-  connection_id UUID NOT NULL,
-  connection_name VARCHAR NOT NULL,
-  logical_database_id UUID NOT NULL,
-  operation_type VARCHAR NOT NULL,
-  changesets_json CLOB,
-  generated_sql CLOB,
-  sql_sha256 VARCHAR,
-  outcome VARCHAR,
-  error_code VARCHAR,
-  sanitized_error CLOB,
-  gate_evidence_json CLOB,
-  override_reason CLOB,
-  driver_sha256 VARCHAR,
-  extension_sha256_json CLOB,
-  application_version VARCHAR NOT NULL,
-  duration_ms BIGINT,
-  UNIQUE (operation_id, event_sequence)
-)
+audit_event
+( event_id UUID PRIMARY KEY,
+    operation_id UUID NOT NULL,
+    event_sequence INT NOT NULL,
+    event_type VARCHAR NOT NULL,
+    occurred_at TIMESTAMP WITH TIME ZONE NOT NULL,
+    os_user VARCHAR NOT NULL,
+    project_id UUID NOT NULL,
+    project_name VARCHAR NOT NULL,
+    environment_id UUID NOT NULL,
+    environment_name VARCHAR NOT NULL,
+    connection_id UUID NOT NULL,
+    connection_name VARCHAR NOT NULL,
+    logical_database_id UUID NOT NULL,
+    operation_type VARCHAR NOT NULL,
+    changesets_json CLOB,
+    generated_sql CLOB,
+    sql_sha256 VARCHAR,
+    outcome VARCHAR,
+    error_code VARCHAR,
+    sanitized_error CLOB,
+    gate_evidence_json CLOB,
+    override_reason CLOB,
+    driver_sha256 VARCHAR,
+    extension_sha256_json CLOB,
+    application_version VARCHAR NOT NULL,
+    duration_ms BIGINT,
+    UNIQUE (operation_id, event_sequence))
 ```
 
 `OPERATION_STARTED` MUST commit before Liquibase. Append-only API (insert + query).

@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
 import io.github.liquibaseui.core.domain.project.ArtifactId;
+import io.github.liquibaseui.core.domain.project.ArtifactBundleRef;
 import io.github.liquibaseui.core.domain.project.ChangelogRoots;
 import io.github.liquibaseui.core.domain.project.ConnectionEndpoint;
 import io.github.liquibaseui.core.domain.project.ConnectionId;
@@ -159,21 +160,18 @@ public class ProjectDescriptorRepository implements ProjectRepository {
 
     List<DatabaseConnection> connections = new ArrayList<>();
     for (DescriptorConnection connection : safeList(descriptor.connections)) {
+      EngineType engineType = EngineType.valueOf(connection.engine);
       DatabaseConnection mapped = new DatabaseConnection(
           new ConnectionId(UUID.fromString(connection.id)),
           connection.name,
           new EnvironmentId(UUID.fromString(connection.environmentId)),
           new LogicalDatabaseId(UUID.fromString(connection.logicalDatabaseId)),
-          EngineType.valueOf(connection.engine),
-          new ConnectionEndpoint(
-              connection.endpoint.host,
-              connection.endpoint.port,
-              connection.endpoint.database,
-              connection.endpoint.jdbcUrlOverride
-          ),
+          engineType,
+          toEndpoint(connection.endpoint, engineType),
           connection.username,
           new CredentialId(UUID.fromString(connection.credentialRef)),
-          new ArtifactId(connection.artifactRef.sha256, connection.artifactRef.mavenCoordinates)
+          new ArtifactId(connection.artifactRef.sha256, connection.artifactRef.mavenCoordinates),
+          toArtifactBundleRef(connection.artifactBundleRef)
       );
       connections.add(mapped);
     }
@@ -227,14 +225,20 @@ public class ProjectDescriptorRepository implements ProjectRepository {
       mapped.engine = connection.engine().name();
       mapped.endpoint = new DescriptorEndpoint();
       mapped.endpoint.host = connection.endpoint().host();
-      mapped.endpoint.port = connection.endpoint().port();
+      mapped.endpoint.port = connection.endpoint().supportsJdbc() ? connection.endpoint().port() : null;
       mapped.endpoint.database = connection.endpoint().database();
       mapped.endpoint.jdbcUrlOverride = connection.endpoint().jdbcUrlOverride();
+      mapped.endpoint.connectionString = connection.endpoint().connectionString();
       mapped.username = connection.username();
       mapped.credentialRef = connection.credentialRef().value().toString();
       mapped.artifactRef = new DescriptorArtifactRef();
       mapped.artifactRef.sha256 = connection.artifactRef().sha256();
       mapped.artifactRef.mavenCoordinates = connection.artifactRef().mavenCoordinates();
+      connection.artifactBundleRefOptional().ifPresent(bundle -> {
+        mapped.artifactBundleRef = new DescriptorArtifactBundleRef();
+        mapped.artifactBundleRef.extensionSha256 = bundle.extensionSha256();
+        mapped.artifactBundleRef.dependencySha256 = bundle.dependencySha256();
+      });
       descriptor.connections.add(mapped);
     }
 
@@ -243,6 +247,36 @@ public class ProjectDescriptorRepository implements ProjectRepository {
 
   private static <T> List<T> safeList(List<T> items) {
     return items == null ? List.of() : List.copyOf(items);
+  }
+
+  private static ConnectionEndpoint toEndpoint(DescriptorEndpoint endpoint, EngineType engineType) {
+    DescriptorEndpoint safeEndpoint = endpoint == null ? new DescriptorEndpoint() : endpoint;
+    int mappedPort = safeEndpoint.port == null ? 0 : safeEndpoint.port;
+    if (engineType.supportsJdbc()) {
+      return new ConnectionEndpoint(
+          safeEndpoint.host,
+          mappedPort,
+          safeEndpoint.database,
+          safeEndpoint.jdbcUrlOverride
+      );
+    }
+    return new ConnectionEndpoint(
+        safeEndpoint.host,
+        mappedPort,
+        safeEndpoint.database,
+        safeEndpoint.jdbcUrlOverride,
+        safeEndpoint.connectionString
+    );
+  }
+
+  private static ArtifactBundleRef toArtifactBundleRef(DescriptorArtifactBundleRef artifactBundleRef) {
+    if (artifactBundleRef == null) {
+      return null;
+    }
+    if (artifactBundleRef.extensionSha256 == null && safeList(artifactBundleRef.dependencySha256).isEmpty()) {
+      return null;
+    }
+    return new ArtifactBundleRef(artifactBundleRef.extensionSha256, safeList(artifactBundleRef.dependencySha256));
   }
 
   private static void validateDescriptorVersion(int schemaVersion) {
@@ -340,17 +374,24 @@ public class ProjectDescriptorRepository implements ProjectRepository {
     public String username;
     public String credentialRef;
     public DescriptorArtifactRef artifactRef = new DescriptorArtifactRef();
+    public DescriptorArtifactBundleRef artifactBundleRef;
   }
 
   static final class DescriptorEndpoint {
     public String host;
-    public int port;
+    public Integer port;
     public String database;
     public String jdbcUrlOverride;
+    public String connectionString;
   }
 
   static final class DescriptorArtifactRef {
     public String sha256;
     public String mavenCoordinates;
+  }
+
+  static final class DescriptorArtifactBundleRef {
+    public String extensionSha256;
+    public List<String> dependencySha256 = List.of();
   }
 }

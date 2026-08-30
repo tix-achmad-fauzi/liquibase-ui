@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ListView?>
+<?import javafx.scene.layout.VBox?>
+<VBox xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="io.github.liquibaseui.app.view.EnvironmentManagementController"
+      spacing="10"
+      styleClass="screen">
+    <Label text="%environment.title" styleClass="screen-title"/>
+    <Label text="%environment.reorderHint"/>
+    <ListView fx:id="environmentListView" prefHeight="220.0"/>
+    <CheckBox fx:id="protectedEnvironmentCheckBox" text="%environment.protectedFlag"/>
+    <Label fx:id="reorderWarningLabel" text="%environment.reorderWarning" styleClass="warning-text"/>
+</VBox>

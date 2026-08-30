@@ -42,6 +42,15 @@ class LiquibaseChangelogInspectorTest {
     assertThat(validation.valid()).isTrue();
   }
 
+  @Test
+  void findUnsafePromotionSemantics_whenNoRunAlwaysOrRunOnChange_returnsEmptyList() {
+    Path changelogRoot = resourcePath("changelog/master.yaml");
+
+    var unsafe = inspector.findUnsafePromotionSemantics(ConnectionId.random(), changelogRoot);
+
+    assertThat(unsafe).isEmpty();
+  }
+
   private static Path resourcePath(String resource) {
     URL url = LiquibaseChangelogInspectorTest.class.getClassLoader().getResource(resource);
     if (url == null) {

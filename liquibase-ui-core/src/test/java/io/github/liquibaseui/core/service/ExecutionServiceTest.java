@@ -7,6 +7,7 @@ import io.github.liquibaseui.core.domain.operation.ExecutionResult;
 import io.github.liquibaseui.core.domain.operation.OperationId;
 import io.github.liquibaseui.core.domain.operation.OperationPlan;
 import io.github.liquibaseui.core.domain.operation.OperationType;
+import io.github.liquibaseui.core.domain.operation.OperationFingerprint;
 import io.github.liquibaseui.core.domain.project.ConnectionId;
 import io.github.liquibaseui.core.error.CoreException;
 import io.github.liquibaseui.core.error.ErrorCode;
@@ -39,6 +40,77 @@ class ExecutionServiceTest {
   }
 
   @Test
+  void execute_whenPlanIsExpired_throwsPlanStaleError() {
+    ExecutionService service = new ExecutionService(
+        new SuccessfulMigrationEngine(),
+        new InMemoryAuditRepository(),
+        clock(),
+        () -> "tester",
+        new InMemoryConnectionOperationLock()
+    );
+    OperationPlan plan = new OperationPlan(
+        OperationId.random(),
+        ConnectionId.random(),
+        OperationType.DDL_UPDATE,
+        "SELECT 1;",
+        Instant.parse("2026-08-30T09:00:00Z")
+    );
+
+    assertThatThrownBy(() -> service.execute(plan, true))
+        .isInstanceOf(CoreException.class)
+        .extracting("code")
+        .isEqualTo(ErrorCode.PLAN_STALE);
+  }
+
+  @Test
+  void execute_whenFingerprintMismatch_throwsPlanStaleError() {
+    ExecutionService service = new ExecutionService(
+        new SuccessfulMigrationEngine(),
+        new InMemoryAuditRepository(),
+        clock(),
+        () -> "tester",
+        new InMemoryConnectionOperationLock()
+    );
+
+    assertThatThrownBy(() -> service.execute(samplePlan(), true, "invalid-fingerprint"))
+        .isInstanceOf(CoreException.class)
+        .extracting("code")
+        .isEqualTo(ErrorCode.PLAN_STALE);
+  }
+
+  @Test
+  void execute_whenOverrideReasonTooShort_throwsGateOverrideRequired() {
+    ExecutionService service = new ExecutionService(
+        new SuccessfulMigrationEngine(),
+        new InMemoryAuditRepository(),
+        clock(),
+        () -> "tester",
+        new InMemoryConnectionOperationLock()
+    );
+    OperationPlan original = samplePlan();
+    OperationPlan withShortReason = new OperationPlan(
+        original.id(),
+        original.connectionId(),
+        OperationType.DDL_PROMOTION,
+        original.previewSql(),
+        original.createdAt(),
+        original.expiresAt(),
+        original.fingerprint(),
+        original.previewOpened(),
+        original.protectedEnvironment(),
+        original.trackingTableName(),
+        original.lockTableName(),
+        "too short",
+        1
+    );
+
+    assertThatThrownBy(() -> service.execute(withShortReason, true))
+        .isInstanceOf(CoreException.class)
+        .extracting("code")
+        .isEqualTo(ErrorCode.GATE_OVERRIDE_REQUIRED);
+  }
+
+  @Test
   void execute_whenSuccessful_writesStartedAndTerminalAuditEvents() {
     InMemoryAuditRepository auditRepository = new InMemoryAuditRepository();
     ExecutionService service = new ExecutionService(
@@ -54,7 +126,7 @@ class ExecutionServiceTest {
     assertThat(result.success()).isTrue();
     assertThat(auditRepository.events).hasSize(2);
     assertThat(auditRepository.events.get(0).eventType()).isEqualTo("OPERATION_STARTED");
-    assertThat(auditRepository.events.get(1).eventType()).isEqualTo("OPERATION_TERMINAL");
+    assertThat(auditRepository.events.get(1).eventType()).isEqualTo("OPERATION_SUCCEEDED");
     assertThat(auditRepository.events.get(1).success()).isTrue();
   }
 
@@ -74,8 +146,58 @@ class ExecutionServiceTest {
         .hasMessageContaining("boom");
 
     assertThat(auditRepository.events).hasSize(2);
-    assertThat(auditRepository.events.get(1).eventType()).isEqualTo("OPERATION_TERMINAL");
+    assertThat(auditRepository.events.get(1).eventType()).isEqualTo("OPERATION_FAILED");
     assertThat(auditRepository.events.get(1).success()).isFalse();
+  }
+
+  @Test
+  void execute_whenReleaseLockAndUnprotected_allowsExecutionWithoutPreviewConfirmation() {
+    InMemoryAuditRepository auditRepository = new InMemoryAuditRepository();
+    ExecutionService service = new ExecutionService(
+        new SuccessfulMigrationEngine(),
+        auditRepository,
+        clock(),
+        () -> "tester",
+        new InMemoryConnectionOperationLock()
+    );
+
+    ExecutionResult result = service.execute(sampleReleaseLockPlan(false), false);
+
+    assertThat(result.success()).isTrue();
+    assertThat(auditRepository.events).hasSize(2);
+    assertThat(auditRepository.events.get(1).eventType()).isEqualTo("LOCK_RELEASED");
+  }
+
+  @Test
+  void execute_whenReleaseLockAndProtectedWithoutConfirmation_throwsGateOverrideRequired() {
+    ExecutionService service = new ExecutionService(
+        new SuccessfulMigrationEngine(),
+        new InMemoryAuditRepository(),
+        clock(),
+        () -> "tester",
+        new InMemoryConnectionOperationLock()
+    );
+
+    assertThatThrownBy(() -> service.execute(sampleReleaseLockPlan(true), false))
+        .isInstanceOf(CoreException.class)
+        .extracting("code")
+        .isEqualTo(ErrorCode.GATE_OVERRIDE_REQUIRED);
+  }
+
+  @Test
+  void execute_whenRollbackPreviewNotOpened_throwsValidationError() {
+    ExecutionService service = new ExecutionService(
+        new SuccessfulMigrationEngine(),
+        new InMemoryAuditRepository(),
+        clock(),
+        () -> "tester",
+        new InMemoryConnectionOperationLock()
+    );
+
+    assertThatThrownBy(() -> service.execute(sampleRollbackPlan(false), true))
+        .isInstanceOf(CoreException.class)
+        .extracting("code")
+        .isEqualTo(ErrorCode.VALIDATION_FAILED);
   }
 
   private static ClockPort clock() {
@@ -86,9 +208,53 @@ class ExecutionServiceTest {
     return new OperationPlan(
         OperationId.random(),
         ConnectionId.random(),
-        OperationType.UPDATE,
+        OperationType.DDL_UPDATE,
         "SELECT 1;",
-        Instant.parse("2026-08-30T10:00:00Z")
+        Instant.parse("2026-08-30T10:50:00Z")
+    );
+  }
+
+  private static OperationPlan sampleReleaseLockPlan(boolean protectedEnvironment) {
+    OperationId operationId = OperationId.random();
+    ConnectionId connectionId = ConnectionId.random();
+    Instant createdAt = Instant.parse("2026-08-30T10:50:00Z");
+    String previewSql = "LOCK RELEASE";
+    return new OperationPlan(
+        operationId,
+        connectionId,
+        OperationType.RELEASE_LOCK,
+        previewSql,
+        createdAt,
+        createdAt.plusSeconds(15 * 60),
+        OperationFingerprint.fromCore(operationId, connectionId, OperationType.RELEASE_LOCK, previewSql, createdAt).value(),
+        true,
+        protectedEnvironment,
+        OperationType.RELEASE_LOCK.trackingTable(),
+        OperationType.RELEASE_LOCK.lockTable(),
+        null,
+        0
+    );
+  }
+
+  private static OperationPlan sampleRollbackPlan(boolean previewOpened) {
+    OperationId operationId = OperationId.random();
+    ConnectionId connectionId = ConnectionId.random();
+    Instant createdAt = Instant.parse("2026-08-30T10:50:00Z");
+    String previewSql = "ROLLBACK SQL";
+    return new OperationPlan(
+        operationId,
+        connectionId,
+        OperationType.ROLLBACK_TAG,
+        previewSql,
+        createdAt,
+        createdAt.plusSeconds(15 * 60),
+        OperationFingerprint.fromCore(operationId, connectionId, OperationType.ROLLBACK_TAG, previewSql, createdAt).value(),
+        previewOpened,
+        false,
+        OperationType.ROLLBACK_TAG.trackingTable(),
+        OperationType.ROLLBACK_TAG.lockTable(),
+        null,
+        1
     );
   }
 

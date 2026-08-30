@@ -50,6 +50,17 @@ public class LiquibaseChangelogInspector implements ChangelogInspector {
     return List.copyOf(normalized);
   }
 
+  public List<ChangesetKey> findUnsafePromotionSemantics(ConnectionId connectionId, Path changelogRoot) {
+    DatabaseChangeLog databaseChangeLog = parseChangelog(changelogRoot);
+    List<ChangesetKey> unsafe = new ArrayList<>();
+    for (ChangeSet changeSet : databaseChangeLog.getChangeSets()) {
+      if (changeSet.isAlwaysRun() || changeSet.isRunOnChange()) {
+        unsafe.add(new ChangesetKey(Path.of(changeSet.getFilePath()), changeSet.getAuthor(), changeSet.getId()));
+      }
+    }
+    return List.copyOf(unsafe);
+  }
+
   private static DatabaseChangeLog parseChangelog(Path changelogRoot) {
     Path normalized = changelogRoot.toAbsolutePath().normalize();
     Path parent = normalized.getParent();
