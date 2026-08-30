@@ -1,0 +1,8 @@
+.screen {
+  -fx-padding: 16;
+}
+
+.screen-title {
+  -fx-font-size: 18px;
+  -fx-font-weight: bold;
+}

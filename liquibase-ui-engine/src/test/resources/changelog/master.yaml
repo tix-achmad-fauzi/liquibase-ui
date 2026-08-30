@@ -1,0 +1,7 @@
+databaseChangeLog:
+  - include:
+      file: first.xml
+  - include:
+      file: second.json
+  - include:
+      file: third.sql

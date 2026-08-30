@@ -1,0 +1,24 @@
+{
+  "databaseChangeLog": [
+    {
+      "changeSet": {
+        "id": "second",
+        "author": "demo",
+        "changes": [
+          {
+            "sql": {
+              "sql": "SELECT 2;"
+            }
+          }
+        ],
+        "rollback": [
+          {
+            "sql": {
+              "sql": "SELECT -2;"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
