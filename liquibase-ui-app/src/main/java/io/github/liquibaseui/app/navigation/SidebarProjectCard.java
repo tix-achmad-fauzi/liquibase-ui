@@ -1,6 +1,9 @@
 package io.github.liquibaseui.app.navigation;
 
 import io.github.liquibaseui.app.viewmodel.ProjectStateViewModel;
+import java.util.ResourceBundle;
+import javafx.beans.binding.Bindings;
+import javafx.beans.property.ReadOnlyBooleanProperty;
 import javafx.beans.property.ReadOnlyStringProperty;
 import javafx.geometry.Pos;
 import javafx.scene.control.Label;
@@ -14,11 +17,16 @@ public class SidebarProjectCard extends VBox {
   private final Label branchBadgeLabel = new Label("Branch");
   private final Label uncommittedBadgeLabel = new Label("Clean");
 
-  public SidebarProjectCard(ProjectStateViewModel stateViewModel, ReadOnlyStringProperty branchProperty) {
+  public SidebarProjectCard(
+      ProjectStateViewModel stateViewModel,
+      ReadOnlyStringProperty branchProperty,
+      ReadOnlyBooleanProperty projectOpenProperty,
+      ResourceBundle messages
+  ) {
     getStyleClass().add("sidebar-project-card");
     setSpacing(8);
 
-    Label sectionLabel = new Label("Current project");
+    Label sectionLabel = new Label(messages.getString("shell.projectCardTitle"));
     sectionLabel.getStyleClass().add("sidebar-project-card-title");
 
     projectNameLabel.getStyleClass().add("sidebar-project-name");
@@ -31,7 +39,16 @@ public class SidebarProjectCard extends VBox {
     }
     uncommittedBadgeLabel.getStyleClass().addAll("sidebar-badge", "sidebar-badge-clean");
 
-    projectNameLabel.textProperty().bind(stateViewModel.projectNameProperty());
+    projectNameLabel.textProperty().bind(Bindings.when(projectOpenProperty)
+        .then(stateViewModel.projectNameProperty())
+        .otherwise(messages.getString("shell.noProjectOpen")));
+    projectPathLabel.textProperty().bind(Bindings.when(projectOpenProperty)
+        .then(System.getProperty("user.dir", ""))
+        .otherwise(messages.getString("shell.projectPathPlaceholder")));
+    branchBadgeLabel.visibleProperty().bind(projectOpenProperty);
+    branchBadgeLabel.managedProperty().bind(branchBadgeLabel.visibleProperty());
+    uncommittedBadgeLabel.visibleProperty().bind(projectOpenProperty);
+    uncommittedBadgeLabel.managedProperty().bind(uncommittedBadgeLabel.visibleProperty());
 
     HBox badges = new HBox(6, branchBadgeLabel, uncommittedBadgeLabel);
     badges.setAlignment(Pos.CENTER_LEFT);

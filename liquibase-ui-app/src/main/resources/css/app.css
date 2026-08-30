@@ -99,6 +99,11 @@
   -fx-font-weight: bold;
 }
 
+.sidebar-project-name:disabled,
+.sidebar-project-path:disabled {
+  -fx-opacity: 0.7;
+}
+
 .sidebar-project-path {
   -fx-font-size: 11px;
   -fx-text-fill: #8fa1c5;
@@ -134,6 +139,12 @@
 
 .nav-item-active {
   -fx-background-color: #1f3158;
+}
+
+.nav-item:focused {
+  -fx-border-color: #7aa2ff;
+  -fx-border-width: 1;
+  -fx-border-radius: 8;
 }
 
 .nav-item-badge {
@@ -313,4 +324,62 @@
 
 .audit-outcome-failed {
   -fx-background-color: #fde7e7;
+}
+
+.first-launch-screen {
+  -fx-padding: 20;
+}
+
+.first-launch-empty-state {
+  -fx-max-width: 760;
+}
+
+.first-launch-icon {
+  -fx-font-size: 24px;
+  -fx-text-fill: #4a5568;
+}
+
+.first-launch-description {
+  -fx-text-fill: #4a5568;
+  -fx-max-width: 720;
+}
+
+.first-launch-steps {
+  -fx-max-width: 760;
+}
+
+.first-launch-step-card {
+  -fx-background-color: #f8faff;
+  -fx-border-color: #dbe2ef;
+  -fx-border-radius: 8;
+  -fx-background-radius: 8;
+  -fx-padding: 12;
+}
+
+.first-launch-step-badge {
+  -fx-background-color: #1f3158;
+  -fx-text-fill: #ffffff;
+  -fx-font-size: 11px;
+  -fx-font-weight: bold;
+  -fx-padding: 2 8 2 8;
+  -fx-background-radius: 999;
+}
+
+.first-launch-step-title {
+  -fx-font-size: 13px;
+  -fx-font-weight: bold;
+}
+
+.first-launch-actions {
+  -fx-max-width: 760;
+}
+
+.first-launch-primary-button {
+  -fx-background-color: #2357ff;
+  -fx-text-fill: #ffffff;
+}
+
+.first-launch-primary-button:focused {
+  -fx-border-color: #0b1324;
+  -fx-border-width: 1;
 }

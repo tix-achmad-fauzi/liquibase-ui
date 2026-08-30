@@ -34,5 +34,9 @@ class NavigationStructureTest {
     assertTrue(NavigationStructure.sections().stream()
         .flatMap(section -> section.destinations().stream())
         .allMatch(destination -> destination.subtitle() != null && !destination.subtitle().isBlank()));
+    assertTrue(NavigationStructure.sections().stream()
+        .flatMap(section -> section.destinations().stream())
+        .filter(destination -> destination == Destination.FIRST_LAUNCH)
+        .allMatch(destination -> destination.subtitle().contains("no drivers, no project")));
   }
 }

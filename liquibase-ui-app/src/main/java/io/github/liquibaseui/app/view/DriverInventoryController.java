@@ -1,5 +1,7 @@
 package io.github.liquibaseui.app.view;
 
+import io.github.liquibaseui.core.port.ArtifactRegistry;
+import java.nio.file.Path;
 import java.util.List;
 import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.collections.FXCollections;
@@ -12,6 +14,9 @@ import org.springframework.stereotype.Component;
 @Component
 public class DriverInventoryController {
 
+  private final ArtifactRegistry artifactRegistry;
+  private final Path appHomeDirectory;
+
   @FXML
   private Label driversDirectoryLabel;
   @FXML
@@ -21,25 +26,56 @@ public class DriverInventoryController {
   @FXML
   private TableView<DriverRow> inventoryTableView;
 
+  public DriverInventoryController(ArtifactRegistry artifactRegistry, Path appHomeDirectory) {
+    this.artifactRegistry = artifactRegistry;
+    this.appHomeDirectory = appHomeDirectory;
+  }
+
   @FXML
   public void initialize() {
-    driversDirectoryLabel.setText("~/.liquibase-ui/drivers");
-    extensionsDirectoryLabel.setText("~/.liquibase-ui/extensions");
+    driversDirectoryLabel.setText(appHomeDirectory.resolve("drivers").toString());
+    extensionsDirectoryLabel.setText(appHomeDirectory.resolve("extensions").toString());
     configureColumns();
     rescanDirectories();
   }
 
   @FXML
   public void rescanDirectories() {
-    inventoryTableView.setItems(FXCollections.observableArrayList(
-        new DriverRow("org.postgresql:postgresql:42.7.3", "driver", "loaded", "sha256-postgres"),
-        new DriverRow("org.liquibase.ext:liquibase-mongodb:4.32.0", "extension", "loaded", "sha256-liquibase-mongodb"),
-        new DriverRow("org.mongodb:mongodb-driver-sync:5.1.2", "dependency", "missing", "sha256-mongodb-driver")
-    ));
-    missingDriverBannerLabel.setText(
-        "DRIVER_MISSING: MongoDB bundle dependency not found.\n"
-            + "Install org.mongodb:mongodb-driver-sync:5.1.2 into ~/.liquibase-ui/drivers."
+    ArtifactRegistry.RegistrySnapshot snapshot = artifactRegistry.scan(
+        appHomeDirectory.resolve("drivers"),
+        appHomeDirectory.resolve("extensions")
     );
+
+    List<DriverRow> rows = new java.util.ArrayList<>();
+    snapshot.drivers().forEach(driver -> rows.add(new DriverRow(
+        driver.id().mavenCoordinates(),
+        "driver",
+        driver.valid() ? "loaded" : "invalid",
+        driver.id().sha256()
+    )));
+    snapshot.extensions().forEach(extension -> rows.add(new DriverRow(
+        extension.id().mavenCoordinates(),
+        "extension",
+        extension.valid() ? "loaded" : "invalid",
+        extension.id().sha256()
+    )));
+
+    inventoryTableView.setItems(FXCollections.observableArrayList(rows));
+
+    List<String> warnings = rows.isEmpty()
+        ? List.of("No drivers detected. Add a JDBC driver JAR to ~/.liquibase-ui/drivers.")
+        : snapshot.drivers().stream()
+            .filter(driver -> !driver.valid() || driver.warning() != null)
+            .map(driver -> driver.warning() == null ? "Unknown driver warning." : driver.warning())
+            .toList();
+    if (warnings.isEmpty()) {
+      missingDriverBannerLabel.setVisible(false);
+      missingDriverBannerLabel.setManaged(false);
+      missingDriverBannerLabel.setText("");
+      return;
+    }
+
+    missingDriverBannerLabel.setText(String.join("\n", warnings));
     missingDriverBannerLabel.setVisible(true);
     missingDriverBannerLabel.setManaged(true);
   }

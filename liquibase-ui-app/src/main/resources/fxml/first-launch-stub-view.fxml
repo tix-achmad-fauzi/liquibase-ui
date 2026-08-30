@@ -1,12 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<?import javafx.scene.control.Label?>
 <?import javafx.scene.layout.VBox?>
 <VBox xmlns="http://javafx.com/javafx/21"
       xmlns:fx="http://javafx.com/fxml/1"
-      fx:controller="io.github.liquibaseui.app.view.FirstLaunchController"
-      spacing="10"
       styleClass="screen">
-    <Label text="First launch" styleClass="screen-title"/>
-    <Label fx:id="firstLaunchMessageLabel" wrapText="true"/>
-    <Label fx:id="firstLaunchNextStepLabel" wrapText="true"/>
+    <fx:include source="first-launch-view.fxml"/>
 </VBox>

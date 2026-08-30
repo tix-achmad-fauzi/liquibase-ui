@@ -1,6 +1,7 @@
 package io.github.liquibaseui.app.bootstrap;
 
 import io.github.liquibaseui.app.navigation.NavigationShell;
+import io.github.liquibaseui.app.service.StartupStateService;
 import java.util.concurrent.ExecutorService;
 import javafx.application.Application;
 import javafx.application.Platform;
@@ -27,13 +28,18 @@ public class LiquibaseUiFxApplication extends Application {
   @Override
   public void start(Stage stage) {
     NavigationShell shell = context.getBean(NavigationShell.class);
+    StartupStateService startupStateService = context.getBean(StartupStateService.class);
     Scene scene = new Scene(shell, 1200, 800);
     stage.setTitle("Liquibase UI");
     stage.setScene(scene);
     stage.show();
 
     // Keep first frame responsive and run startup checks asynchronously.
-    executorService.submit(() -> Platform.runLater(shell::showProjectStartView));
+    Platform.runLater(shell::showProjectStartView);
+    executorService.submit(() -> {
+      boolean driversAvailable = startupStateService.scanDrivers();
+      Platform.runLater(() -> startupStateService.setDriversAvailable(driversAvailable));
+    });
   }
 
   @Override

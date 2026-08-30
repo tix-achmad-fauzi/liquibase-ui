@@ -29,7 +29,7 @@ public final class NavigationStructure {
     LOCKS("Locks", "Inspect and release Liquibase locks"),
     DRIVERS("Drivers", "Driver and extension inventory"),
     AUDIT_LOG("Audit log", "Operation timeline and exports"),
-    FIRST_LAUNCH("First launch", "Onboarding placeholder for v4");
+    FIRST_LAUNCH("First launch", "no drivers, no project - the state every new user starts in.");
 
     private final String title;
     private final String subtitle;

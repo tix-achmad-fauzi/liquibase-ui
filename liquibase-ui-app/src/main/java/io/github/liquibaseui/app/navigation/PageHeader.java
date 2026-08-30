@@ -11,6 +11,7 @@ public class PageHeader extends HBox {
 
   private final Label titleLabel = new Label();
   private final Label subtitleLabel = new Label();
+  private final Label selectorLabel = new Label("Logical database");
   private final ComboBox<String> logicalDatabaseSelector = new ComboBox<>();
 
   public PageHeader() {
@@ -22,10 +23,10 @@ public class PageHeader extends HBox {
     subtitleLabel.getStyleClass().add("page-subtitle");
     VBox textColumn = new VBox(4, titleLabel, subtitleLabel);
 
-    Label selectorLabel = new Label("Logical database");
     selectorLabel.getStyleClass().add("logical-db-label");
     logicalDatabaseSelector.getStyleClass().add("logical-db-selector");
     logicalDatabaseSelector.setPromptText("Select logical database");
+    logicalDatabaseSelector.setAccessibleText("Logical database selector");
     VBox selectorColumn = new VBox(4, selectorLabel, logicalDatabaseSelector);
     selectorColumn.setAlignment(Pos.CENTER_RIGHT);
 
@@ -44,5 +45,19 @@ public class PageHeader extends HBox {
 
   public ComboBox<String> logicalDatabaseSelector() {
     return logicalDatabaseSelector;
+  }
+
+  public void setProjectOpen(boolean projectOpen) {
+    logicalDatabaseSelector.setDisable(!projectOpen);
+    if (!projectOpen) {
+      logicalDatabaseSelector.getSelectionModel().clearSelection();
+      logicalDatabaseSelector.setPromptText("No logical database selected");
+      return;
+    }
+    logicalDatabaseSelector.setPromptText("Select logical database");
+  }
+
+  public void setLogicalDatabaseLabel(String value) {
+    selectorLabel.setText(value);
   }
 }

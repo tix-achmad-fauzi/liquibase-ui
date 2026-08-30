@@ -40,10 +40,10 @@ design review.
 
 ## Current implementation target
 
-**[docs/v3](./v3/)** — retrofit the JavaFX shell to mockups 1–9, plus MongoDB, rollback, and locks.
-First launch (mockup 10) ships in **[docs/v4](./v4/)**.
+**[docs/v4](./v4/)** — First launch (mockup 10), packaging, and public v1 ship.
 
-v1/v2 domain logic is largely complete; UI fidelity is tracked from v3 onward.
+v1/v2 domain logic and v3 shell retrofit provide the baseline; v4 adds distribution,
+accessibility/performance release gates, and OSS release artifacts.
 
 ## Build and test (current scaffold)
 
