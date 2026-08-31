@@ -8,75 +8,75 @@
 }
 
 .protected-banner {
-  -fx-background-color: #8b0000;
-  -fx-text-fill: white;
+  -fx-background-color: -color-protected-banner-bg;
+  -fx-text-fill: -color-protected-banner-text;
   -fx-padding: 8 10 8 10;
   -fx-font-weight: bold;
 }
 
 .warning-text {
-  -fx-text-fill: #b22222;
+  -fx-text-fill: -color-warning-text;
 }
 
 .matrix-cell-detail {
   -fx-font-family: "Monospaced";
   -fx-padding: 8;
-  -fx-background-color: #f8f8f8;
-  -fx-border-color: #d8d8d8;
+  -fx-background-color: -color-matrix-cell-bg;
+  -fx-border-color: -color-matrix-cell-border;
 }
 
 .matrix-state-not-deployed {
-  -fx-background-color: #f3f3f3;
+  -fx-background-color: -color-matrix-not-deployed-bg;
 }
 
 .matrix-state-pending {
-  -fx-background-color: #fff6db;
+  -fx-background-color: -color-matrix-pending-bg;
 }
 
 .matrix-state-deployed {
-  -fx-background-color: #e4f7e8;
+  -fx-background-color: -color-matrix-deployed-bg;
 }
 
 .matrix-state-failed {
-  -fx-background-color: #fde7e7;
+  -fx-background-color: -color-matrix-failed-bg;
 }
 
 .matrix-state-checksum-drift {
-  -fx-background-color: #ffdede;
+  -fx-background-color: -color-matrix-checksum-bg;
   -fx-font-weight: bold;
 }
 
 .matrix-state-blocked-by-gate {
-  -fx-background-color: #ffe8cc;
+  -fx-background-color: -color-matrix-blocked-bg;
 }
 
 .matrix-state-unavailable {
-  -fx-background-color: #ececec;
-  -fx-text-fill: #666666;
+  -fx-background-color: -color-matrix-unavailable-bg;
+  -fx-text-fill: -color-matrix-unavailable-text;
 }
 
 .app-shell {
-  -fx-background-color: #f5f7fb;
+  -fx-background-color: -color-app-shell-bg;
 }
 
 .app-sidebar {
-  -fx-background-color: #0b1324;
+  -fx-background-color: -color-app-sidebar-bg;
   -fx-pref-width: 280;
 }
 
 .sidebar-product-title {
-  -fx-text-fill: #ffffff;
+  -fx-text-fill: -color-sidebar-product-title-text;
   -fx-font-size: 16px;
   -fx-font-weight: bold;
 }
 
 .sidebar-product-subtitle {
-  -fx-text-fill: #a8b3cf;
+  -fx-text-fill: -color-sidebar-product-subtitle-text;
   -fx-font-size: 12px;
 }
 
 .sidebar-project-card {
-  -fx-background-color: #141f36;
+  -fx-background-color: -color-sidebar-card-bg;
   -fx-background-radius: 8;
   -fx-padding: 10;
 }
@@ -87,12 +87,12 @@
 .sidebar-section-title,
 .vault-status-text,
 .nav-item-text {
-  -fx-text-fill: #d7e0f5;
+  -fx-text-fill: -color-sidebar-text;
 }
 
 .sidebar-project-card-title {
   -fx-font-size: 11px;
-  -fx-text-fill: #a8b3cf;
+  -fx-text-fill: -color-sidebar-card-title-text;
 }
 
 .sidebar-project-name {
@@ -106,28 +106,29 @@
 
 .sidebar-project-path {
   -fx-font-size: 11px;
-  -fx-text-fill: #8fa1c5;
+  -fx-text-fill: -color-sidebar-path-text;
 }
 
 .sidebar-badge {
   -fx-padding: 2 6 2 6;
   -fx-background-radius: 999;
   -fx-font-size: 10px;
+  -fx-font-weight: bold;
 }
 
 .sidebar-badge-branch {
-  -fx-background-color: #1f3f72;
-  -fx-text-fill: #cfe3ff;
+  -fx-background-color: -color-badge-branch-bg;
+  -fx-text-fill: -color-badge-branch-text;
 }
 
-.sidebar-badge-clean {
-  -fx-background-color: #1d5134;
-  -fx-text-fill: #d7ffe4;
+.sidebar-badge-uncommitted {
+  -fx-background-color: -color-badge-uncommitted-bg;
+  -fx-text-fill: -color-badge-uncommitted-text;
 }
 
 .sidebar-section-title {
   -fx-font-size: 11px;
-  -fx-text-fill: #92a0be;
+  -fx-text-fill: -color-sidebar-section-title-text;
 }
 
 .nav-item {
@@ -138,11 +139,11 @@
 }
 
 .nav-item-active {
-  -fx-background-color: #1f3158;
+  -fx-background-color: -color-nav-item-active-bg;
 }
 
 .nav-item:focused {
-  -fx-border-color: #7aa2ff;
+  -fx-border-color: -color-nav-item-focus-border;
   -fx-border-width: 1;
   -fx-border-radius: 8;
 }
@@ -151,6 +152,7 @@
   -fx-font-size: 10px;
   -fx-padding: 1 6 1 6;
   -fx-background-radius: 999;
+  -fx-font-weight: bold;
 }
 
 .nav-item-badge-default {
@@ -158,13 +160,13 @@
 }
 
 .nav-item-badge-promote {
-  -fx-background-color: #2357ff;
-  -fx-text-fill: #ffffff;
+  -fx-background-color: -color-nav-badge-promote-bg;
+  -fx-text-fill: -color-nav-badge-promote-text;
 }
 
 .nav-item-badge-warning {
-  -fx-background-color: #f28d35;
-  -fx-text-fill: #111111;
+  -fx-background-color: -color-nav-badge-warning-bg;
+  -fx-text-fill: -color-nav-badge-warning-text;
 }
 
 .sidebar-vault-footer {
@@ -172,15 +174,15 @@
 }
 
 .vault-status-dot {
-  -fx-text-fill: #36d399;
+  -fx-text-fill: -color-vault-dot-text;
 }
 
 .main-area {
-  -fx-background-color: #f5f7fb;
+  -fx-background-color: -color-main-area-bg;
 }
 
 .page-header {
-  -fx-background-color: #ffffff;
+  -fx-background-color: -color-page-header-bg;
   -fx-padding: 12;
   -fx-background-radius: 8;
 }
@@ -191,12 +193,12 @@
 }
 
 .page-subtitle {
-  -fx-text-fill: #4a5568;
+  -fx-text-fill: -color-page-subtitle-text;
 }
 
 .logical-db-label {
   -fx-font-size: 11px;
-  -fx-text-fill: #4a5568;
+  -fx-text-fill: -color-logical-db-label-text;
 }
 
 .logical-db-selector {
@@ -204,18 +206,18 @@
 }
 
 .page-content {
-  -fx-background-color: #ffffff;
+  -fx-background-color: -color-page-content-bg;
   -fx-background-radius: 8;
   -fx-padding: 16;
 }
 
 .page-placeholder {
   -fx-font-size: 14px;
-  -fx-text-fill: #4a5568;
+  -fx-text-fill: -color-page-placeholder-text;
 }
 
 .overview-card-cell {
-  -fx-background-color: #f8faff;
+  -fx-background-color: -color-overview-card-bg;
   -fx-padding: 8;
 }
 
@@ -223,35 +225,37 @@
   -fx-background-radius: 999;
   -fx-padding: 4 8 4 8;
   -fx-font-size: 11px;
+  -fx-text-fill: -color-page-subtitle-text;
+  -fx-font-weight: bold;
 }
 
 .overview-legend-deployed {
-  -fx-background-color: #e4f7e8;
+  -fx-background-color: -color-overview-legend-deployed-bg;
 }
 
 .overview-legend-pending {
-  -fx-background-color: #fff6db;
+  -fx-background-color: -color-overview-legend-pending-bg;
 }
 
 .overview-legend-not-deployed {
-  -fx-background-color: #f3f3f3;
+  -fx-background-color: -color-overview-legend-not-deployed-bg;
 }
 
 .overview-legend-failed {
-  -fx-background-color: #fde7e7;
+  -fx-background-color: -color-overview-legend-failed-bg;
 }
 
 .overview-legend-checksum-drift {
-  -fx-background-color: #ffdede;
+  -fx-background-color: -color-overview-legend-checksum-bg;
 }
 
 .overview-legend-blocked-by-gate {
-  -fx-background-color: #ffe8cc;
+  -fx-background-color: -color-overview-legend-blocked-bg;
 }
 
 .changelog-card {
-  -fx-background-color: #ffffff;
-  -fx-border-color: #dbe2ef;
+  -fx-background-color: -color-changelog-card-bg;
+  -fx-border-color: -color-changelog-card-border;
   -fx-border-radius: 8;
   -fx-background-radius: 8;
   -fx-padding: 10;
@@ -269,13 +273,13 @@
 }
 
 .changelog-badge-gated {
-  -fx-background-color: #e8f0ff;
-  -fx-text-fill: #1d4ed8;
+  -fx-background-color: -color-changelog-badge-gated-bg;
+  -fx-text-fill: -color-changelog-badge-gated-text;
 }
 
 .changelog-badge-free {
-  -fx-background-color: #e7f8ee;
-  -fx-text-fill: #0f7a3f;
+  -fx-background-color: -color-changelog-badge-free-bg;
+  -fx-text-fill: -color-changelog-badge-free-text;
 }
 
 .promote-gate-cell {
@@ -283,11 +287,11 @@
 }
 
 .promote-gate-pass {
-  -fx-background-color: #e7f8ee;
+  -fx-background-color: -color-promote-gate-pass-bg;
 }
 
 .promote-gate-blocked {
-  -fx-background-color: #fde7e7;
+  -fx-background-color: -color-promote-gate-blocked-bg;
 }
 
 .rollback-row-cell {
@@ -295,7 +299,7 @@
 }
 
 .rollback-row-warning {
-  -fx-background-color: #fde7e7;
+  -fx-background-color: -color-rollback-warning-bg;
 }
 
 .connection-row-cell {
@@ -303,11 +307,11 @@
 }
 
 .connection-row-ok {
-  -fx-background-color: #e7f8ee;
+  -fx-background-color: -color-connection-ok-bg;
 }
 
 .connection-row-warn {
-  -fx-background-color: #fff6db;
+  -fx-background-color: -color-connection-warn-bg;
 }
 
 .audit-summary-cell {
@@ -315,15 +319,15 @@
 }
 
 .audit-outcome-preview {
-  -fx-background-color: #e8f0ff;
+  -fx-background-color: -color-audit-preview-bg;
 }
 
 .audit-outcome-success {
-  -fx-background-color: #e7f8ee;
+  -fx-background-color: -color-audit-success-bg;
 }
 
 .audit-outcome-failed {
-  -fx-background-color: #fde7e7;
+  -fx-background-color: -color-audit-failed-bg;
 }
 
 .first-launch-screen {
@@ -336,11 +340,11 @@
 
 .first-launch-icon {
   -fx-font-size: 24px;
-  -fx-text-fill: #4a5568;
+  -fx-text-fill: -color-first-launch-icon-text;
 }
 
 .first-launch-description {
-  -fx-text-fill: #4a5568;
+  -fx-text-fill: -color-first-launch-description-text;
   -fx-max-width: 720;
 }
 
@@ -349,16 +353,16 @@
 }
 
 .first-launch-step-card {
-  -fx-background-color: #f8faff;
-  -fx-border-color: #dbe2ef;
+  -fx-background-color: -color-first-launch-step-card-bg;
+  -fx-border-color: -color-first-launch-step-card-border;
   -fx-border-radius: 8;
   -fx-background-radius: 8;
   -fx-padding: 12;
 }
 
 .first-launch-step-badge {
-  -fx-background-color: #1f3158;
-  -fx-text-fill: #ffffff;
+  -fx-background-color: -color-first-launch-step-badge-bg;
+  -fx-text-fill: -color-first-launch-step-badge-text;
   -fx-font-size: 11px;
   -fx-font-weight: bold;
   -fx-padding: 2 8 2 8;
@@ -375,11 +379,11 @@
 }
 
 .first-launch-primary-button {
-  -fx-background-color: #2357ff;
-  -fx-text-fill: #ffffff;
+  -fx-background-color: -color-first-launch-primary-bg;
+  -fx-text-fill: -color-first-launch-primary-text;
 }
 
 .first-launch-primary-button:focused {
-  -fx-border-color: #0b1324;
+  -fx-border-color: -color-first-launch-primary-focus-border;
   -fx-border-width: 1;
 }

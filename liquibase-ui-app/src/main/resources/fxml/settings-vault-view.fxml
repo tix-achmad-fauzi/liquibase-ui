@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.CheckBox?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 <VBox xmlns="http://javafx.com/javafx/21"
       xmlns:fx="http://javafx.com/fxml/1"
@@ -8,4 +10,9 @@
       styleClass="screen">
     <Label text="%settings.title" styleClass="screen-title"/>
     <Label fx:id="vaultStateLabel" text="%settings.vault"/>
+    <HBox spacing="8">
+        <Label text="%settings.theme"/>
+        <CheckBox fx:id="darkThemeToggle" text="%settings.theme.toggle" onAction="#toggleThemeAction"/>
+        <Label fx:id="activeThemeLabel"/>
+    </HBox>
 </VBox>

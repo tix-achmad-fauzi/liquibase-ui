@@ -16,6 +16,6 @@
     <ListView fx:id="dmlChangesetListView" prefHeight="420.0" VBox.vgrow="ALWAYS"/>
     <HBox spacing="8">
         <Button text="Open preview" onAction="#openPreview"/>
-        <Button fx:id="runButton" text="Run selected (0)"/>
+        <Button fx:id="runButton" text="Run selected (0)" onAction="#runAction"/>
     </HBox>
 </VBox>

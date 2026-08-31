@@ -73,6 +73,9 @@
                 text="%firstlaunch.openProject"
                 styleClass="first-launch-primary-button"
                 onAction="#openProjectAction"/>
+        <Button fx:id="importPropertiesButton"
+                text="%firstlaunch.importProperties"
+                onAction="#importLiquibasePropertiesAction"/>
         <Button text="%firstlaunch.rescanDrivers" onAction="#rescanDriversAction"/>
     </HBox>
 </VBox>

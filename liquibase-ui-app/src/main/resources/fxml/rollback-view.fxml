@@ -18,6 +18,6 @@
     <Label fx:id="rollbackHonestyFooterLabel" wrapText="true"/>
     <HBox spacing="8">
         <Button text="Open preview" onAction="#openPreview"/>
-        <Button fx:id="executeRollbackButton" text="Execute rollback"/>
+        <Button fx:id="executeRollbackButton" text="Execute rollback" onAction="#executeRollbackAction"/>
     </HBox>
 </VBox>

@@ -17,8 +17,9 @@
     <Label text="Promotion gates"/>
     <ListView fx:id="gateListView" prefHeight="220.0" VBox.vgrow="ALWAYS"/>
     <Label fx:id="gateSummaryLabel"/>
+    <Label fx:id="approvalStatusLabel" text="Approval not required" styleClass="changelog-badge-gated"/>
     <HBox spacing="8">
         <Button text="Open preview" onAction="#openPreview"/>
-        <Button fx:id="executeButton" text="Execute promote DDL"/>
+        <Button fx:id="executeButton" text="Execute promote DDL" onAction="#executePromoteAction"/>
     </HBox>
 </VBox>

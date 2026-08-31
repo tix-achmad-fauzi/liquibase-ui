@@ -245,4 +245,9 @@ public class H2AuditRepository implements AuditRepository {
     }
     return absolute;
   }
+
+  @Override
+  public String sourceId() {
+    return "local-h2";
+  }
 }

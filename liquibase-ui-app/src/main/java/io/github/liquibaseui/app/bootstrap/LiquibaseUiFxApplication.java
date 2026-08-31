@@ -2,6 +2,7 @@ package io.github.liquibaseui.app.bootstrap;
 
 import io.github.liquibaseui.app.navigation.NavigationShell;
 import io.github.liquibaseui.app.service.StartupStateService;
+import io.github.liquibaseui.app.service.ThemeService;
 import java.util.concurrent.ExecutorService;
 import javafx.application.Application;
 import javafx.application.Platform;
@@ -15,6 +16,7 @@ public class LiquibaseUiFxApplication extends Application {
 
   private ConfigurableApplicationContext context;
   private ExecutorService executorService;
+  private ThemeService themeService;
 
   @Override
   public void init() {
@@ -23,6 +25,7 @@ public class LiquibaseUiFxApplication extends Application {
         .headless(false)
         .run();
     executorService = context.getBean(ExecutorService.class);
+    themeService = context.getBean(ThemeService.class);
   }
 
   @Override
@@ -30,6 +33,7 @@ public class LiquibaseUiFxApplication extends Application {
     NavigationShell shell = context.getBean(NavigationShell.class);
     StartupStateService startupStateService = context.getBean(StartupStateService.class);
     Scene scene = new Scene(shell, 1200, 800);
+    themeService.applyInitialTheme(scene);
     stage.setTitle("Liquibase UI");
     stage.setScene(scene);
     stage.show();

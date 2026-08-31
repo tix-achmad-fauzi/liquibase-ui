@@ -50,13 +50,16 @@ public class ChangelogsController {
       if (!getStyleClass().contains("changelog-entry-cell")) {
         getStyleClass().add("changelog-entry-cell");
       }
+      String extensionBadge = item.extensionChangeType() ? " | badge: extension" : "";
       setText("#" + item.order()
           + " " + item.sourcePath()
           + " :: " + item.author()
           + "::" + item.changesetId()
+          + " | type: " + item.changeType()
           + " | rollback: " + item.rollback()
           + " | contexts: " + item.contexts()
-          + " | labels: " + item.labels());
+          + " | labels: " + item.labels()
+          + extensionBadge);
     }
   }
 }

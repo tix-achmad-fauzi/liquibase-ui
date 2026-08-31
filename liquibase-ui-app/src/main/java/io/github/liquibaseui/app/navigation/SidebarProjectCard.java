@@ -1,10 +1,10 @@
 package io.github.liquibaseui.app.navigation;
 
 import io.github.liquibaseui.app.viewmodel.ProjectStateViewModel;
+import java.text.MessageFormat;
 import java.util.ResourceBundle;
 import javafx.beans.binding.Bindings;
 import javafx.beans.property.ReadOnlyBooleanProperty;
-import javafx.beans.property.ReadOnlyStringProperty;
 import javafx.geometry.Pos;
 import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;
@@ -14,12 +14,11 @@ public class SidebarProjectCard extends VBox {
 
   private final Label projectNameLabel = new Label();
   private final Label projectPathLabel = new Label();
-  private final Label branchBadgeLabel = new Label("Branch");
-  private final Label uncommittedBadgeLabel = new Label("Clean");
+  private final Label branchBadgeLabel = new Label();
+  private final Label uncommittedBadgeLabel = new Label();
 
   public SidebarProjectCard(
       ProjectStateViewModel stateViewModel,
-      ReadOnlyStringProperty branchProperty,
       ReadOnlyBooleanProperty projectOpenProperty,
       ResourceBundle messages
   ) {
@@ -34,10 +33,15 @@ public class SidebarProjectCard extends VBox {
     projectPathLabel.setText(System.getProperty("user.dir", ""));
 
     branchBadgeLabel.getStyleClass().addAll("sidebar-badge", "sidebar-badge-branch");
-    if (branchProperty != null) {
-      branchBadgeLabel.textProperty().bind(branchProperty);
-    }
-    uncommittedBadgeLabel.getStyleClass().addAll("sidebar-badge", "sidebar-badge-clean");
+    branchBadgeLabel.textProperty().bind(stateViewModel.gitBranchProperty());
+    uncommittedBadgeLabel.getStyleClass().addAll("sidebar-badge", "sidebar-badge-uncommitted");
+    uncommittedBadgeLabel.textProperty().bind(Bindings.createStringBinding(
+        () -> MessageFormat.format(
+            messages.getString("shell.uncommittedBadge"),
+            stateViewModel.gitUncommittedCountProperty().get()
+        ),
+        stateViewModel.gitUncommittedCountProperty()
+    ));
 
     projectNameLabel.textProperty().bind(Bindings.when(projectOpenProperty)
         .then(stateViewModel.projectNameProperty())
@@ -45,9 +49,9 @@ public class SidebarProjectCard extends VBox {
     projectPathLabel.textProperty().bind(Bindings.when(projectOpenProperty)
         .then(System.getProperty("user.dir", ""))
         .otherwise(messages.getString("shell.projectPathPlaceholder")));
-    branchBadgeLabel.visibleProperty().bind(projectOpenProperty);
+    branchBadgeLabel.visibleProperty().bind(projectOpenProperty.and(stateViewModel.gitBranchVisibleProperty()));
     branchBadgeLabel.managedProperty().bind(branchBadgeLabel.visibleProperty());
-    uncommittedBadgeLabel.visibleProperty().bind(projectOpenProperty);
+    uncommittedBadgeLabel.visibleProperty().bind(projectOpenProperty.and(stateViewModel.gitUncommittedVisibleProperty()));
     uncommittedBadgeLabel.managedProperty().bind(uncommittedBadgeLabel.visibleProperty());
 
     HBox badges = new HBox(6, branchBadgeLabel, uncommittedBadgeLabel);

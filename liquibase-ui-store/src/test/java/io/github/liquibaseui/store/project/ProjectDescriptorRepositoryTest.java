@@ -131,6 +131,65 @@ class ProjectDescriptorRepositoryTest {
   }
 
   @Test
+  void saveAndLoad_whenSshTunnelConfigured_roundTripsTunnelProfile() throws Exception {
+    Path appHome = tempDir.resolve("app-home");
+    Path root = tempDir.resolve("workspace");
+    ProjectDescriptorRepository repository = new ProjectDescriptorRepository(appHome);
+
+    Environment environment = new Environment(EnvironmentId.random(), "dev", new EnvironmentRank(1), false);
+    LogicalDatabase logicalDatabase = new LogicalDatabase(
+        LogicalDatabaseId.random(),
+        "orders",
+        new ChangelogRoots(Path.of("db/orders/ddl/changelog.yaml"), null)
+    );
+    DatabaseConnection connection = new DatabaseConnection(
+        ConnectionId.random(),
+        "orders-dev",
+        environment.id(),
+        logicalDatabase.id(),
+        EngineType.POSTGRESQL,
+        new ConnectionEndpoint("localhost", 5432, "orders", "jdbc:postgresql://localhost:5432/orders"),
+        "orders_app",
+        CredentialId.random(),
+        new ArtifactId("sha256-demo", "org.postgresql:postgresql:42.7.3"),
+        null,
+        new DatabaseConnection.SshTunnelProfile(
+            "bastion.internal",
+            22,
+            "deploy",
+            "/Users/test/.ssh/id_rsa",
+            "localhost",
+            5432,
+            15432
+        )
+    );
+
+    Project project = new Project(
+        ProjectId.random(),
+        "Sample project",
+        1,
+        root,
+        List.of(environment),
+        List.of(logicalDatabase),
+        List.of(connection)
+    );
+
+    repository.save(project);
+    Project loaded = repository.load(root).orElseThrow();
+
+    DatabaseConnection loadedConnection = loaded.connections().getFirst();
+    assertThat(loadedConnection.sshTunnelProfileOptional()).isPresent();
+    assertThat(loadedConnection.sshTunnelProfileOptional().orElseThrow().sshHost()).isEqualTo("bastion.internal");
+    assertThat(loadedConnection.sshTunnelProfileOptional().orElseThrow().remotePort()).isEqualTo(5432);
+    assertThat(loadedConnection.sshTunnelProfileOptional().orElseThrow().localPort()).isEqualTo(15432);
+
+    String descriptor = Files.readString(root.resolve("liquibase-ui.yaml"));
+    assertThat(descriptor).contains("sshTunnel:");
+    assertThat(descriptor).contains("sshHost: \"bastion.internal\"");
+    assertThat(descriptor).contains("remotePort: 5432");
+  }
+
+  @Test
   void load_whenDescriptorContainsSecretLikeKey_rejectsFile() throws Exception {
     Path root = tempDir.resolve("workspace");
     Files.createDirectories(root);
@@ -235,5 +294,91 @@ class ProjectDescriptorRepositoryTest {
     assertThatThrownBy(() -> repository.load(root))
         .isInstanceOf(IllegalArgumentException.class)
         .hasMessageContaining("different from DDL");
+  }
+
+  @Test
+  void importLiquibaseProperties_whenValidFile_bootstrapsProjectAndSkipsSecrets() throws Exception {
+    Path appHome = tempDir.resolve("app-home");
+    Path root = tempDir.resolve("workspace");
+    Files.createDirectories(root);
+    Path properties = root.resolve("liquibase.properties");
+    Files.writeString(
+        properties,
+        """
+        url=jdbc:postgresql://localhost:5432/orders
+        username=orders_app
+        changeLogFile=db/orders/ddl/changelog.yaml
+        password=super-secret
+        logLevel=debug
+        """
+    );
+
+    ProjectDescriptorRepository repository = new ProjectDescriptorRepository(appHome);
+    var result = repository.importLiquibaseProperties(root, properties);
+
+    assertThat(result.project().logicalDatabases()).hasSize(1);
+    assertThat(result.project().connections()).hasSize(1);
+    assertThat(result.project().connections().getFirst().username()).isEqualTo("orders_app");
+    assertThat(result.project().connections().getFirst().engine()).isEqualTo(EngineType.POSTGRESQL);
+    assertThat(result.unsupportedKeys()).contains("logLevel");
+    assertThat(result.skippedSecretKeys()).contains("password");
+
+    String descriptor = Files.readString(root.resolve("liquibase-ui.yaml"));
+    assertThat(descriptor).doesNotContain("password");
+    assertThat(descriptor).doesNotContain("super-secret");
+  }
+
+  @Test
+  void importLiquibaseProperties_whenPartialFileProvided_usesSafeDefaults() throws Exception {
+    Path appHome = tempDir.resolve("app-home");
+    Path root = tempDir.resolve("workspace");
+    Files.createDirectories(root);
+    Path properties = root.resolve("liquibase.properties");
+    Files.writeString(properties, "url=jdbc:mysql://localhost:3306/orders\n");
+
+    ProjectDescriptorRepository repository = new ProjectDescriptorRepository(appHome);
+    var result = repository.importLiquibaseProperties(root, properties);
+
+    assertThat(result.project().logicalDatabases()).hasSize(1);
+    assertThat(result.project().connections()).hasSize(1);
+    assertThat(result.project().connections().getFirst().username()).isEqualTo("liquibase");
+    assertThat(result.project().connections().getFirst().engine()).isEqualTo(EngineType.MYSQL);
+    assertThat(result.unsupportedKeys()).isEmpty();
+    assertThat(result.skippedSecretKeys()).isEmpty();
+  }
+
+  @Test
+  void importLiquibaseProperties_whenSqlServerUrlProvided_detectsSqlServerEngine() throws Exception {
+    Path appHome = tempDir.resolve("app-home");
+    Path root = tempDir.resolve("workspace-sqlserver");
+    Files.createDirectories(root);
+    Path properties = root.resolve("liquibase.properties");
+    Files.writeString(properties, "url=jdbc:sqlserver://localhost:1433;databaseName=orders\nusername=sa\n");
+
+    ProjectDescriptorRepository repository = new ProjectDescriptorRepository(appHome);
+    var result = repository.importLiquibaseProperties(root, properties);
+
+    assertThat(result.project().connections()).hasSize(1);
+    assertThat(result.project().connections().getFirst().engine()).isEqualTo(EngineType.SQLSERVER);
+    assertThat(result.project().connections().getFirst().endpoint().host()).isEqualTo("localhost");
+  }
+
+  @Test
+  void importLiquibaseProperties_whenSqliteUrlProvided_usesJdbcUrlOnlyEndpoint() throws Exception {
+    Path appHome = tempDir.resolve("app-home");
+    Path root = tempDir.resolve("workspace-sqlite");
+    Files.createDirectories(root);
+    Path properties = root.resolve("liquibase.properties");
+    Files.writeString(properties, "url=jdbc:sqlite:build/demo.db\nusername=demo\n");
+
+    ProjectDescriptorRepository repository = new ProjectDescriptorRepository(appHome);
+    var result = repository.importLiquibaseProperties(root, properties);
+
+    assertThat(result.project().connections()).hasSize(1);
+    assertThat(result.project().connections().getFirst().engine()).isEqualTo(EngineType.SQLITE);
+    assertThat(result.project().connections().getFirst().endpoint().host()).isNull();
+    assertThat(result.project().connections().getFirst().endpoint().port()).isZero();
+    assertThat(result.project().connections().getFirst().endpoint().jdbcUrlOverrideOptional())
+        .contains("jdbc:sqlite:build/demo.db");
   }
 }

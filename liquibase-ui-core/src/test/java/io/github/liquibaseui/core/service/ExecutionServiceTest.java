@@ -11,6 +11,7 @@ import io.github.liquibaseui.core.domain.operation.OperationFingerprint;
 import io.github.liquibaseui.core.domain.project.ConnectionId;
 import io.github.liquibaseui.core.error.CoreException;
 import io.github.liquibaseui.core.error.ErrorCode;
+import io.github.liquibaseui.core.port.ApprovalPolicy;
 import io.github.liquibaseui.core.port.AuditRepository;
 import io.github.liquibaseui.core.port.ClockPort;
 import io.github.liquibaseui.core.port.ConnectionOperationLock;
@@ -30,7 +31,8 @@ class ExecutionServiceTest {
         new InMemoryAuditRepository(),
         clock(),
         () -> "tester",
-        new InMemoryConnectionOperationLock()
+        new InMemoryConnectionOperationLock(),
+        ApprovalPolicy.allowAll()
     );
 
     assertThatThrownBy(() -> service.execute(samplePlan(), false))
@@ -46,7 +48,8 @@ class ExecutionServiceTest {
         new InMemoryAuditRepository(),
         clock(),
         () -> "tester",
-        new InMemoryConnectionOperationLock()
+        new InMemoryConnectionOperationLock(),
+        ApprovalPolicy.allowAll()
     );
     OperationPlan plan = new OperationPlan(
         OperationId.random(),
@@ -69,7 +72,8 @@ class ExecutionServiceTest {
         new InMemoryAuditRepository(),
         clock(),
         () -> "tester",
-        new InMemoryConnectionOperationLock()
+        new InMemoryConnectionOperationLock(),
+        ApprovalPolicy.allowAll()
     );
 
     assertThatThrownBy(() -> service.execute(samplePlan(), true, "invalid-fingerprint"))
@@ -79,13 +83,48 @@ class ExecutionServiceTest {
   }
 
   @Test
+  void execute_whenApprovalDenied_throwsGateOverrideRequired() {
+    ExecutionService service = new ExecutionService(
+        new SuccessfulMigrationEngine(),
+        new InMemoryAuditRepository(),
+        clock(),
+        () -> "tester",
+        new InMemoryConnectionOperationLock(),
+        plan -> ApprovalPolicy.ApprovalDecision.denied("Awaiting approval from release manager")
+    );
+
+    assertThatThrownBy(() -> service.execute(samplePlan(), true))
+        .isInstanceOf(CoreException.class)
+        .extracting("code")
+        .isEqualTo(ErrorCode.GATE_OVERRIDE_REQUIRED);
+  }
+
+  @Test
+  void execute_whenApprovalDeniedAndFingerprintInvalid_reportsApprovalBeforeFingerprint() {
+    ExecutionService service = new ExecutionService(
+        new SuccessfulMigrationEngine(),
+        new InMemoryAuditRepository(),
+        clock(),
+        () -> "tester",
+        new InMemoryConnectionOperationLock(),
+        plan -> ApprovalPolicy.ApprovalDecision.denied("Awaiting approval from release manager")
+    );
+
+    assertThatThrownBy(() -> service.execute(samplePlan(), true, "wrong"))
+        .isInstanceOf(CoreException.class)
+        .extracting("code")
+        .isEqualTo(ErrorCode.GATE_OVERRIDE_REQUIRED);
+  }
+
+  @Test
   void execute_whenOverrideReasonTooShort_throwsGateOverrideRequired() {
     ExecutionService service = new ExecutionService(
         new SuccessfulMigrationEngine(),
         new InMemoryAuditRepository(),
         clock(),
         () -> "tester",
-        new InMemoryConnectionOperationLock()
+        new InMemoryConnectionOperationLock(),
+        ApprovalPolicy.allowAll()
     );
     OperationPlan original = samplePlan();
     OperationPlan withShortReason = new OperationPlan(
@@ -118,7 +157,8 @@ class ExecutionServiceTest {
         auditRepository,
         clock(),
         () -> "tester",
-        new InMemoryConnectionOperationLock()
+        new InMemoryConnectionOperationLock(),
+        ApprovalPolicy.allowAll()
     );
 
     ExecutionResult result = service.execute(samplePlan(), true);
@@ -138,7 +178,8 @@ class ExecutionServiceTest {
         auditRepository,
         clock(),
         () -> "tester",
-        new InMemoryConnectionOperationLock()
+        new InMemoryConnectionOperationLock(),
+        ApprovalPolicy.allowAll()
     );
 
     assertThatThrownBy(() -> service.execute(samplePlan(), true))
@@ -158,7 +199,8 @@ class ExecutionServiceTest {
         auditRepository,
         clock(),
         () -> "tester",
-        new InMemoryConnectionOperationLock()
+        new InMemoryConnectionOperationLock(),
+        ApprovalPolicy.allowAll()
     );
 
     ExecutionResult result = service.execute(sampleReleaseLockPlan(false), false);
@@ -175,7 +217,8 @@ class ExecutionServiceTest {
         new InMemoryAuditRepository(),
         clock(),
         () -> "tester",
-        new InMemoryConnectionOperationLock()
+        new InMemoryConnectionOperationLock(),
+        ApprovalPolicy.allowAll()
     );
 
     assertThatThrownBy(() -> service.execute(sampleReleaseLockPlan(true), false))
@@ -191,7 +234,8 @@ class ExecutionServiceTest {
         new InMemoryAuditRepository(),
         clock(),
         () -> "tester",
-        new InMemoryConnectionOperationLock()
+        new InMemoryConnectionOperationLock(),
+        ApprovalPolicy.allowAll()
     );
 
     assertThatThrownBy(() -> service.execute(sampleRollbackPlan(false), true))

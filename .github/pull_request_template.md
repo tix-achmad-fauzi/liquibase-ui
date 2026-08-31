@@ -10,4 +10,5 @@ Describe what changed and why.
 - [ ] No secrets added
 - [ ] JDBC drivers are not bundled
 - [ ] UI strings added to `messages_en.properties` when applicable
+- [ ] Persistent UI changes include updated mockup PNG under `docs/mockups/`, or link to ADR documenting an explicit exception
 - [ ] Trademark disclaimer requirements preserved

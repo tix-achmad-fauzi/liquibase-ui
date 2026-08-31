@@ -1,9 +1,11 @@
 package io.github.liquibaseui.app.view;
 
+import io.github.liquibaseui.app.service.DirtyTreeConfirmationService;
 import io.github.liquibaseui.app.viewmodel.ProjectStateViewModel;
 import io.github.liquibaseui.app.viewmodel.ProjectStateViewModel.GateRowView;
 import io.github.liquibaseui.core.domain.changelog.ChangesetKey;
 import io.github.liquibaseui.core.domain.operation.PromotionGateResult;
+import io.github.liquibaseui.core.port.ApprovalPolicy;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -18,6 +20,7 @@ import org.springframework.stereotype.Component;
 public class PromoteDdlController {
 
   private final ProjectStateViewModel stateViewModel;
+  private final DirtyTreeConfirmationService dirtyTreeConfirmationService;
 
   @FXML
   private Label protectedBannerLabel;
@@ -28,10 +31,17 @@ public class PromoteDdlController {
   @FXML
   private Label gateSummaryLabel;
   @FXML
+  private Label approvalStatusLabel;
+  @FXML
   private Button executeButton;
 
-  public PromoteDdlController(ProjectStateViewModel stateViewModel) {
+  public PromoteDdlController(
+      ProjectStateViewModel stateViewModel,
+      DirtyTreeConfirmationService dirtyTreeConfirmationService
+  ) {
     this.stateViewModel = Objects.requireNonNull(stateViewModel, "stateViewModel is required");
+    this.dirtyTreeConfirmationService =
+        Objects.requireNonNull(dirtyTreeConfirmationService, "dirtyTreeConfirmationService is required");
   }
 
   @FXML
@@ -54,6 +64,7 @@ public class PromoteDdlController {
     gateListView.setItems(stateViewModel.promoteGateRows());
     gateListView.setCellFactory(list -> new GateRowCell());
     gateSummaryLabel.textProperty().bind(stateViewModel.promoteSummaryProperty());
+    approvalStatusLabel.textProperty().bind(stateViewModel.approvalStatusProperty());
     executeButton.disableProperty().bind(stateViewModel.executionEnabledProperty().not());
   }
 
@@ -62,9 +73,22 @@ public class PromoteDdlController {
     stateViewModel.markPreviewOpened();
   }
 
+  @FXML
+  public void executePromoteAction() {
+    if (!dirtyTreeConfirmationService.confirmBeforeExecute()) {
+      return;
+    }
+    stateViewModel.setStatus("Executing promote DDL");
+  }
+
   public void setGateResult(PromotionGateResult result) {
     Objects.requireNonNull(result, "result is required");
     stateViewModel.setPromoteGateRows(toRows(result.evidence()));
+  }
+
+  public void setApprovalDecision(ApprovalPolicy.ApprovalDecision decision) {
+    Objects.requireNonNull(decision, "decision is required");
+    stateViewModel.setApprovalState(decision.approved(), decision.reason());
   }
 
   private static List<GateRowView> toRows(Map<ChangesetKey, String> evidence) {

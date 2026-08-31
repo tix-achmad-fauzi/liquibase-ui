@@ -17,6 +17,10 @@ public interface AuditRepository {
     throw new UnsupportedOperationException("list(limit) is not implemented by this repository");
   }
 
+  default String sourceId() {
+    return "unspecified";
+  }
+
   record AuditEvent(
       OperationId operationId,
       ConnectionId connectionId,

@@ -82,6 +82,33 @@ class OverviewServiceTest {
     assertThat(snapshot.rows().get(3).cellsByEnvironment().get("stage").state()).isEqualTo("FAILED");
   }
 
+  @Test
+  void snapshot_whenLiveStatusesChange_recomputesStateWithoutLocalCache() {
+    OverviewService service = new OverviewService(() -> Instant.parse("2026-08-30T12:00:00Z"));
+    Environment dev = new Environment(EnvironmentId.random(), "dev", new EnvironmentRank(1), false);
+    NormalizedChangeset changeset = changeset("20", "8:same");
+
+    MatrixSnapshot first = service.snapshot(
+        "orders",
+        List.of(changeset),
+        List.of(dev),
+        Map.of(dev.id(), List.of()),
+        Map.of(),
+        Map.of()
+    );
+    MatrixSnapshot second = service.snapshot(
+        "orders",
+        List.of(changeset),
+        List.of(dev),
+        Map.of(dev.id(), List.of(status("20", "8:same"))),
+        Map.of(),
+        Map.of()
+    );
+
+    assertThat(first.rows().getFirst().cellsByEnvironment().get("dev").state()).isEqualTo("PENDING");
+    assertThat(second.rows().getFirst().cellsByEnvironment().get("dev").state()).isEqualTo("DEPLOYED");
+  }
+
   private static NormalizedChangeset changeset(String id, String checksum) {
     return new NormalizedChangeset(
         Integer.parseInt(id),

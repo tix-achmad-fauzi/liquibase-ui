@@ -1,5 +1,6 @@
 package io.github.liquibaseui.app.service;
 
+import io.github.liquibaseui.app.navigation.NavigationStructure;
 import io.github.liquibaseui.app.navigation.NavigationStructure.Destination;
 import io.github.liquibaseui.core.port.ArtifactRegistry;
 import java.nio.file.Path;
@@ -16,7 +17,9 @@ public class StartupStateService {
   private final Path appHomeDirectory;
   private final ReadOnlyBooleanWrapper projectOpen = new ReadOnlyBooleanWrapper(false);
   private final ReadOnlyBooleanWrapper driversAvailable = new ReadOnlyBooleanWrapper(false);
-  private final ReadOnlyObjectWrapper<Destination> destination = new ReadOnlyObjectWrapper<>(Destination.FIRST_LAUNCH);
+  private final ReadOnlyObjectWrapper<Destination> destination = new ReadOnlyObjectWrapper<>(
+      NavigationStructure.defaultWhenProjectClosed()
+  );
 
   public StartupStateService(ArtifactRegistry artifactRegistry, Path appHomeDirectory) {
     this.artifactRegistry = artifactRegistry;
@@ -73,9 +76,9 @@ public class StartupStateService {
 
   private void refreshDestination() {
     if (!projectOpen.get()) {
-      destination.set(Destination.FIRST_LAUNCH);
+      destination.set(NavigationStructure.defaultWhenProjectClosed());
       return;
     }
-    destination.set(Destination.OVERVIEW);
+    destination.set(NavigationStructure.defaultWhenProjectOpened());
   }
 }

@@ -11,10 +11,12 @@ import io.github.liquibaseui.core.domain.changelog.NormalizedChangeset;
 import io.github.liquibaseui.core.domain.operation.OperationId;
 import io.github.liquibaseui.core.domain.project.ConnectionId;
 import io.github.liquibaseui.core.port.AuditRepository;
+import io.github.liquibaseui.core.port.GitStatusPort;
 import java.nio.file.Path;
 import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 
@@ -280,5 +282,29 @@ class ProjectStateViewModelTest {
     viewModel.setAuditEvents(List.of(event));
 
     assertEquals("PREVIEW", viewModel.auditRows().getFirst().outcome());
+  }
+
+  @Test
+  void gitStatus_whenBranchAndUncommittedChangesPresent_exposesVisibleBadges() {
+    ProjectStateViewModel viewModel = new ProjectStateViewModel();
+
+    viewModel.setGitStatus(new GitStatusPort.GitStatus(Optional.of("main"), 2, true));
+
+    assertEquals("main", viewModel.gitBranchProperty().get());
+    assertTrue(viewModel.gitBranchVisibleProperty().get());
+    assertEquals(2, viewModel.gitUncommittedCountProperty().get());
+    assertTrue(viewModel.gitUncommittedVisibleProperty().get());
+  }
+
+  @Test
+  void gitStatus_whenRepositoryUnavailable_hidesBothBadges() {
+    ProjectStateViewModel viewModel = new ProjectStateViewModel();
+
+    viewModel.setGitStatus(new GitStatusPort.GitStatus(Optional.empty(), 0, false));
+
+    assertTrue(viewModel.gitBranchProperty().get().isEmpty());
+    assertFalse(viewModel.gitBranchVisibleProperty().get());
+    assertEquals(0, viewModel.gitUncommittedCountProperty().get());
+    assertFalse(viewModel.gitUncommittedVisibleProperty().get());
   }
 }

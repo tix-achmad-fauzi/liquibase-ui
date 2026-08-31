@@ -19,8 +19,15 @@ public record ConnectionEndpoint(String host, int port, String database, String 
     jdbcUrlOverride = optionalNormalized(jdbcUrlOverride);
 
     if (connectionString == null) {
-      host = normalized(host, "host");
-      if (port < 1 || port > 65_535) {
+      host = optionalNormalized(host);
+      if (host == null) {
+        if (port != 0) {
+          throw new IllegalArgumentException("port must be 0 when host is omitted");
+        }
+        if (jdbcUrlOverride == null) {
+          throw new IllegalArgumentException("jdbcUrlOverride is required when host is omitted");
+        }
+      } else if (port < 1 || port > 65_535) {
         throw new IllegalArgumentException("port must be between 1 and 65535");
       }
     } else {
@@ -58,5 +65,9 @@ public record ConnectionEndpoint(String host, int port, String database, String 
 
   public boolean supportsJdbc() {
     return connectionString == null;
+  }
+
+  public boolean hasNetworkCoordinates() {
+    return host != null && !host.isBlank() && port > 0;
   }
 }

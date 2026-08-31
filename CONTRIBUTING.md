@@ -23,6 +23,7 @@
 - Keep secrets out of source, logs, and docs.
 - Do not bundle JDBC drivers into distributions.
 - Keep UI strings in resource bundles.
+- For persistent UI changes, update the relevant PNG under `docs/mockups/`; if a mockup update is intentionally skipped, link the ADR that approves the exception.
 - Ensure tests pass locally before review.
 
 ## Code style and architecture

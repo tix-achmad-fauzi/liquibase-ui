@@ -5,6 +5,7 @@ import io.github.liquibaseui.core.domain.overview.MatrixRow;
 import io.github.liquibaseui.core.domain.overview.MatrixSnapshot;
 import io.github.liquibaseui.core.domain.changelog.NormalizedChangeset;
 import io.github.liquibaseui.core.port.AuditRepository;
+import io.github.liquibaseui.core.port.GitStatusPort;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
@@ -18,6 +19,8 @@ import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.IntegerProperty;
 import javafx.beans.property.ReadOnlyBooleanProperty;
 import javafx.beans.property.ReadOnlyBooleanWrapper;
+import javafx.beans.property.ReadOnlyIntegerProperty;
+import javafx.beans.property.ReadOnlyIntegerWrapper;
 import javafx.beans.property.ReadOnlyStringProperty;
 import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.beans.property.SimpleStringProperty;
@@ -66,6 +69,8 @@ public class ProjectStateViewModel {
   private final ObservableList<GateRowView> promoteGateRows = FXCollections.observableArrayList();
   private final ObservableList<String> promoteTargets = FXCollections.observableArrayList();
   private final ReadOnlyStringWrapper promoteSummary = new ReadOnlyStringWrapper("No promotion gates evaluated");
+  private final BooleanProperty approvalGranted = new SimpleBooleanProperty(true);
+  private final ReadOnlyStringWrapper approvalStatus = new ReadOnlyStringWrapper("Approval not required");
   private final IntegerProperty selectedDataFixCount = new SimpleIntegerProperty(0);
   private final ReadOnlyStringWrapper dataFixRunLabel = new ReadOnlyStringWrapper("Run selected (0)");
   private final ReadOnlyBooleanWrapper dataFixRunEnabled = new ReadOnlyBooleanWrapper(false);
@@ -73,6 +78,10 @@ public class ProjectStateViewModel {
   private final ObservableList<RollbackRowView> rollbackRows = FXCollections.observableArrayList();
   private final ReadOnlyStringWrapper rollbackHonestyFooter = new ReadOnlyStringWrapper("Rollback coverage depends on engine capabilities.");
   private final ReadOnlyBooleanWrapper rollbackExecuteEnabled = new ReadOnlyBooleanWrapper(false);
+  private final ReadOnlyStringWrapper gitBranch = new ReadOnlyStringWrapper("");
+  private final ReadOnlyIntegerWrapper gitUncommittedCount = new ReadOnlyIntegerWrapper(0);
+  private final ReadOnlyBooleanWrapper gitBranchVisible = new ReadOnlyBooleanWrapper(false);
+  private final ReadOnlyBooleanWrapper gitUncommittedVisible = new ReadOnlyBooleanWrapper(false);
 
   public ProjectStateViewModel() {
     executionEnabled.bind(Bindings.createBooleanBinding(() -> {
@@ -80,10 +89,10 @@ public class ProjectStateViewModel {
         return false;
       }
       if (!protectedEnvironment.get()) {
-        return true;
+        return approvalGranted.get();
       }
-      return expectedConnectionName.get().equals(typedConnectionName.get());
-    }, previewOpened, protectedEnvironment, expectedConnectionName, typedConnectionName));
+      return expectedConnectionName.get().equals(typedConnectionName.get()) && approvalGranted.get();
+    }, previewOpened, protectedEnvironment, expectedConnectionName, typedConnectionName, approvalGranted));
     dataFixRunEnabled.bind(Bindings.createBooleanBinding(
         () -> selectedDataFixCount.get() > 0 && executionEnabled.get(),
         selectedDataFixCount,
@@ -271,6 +280,14 @@ public class ProjectStateViewModel {
     return promoteSummary.getReadOnlyProperty();
   }
 
+  public BooleanProperty approvalGrantedProperty() {
+    return approvalGranted;
+  }
+
+  public ReadOnlyStringProperty approvalStatusProperty() {
+    return approvalStatus.getReadOnlyProperty();
+  }
+
   public ReadOnlyStringProperty dataFixRunLabelProperty() {
     return dataFixRunLabel.getReadOnlyProperty();
   }
@@ -293,6 +310,38 @@ public class ProjectStateViewModel {
 
   public ReadOnlyBooleanProperty rollbackExecuteEnabledProperty() {
     return rollbackExecuteEnabled.getReadOnlyProperty();
+  }
+
+  public ReadOnlyStringProperty gitBranchProperty() {
+    return gitBranch.getReadOnlyProperty();
+  }
+
+  public ReadOnlyIntegerProperty gitUncommittedCountProperty() {
+    return gitUncommittedCount.getReadOnlyProperty();
+  }
+
+  public ReadOnlyBooleanProperty gitBranchVisibleProperty() {
+    return gitBranchVisible.getReadOnlyProperty();
+  }
+
+  public ReadOnlyBooleanProperty gitUncommittedVisibleProperty() {
+    return gitUncommittedVisible.getReadOnlyProperty();
+  }
+
+  public void setGitStatus(GitStatusPort.GitStatus status) {
+    Objects.requireNonNull(status, "status is required");
+    String branch = status.branch().map(String::trim).orElse("");
+    gitBranch.set(branch);
+    gitUncommittedCount.set(status.uncommittedCount());
+    gitBranchVisible.set(!branch.isEmpty());
+    gitUncommittedVisible.set(status.uncommittedCount() > 0);
+  }
+
+  public void clearGitStatus() {
+    gitBranch.set("");
+    gitUncommittedCount.set(0);
+    gitBranchVisible.set(false);
+    gitUncommittedVisible.set(false);
   }
 
   public ReadOnlyStringProperty auditSummaryProperty() {
@@ -382,7 +431,9 @@ public class ProjectStateViewModel {
             value.key().id(),
             String.join(",", value.contexts()),
             String.join(",", value.labels()),
-            value.rollbackAvailable() ? "defined" : "none defined"
+            value.rollbackAvailable() ? "defined" : "none defined",
+            value.changeType(),
+            value.extensionChangeType()
         ))
         .toList());
   }
@@ -397,7 +448,9 @@ public class ProjectStateViewModel {
             value.key().id(),
             String.join(",", value.contexts()),
             String.join(",", value.labels()),
-            value.rollbackAvailable() ? "defined" : "none defined"
+            value.rollbackAvailable() ? "defined" : "none defined",
+            value.changeType(),
+            value.extensionChangeType()
         ))
         .toList());
   }
@@ -412,6 +465,15 @@ public class ProjectStateViewModel {
     long blocked = rows.stream().filter(row -> "BLOCKED".equals(row.status())).count();
     long passed = rows.stream().filter(row -> "PASS".equals(row.status())).count();
     promoteSummary.set("Gates: " + rows.size() + " total, " + passed + " pass, " + blocked + " blocked");
+  }
+
+  public void setApprovalState(boolean granted, String statusText) {
+    approvalGranted.set(granted);
+    if (statusText == null || statusText.trim().isEmpty()) {
+      approvalStatus.set(granted ? "Approval granted" : "Awaiting approval");
+      return;
+    }
+    approvalStatus.set(statusText.trim());
   }
 
   public void setSelectedDataFixCount(int count) {
@@ -616,8 +678,22 @@ public class ProjectStateViewModel {
       String changesetId,
       String contexts,
       String labels,
-      String rollback
+      String rollback,
+      String changeType,
+      boolean extensionChangeType
   ) {
+
+    public ChangelogEntryView(
+        int order,
+        String sourcePath,
+        String author,
+        String changesetId,
+        String contexts,
+        String labels,
+        String rollback
+    ) {
+      this(order, sourcePath, author, changesetId, contexts, labels, rollback, "unknown", false);
+    }
 
     public ChangelogEntryView {
       if (order < 1) {
@@ -629,6 +705,7 @@ public class ProjectStateViewModel {
       contexts = normalized(contexts, "contexts");
       labels = normalized(labels, "labels");
       rollback = normalized(rollback, "rollback");
+      changeType = normalized(changeType, "changeType");
     }
   }
 

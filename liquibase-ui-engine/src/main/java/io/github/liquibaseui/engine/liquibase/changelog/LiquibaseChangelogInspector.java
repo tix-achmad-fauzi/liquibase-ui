@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import liquibase.Labels;
+import liquibase.change.Change;
 import liquibase.changelog.ChangeSet;
 import liquibase.changelog.DatabaseChangeLog;
 import liquibase.changelog.ChangeLogParameters;
@@ -44,7 +45,9 @@ public class LiquibaseChangelogInspector implements ChangelogInspector {
           new Checksum("LIQUIBASE", rawChecksum),
           contexts(changeSet),
           labels(changeSet),
-          hasRollback(changeSet)
+          hasRollback(changeSet),
+          primaryChangeType(changeSet),
+          hasExtensionChangeType(changeSet)
       ));
     }
     return List.copyOf(normalized);
@@ -93,5 +96,27 @@ public class LiquibaseChangelogInspector implements ChangelogInspector {
     Labels labels = changeSet.getLabels();
     String labelValue = labels == null ? "" : labels.toString();
     return labelValue.isBlank() ? Set.of() : Set.of(labelValue);
+  }
+
+  private static String primaryChangeType(ChangeSet changeSet) {
+    if (changeSet.getChanges().isEmpty()) {
+      return "unknown";
+    }
+    Change change = changeSet.getChanges().getFirst();
+    String serializedName = change.getSerializedObjectName();
+    if (serializedName == null || serializedName.trim().isEmpty()) {
+      return change.getClass().getSimpleName();
+    }
+    return serializedName.trim();
+  }
+
+  private static boolean hasExtensionChangeType(ChangeSet changeSet) {
+    for (Change change : changeSet.getChanges()) {
+      String className = change.getClass().getName();
+      if (!className.startsWith("liquibase.change.core.")) {
+        return true;
+      }
+    }
+    return false;
   }
 }

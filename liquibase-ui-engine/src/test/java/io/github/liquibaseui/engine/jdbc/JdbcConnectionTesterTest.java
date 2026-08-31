@@ -55,7 +55,16 @@ class JdbcConnectionTesterTest {
   }
 
   private static List<RelationalEngineAdapter> adapters() {
-    return List.of(new PostgresqlEngineAdapter(), new MysqlEngineAdapter(), new MariaDbEngineAdapter());
+    return List.of(
+        new PostgresqlEngineAdapter(),
+        new MysqlEngineAdapter(),
+        new MariaDbEngineAdapter(),
+        new OracleEngineAdapter(),
+        new SqlServerEngineAdapter(),
+        new SqliteEngineAdapter(),
+        new H2EngineAdapter(),
+        new CockroachDbEngineAdapter()
+    );
   }
 
   private static DatabaseConnection sampleConnection() {

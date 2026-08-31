@@ -12,6 +12,7 @@
     <VBox spacing="8" styleClass="changelog-card" HBox.hgrow="ALWAYS">
         <Label text="ddl/" styleClass="screen-title"/>
         <Label text="Promotion-gated" styleClass="changelog-badge-gated"/>
+        <Label text="Extension change types show badge: extension"/>
         <Label fx:id="ddlCardSubtitle"/>
         <ListView fx:id="ddlListView" prefHeight="460.0" VBox.vgrow="ALWAYS"/>
     </VBox>

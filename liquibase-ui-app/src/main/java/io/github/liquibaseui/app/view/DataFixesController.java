@@ -1,5 +1,6 @@
 package io.github.liquibaseui.app.view;
 
+import io.github.liquibaseui.app.service.DirtyTreeConfirmationService;
 import io.github.liquibaseui.app.viewmodel.ProjectStateViewModel;
 import io.github.liquibaseui.app.viewmodel.ProjectStateViewModel.ChangelogEntryView;
 import java.util.List;
@@ -17,6 +18,7 @@ import org.springframework.stereotype.Component;
 public class DataFixesController {
 
   private final ProjectStateViewModel stateViewModel;
+  private final DirtyTreeConfirmationService dirtyTreeConfirmationService;
 
   @FXML
   private Label protectedBannerLabel;
@@ -25,8 +27,13 @@ public class DataFixesController {
   @FXML
   private Button runButton;
 
-  public DataFixesController(ProjectStateViewModel stateViewModel) {
+  public DataFixesController(
+      ProjectStateViewModel stateViewModel,
+      DirtyTreeConfirmationService dirtyTreeConfirmationService
+  ) {
     this.stateViewModel = Objects.requireNonNull(stateViewModel, "stateViewModel is required");
+    this.dirtyTreeConfirmationService =
+        Objects.requireNonNull(dirtyTreeConfirmationService, "dirtyTreeConfirmationService is required");
   }
 
   @FXML
@@ -55,6 +62,14 @@ public class DataFixesController {
   @FXML
   public void openPreview() {
     stateViewModel.markPreviewOpened();
+  }
+
+  @FXML
+  public void runAction() {
+    if (!dirtyTreeConfirmationService.confirmBeforeExecute()) {
+      return;
+    }
+    stateViewModel.setStatus("Executing data fixes");
   }
 
   private static final class DmlEntryCell extends ListCell<ChangelogEntryView> {

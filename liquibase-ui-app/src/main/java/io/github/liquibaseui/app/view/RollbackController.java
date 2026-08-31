@@ -1,5 +1,6 @@
 package io.github.liquibaseui.app.view;
 
+import io.github.liquibaseui.app.service.DirtyTreeConfirmationService;
 import io.github.liquibaseui.app.viewmodel.ProjectStateViewModel;
 import io.github.liquibaseui.app.viewmodel.ProjectStateViewModel.RollbackRowView;
 import java.util.List;
@@ -15,6 +16,7 @@ import org.springframework.stereotype.Component;
 public class RollbackController {
 
   private final ProjectStateViewModel stateViewModel;
+  private final DirtyTreeConfirmationService dirtyTreeConfirmationService;
 
   @FXML
   private ListView<String> rollbackMethodListView;
@@ -25,8 +27,13 @@ public class RollbackController {
   @FXML
   private Button executeRollbackButton;
 
-  public RollbackController(ProjectStateViewModel stateViewModel) {
+  public RollbackController(
+      ProjectStateViewModel stateViewModel,
+      DirtyTreeConfirmationService dirtyTreeConfirmationService
+  ) {
     this.stateViewModel = Objects.requireNonNull(stateViewModel, "stateViewModel is required");
+    this.dirtyTreeConfirmationService =
+        Objects.requireNonNull(dirtyTreeConfirmationService, "dirtyTreeConfirmationService is required");
   }
 
   @FXML
@@ -48,6 +55,14 @@ public class RollbackController {
   @FXML
   public void openPreview() {
     stateViewModel.markPreviewOpened();
+  }
+
+  @FXML
+  public void executeRollbackAction() {
+    if (!dirtyTreeConfirmationService.confirmBeforeExecute()) {
+      return;
+    }
+    stateViewModel.setStatus("Executing rollback");
   }
 
   private static final class RollbackRowCell extends ListCell<RollbackRowView> {

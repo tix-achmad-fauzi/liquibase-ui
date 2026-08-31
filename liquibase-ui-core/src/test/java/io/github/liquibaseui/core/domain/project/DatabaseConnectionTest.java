@@ -58,4 +58,49 @@ class DatabaseConnectionTest {
     assertThat(connection.endpoint().supportsJdbc()).isFalse();
     assertThat(connection.artifactBundleRefOptional()).isPresent();
   }
+
+  @Test
+  void constructor_whenSqliteUsesJdbcUrlOnly_acceptsEndpointWithoutHostPort() {
+    DatabaseConnection connection = new DatabaseConnection(
+        ConnectionId.random(),
+        "orders-local",
+        EnvironmentId.random(),
+        LogicalDatabaseId.random(),
+        EngineType.SQLITE,
+        new ConnectionEndpoint(null, 0, "orders", "jdbc:sqlite:orders.db"),
+        "orders_app",
+        CredentialId.random(),
+        new ArtifactId("sha256-sqlite", "org.xerial:sqlite-jdbc:3.46.1.3")
+    );
+
+    assertThat(connection.endpoint().supportsJdbc()).isTrue();
+    assertThat(connection.endpoint().host()).isNull();
+    assertThat(connection.endpoint().port()).isZero();
+  }
+
+  @Test
+  void constructor_whenSqliteUsesSshTunnel_throwsValidationError() {
+    assertThatThrownBy(() -> new DatabaseConnection(
+        ConnectionId.random(),
+        "orders-local",
+        EnvironmentId.random(),
+        LogicalDatabaseId.random(),
+        EngineType.SQLITE,
+        new ConnectionEndpoint(null, 0, "orders", "jdbc:sqlite:orders.db"),
+        "orders_app",
+        CredentialId.random(),
+        new ArtifactId("sha256-sqlite", "org.xerial:sqlite-jdbc:3.46.1.3"),
+        null,
+        new DatabaseConnection.SshTunnelProfile(
+            "bastion.internal",
+            22,
+            "deploy",
+            "/tmp/id_rsa",
+            "localhost",
+            5432,
+            null
+        )
+    )).isInstanceOf(IllegalArgumentException.class)
+        .hasMessageContaining("ssh tunnel profile is not supported");
+  }
 }

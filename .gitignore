@@ -5,4 +5,5 @@
 /liquibase-ui-engine/target/
 /liquibase-ui-app/target/
 /liquibase-ui-dist/target/
+/liquibase-ui-cli/target/
 /docs/mockups/

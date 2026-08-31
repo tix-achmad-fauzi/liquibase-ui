@@ -16,6 +16,7 @@ class FirstLaunchViewSpecTest {
     );
 
     assertTrue(fxml.contains("onAction=\"#openProjectAction\""));
+    assertTrue(fxml.contains("onAction=\"#importLiquibasePropertiesAction\""));
     assertTrue(fxml.contains("onAction=\"#rescanDriversAction\""));
     assertTrue(fxml.contains("onAction=\"#copyDriverCoordinate\""));
     assertTrue(fxml.contains("onAction=\"#copyProjectPathExample\""));

@@ -22,6 +22,21 @@ class CoreArchitectureBoundaryTest {
   );
 
   @Test
+  void coreSources_shouldNotDependOnJavafx() throws IOException {
+    try (Stream<Path> stream = Files.walk(Path.of("src/main/java/io/github/liquibaseui/core"))) {
+      List<Path> javaFiles = stream
+          .filter(path -> path.toString().endsWith(".java"))
+          .toList();
+      for (Path javaFile : javaFiles) {
+        String source = Files.readString(javaFile);
+        assertThat(source)
+            .as("Forbidden JavaFX dependency in " + javaFile)
+            .doesNotContain("import javafx.");
+      }
+    }
+  }
+
+  @Test
   void coreSources_shouldNotDependOnUiOrInfrastructureModules() throws IOException {
     Path sourceRoot = Path.of("src/main/java/io/github/liquibaseui/core");
     assertThat(Files.exists(sourceRoot)).isTrue();

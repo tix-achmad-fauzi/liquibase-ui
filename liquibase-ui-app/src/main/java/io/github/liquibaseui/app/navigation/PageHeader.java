@@ -1,6 +1,7 @@
 package io.github.liquibaseui.app.navigation;
 
 import javafx.geometry.Pos;
+import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;
@@ -13,6 +14,7 @@ public class PageHeader extends HBox {
   private final Label subtitleLabel = new Label();
   private final Label selectorLabel = new Label("Logical database");
   private final ComboBox<String> logicalDatabaseSelector = new ComboBox<>();
+  private final Button schemaToolsButton = new Button("Schema tools");
 
   public PageHeader() {
     getStyleClass().add("page-header");
@@ -27,7 +29,8 @@ public class PageHeader extends HBox {
     logicalDatabaseSelector.getStyleClass().add("logical-db-selector");
     logicalDatabaseSelector.setPromptText("Select logical database");
     logicalDatabaseSelector.setAccessibleText("Logical database selector");
-    VBox selectorColumn = new VBox(4, selectorLabel, logicalDatabaseSelector);
+    schemaToolsButton.setAccessibleText("Open schema tools");
+    VBox selectorColumn = new VBox(6, selectorLabel, logicalDatabaseSelector, schemaToolsButton);
     selectorColumn.setAlignment(Pos.CENTER_RIGHT);
 
     HBox spacer = new HBox();
@@ -49,6 +52,7 @@ public class PageHeader extends HBox {
 
   public void setProjectOpen(boolean projectOpen) {
     logicalDatabaseSelector.setDisable(!projectOpen);
+    schemaToolsButton.setDisable(!projectOpen);
     if (!projectOpen) {
       logicalDatabaseSelector.getSelectionModel().clearSelection();
       logicalDatabaseSelector.setPromptText("No logical database selected");
@@ -59,5 +63,13 @@ public class PageHeader extends HBox {
 
   public void setLogicalDatabaseLabel(String value) {
     selectorLabel.setText(value);
+  }
+
+  public void setSchemaToolsAction(Runnable action) {
+    schemaToolsButton.setOnAction(event -> action.run());
+  }
+
+  public void setSchemaToolsLabel(String value) {
+    schemaToolsButton.setText(value);
   }
 }

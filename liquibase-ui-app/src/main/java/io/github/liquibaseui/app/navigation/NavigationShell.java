@@ -1,15 +1,19 @@
 package io.github.liquibaseui.app.navigation;
 
 import io.github.liquibaseui.app.navigation.NavigationStructure.Destination;
+import io.github.liquibaseui.app.navigation.NavigationStructure.NavDestination;
 import io.github.liquibaseui.app.navigation.NavigationStructure.Section;
 import io.github.liquibaseui.app.service.StartupStateService;
 import io.github.liquibaseui.app.viewmodel.ProjectStateViewModel;
+import io.github.liquibaseui.core.port.GitStatusPort;
+import io.github.liquibaseui.engine.git.JGitGitStatusAdapter;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.EnumMap;
+import java.util.List;
 import java.util.Map;
 import java.util.ResourceBundle;
 import javafx.beans.binding.Bindings;
-import javafx.beans.property.SimpleStringProperty;
-import javafx.beans.property.StringProperty;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
@@ -29,9 +33,10 @@ public class NavigationShell extends BorderPane {
   private final FxmlViewLoader fxmlViewLoader;
   private final StartupStateService startupStateService;
   private final ResourceBundle messages;
-  private final StringProperty currentBranch = new SimpleStringProperty("master");
+  private final GitStatusPort gitStatusPort = new JGitGitStatusAdapter();
   private final Map<Destination, Button> destinationButtons = new EnumMap<>(Destination.class);
   private final Map<Destination, Node> destinationContent = new EnumMap<>(Destination.class);
+  private final Map<Destination, NavDestination> destinationRegistry = new EnumMap<>(Destination.class);
   private final PageHeader pageHeader = new PageHeader();
   private final StackPane contentPane = new StackPane();
 
@@ -45,16 +50,23 @@ public class NavigationShell extends BorderPane {
     this.fxmlViewLoader = fxmlViewLoader;
     this.startupStateService = startupStateService;
     this.messages = messages;
+    NavigationStructure.destinations().forEach(destination -> destinationRegistry.put(destination.destination(), destination));
     getStyleClass().add("app-shell");
     setPadding(new Insets(0));
     setLeft(buildSidebar());
     setCenter(buildMainArea());
     pageHeader.logicalDatabaseSelector().getItems().setAll("orders", "billing");
     pageHeader.setLogicalDatabaseLabel(messages.getString("shell.logicalDatabase"));
+    pageHeader.setSchemaToolsLabel(messages.getString("tools.schemaDiffAction"));
+    pageHeader.setSchemaToolsAction(this::openSchemaToolsView);
     pageHeader.setProjectOpen(startupStateService.projectOpenProperty().get());
-    startupStateService.projectOpenProperty().addListener((observable, wasOpen, isOpen) -> pageHeader.setProjectOpen(isOpen));
+    startupStateService.projectOpenProperty().addListener((observable, wasOpen, isOpen) -> {
+      pageHeader.setProjectOpen(isOpen);
+      refreshGitStatus();
+    });
     startupStateService.destinationProperty().addListener((observable, previous, next) -> activate(next));
     activate(startupStateService.currentDestination());
+    refreshGitStatus();
   }
 
   public void showProjectStartView() {
@@ -86,17 +98,16 @@ public class NavigationShell extends BorderPane {
 
     SidebarProjectCard projectCard = new SidebarProjectCard(
         stateViewModel,
-        currentBranch,
         startupStateService.projectOpenProperty(),
         messages
     );
 
     VBox sections = new VBox(12);
     for (Section section : NavigationStructure.sections()) {
-      Label sectionLabel = new Label(section.label());
+      Label sectionLabel = new Label(messages.getString(section.group().labelKey()));
       sectionLabel.getStyleClass().add("sidebar-section-title");
       VBox sectionItems = new VBox(4);
-      for (Destination destination : section.destinations()) {
+      for (NavDestination destination : section.destinations()) {
         sectionItems.getChildren().add(createDestinationButton(destination));
       }
       sections.getChildren().addAll(sectionLabel, sectionItems);
@@ -134,11 +145,12 @@ public class NavigationShell extends BorderPane {
     return mainArea;
   }
 
-  private Button createDestinationButton(Destination destination) {
-    Label textLabel = new Label(destination.title());
+  private Button createDestinationButton(NavDestination destination) {
+    String title = messages.getString(destination.labelKey());
+    Label textLabel = new Label(title);
     textLabel.getStyleClass().add("nav-item-text");
-    Label badgeLabel = new Label(defaultBadge(destination));
-    badgeLabel.getStyleClass().addAll("nav-item-badge", badgeClass(destination));
+    Label badgeLabel = new Label(destination.badgeBinding());
+    badgeLabel.getStyleClass().addAll("nav-item-badge", destination.badgeStyleClass());
     badgeLabel.managedProperty().bind(badgeLabel.visibleProperty());
     badgeLabel.setVisible(!badgeLabel.getText().isBlank());
 
@@ -151,13 +163,14 @@ public class NavigationShell extends BorderPane {
     button.setMaxWidth(Double.MAX_VALUE);
     button.setGraphic(row);
     button.setFocusTraversable(true);
-    button.setAccessibleText(destination.title() + " navigation item");
-    button.setOnAction(event -> activate(destination));
-    destinationButtons.put(destination, button);
+    button.setAccessibleText(title + " navigation item");
+    button.setOnAction(event -> activate(destination.destination()));
+    destinationButtons.put(destination.destination(), button);
     return button;
   }
 
   private void activate(Destination destination) {
+    NavDestination destinationSpec = destinationSpec(destination);
     for (Map.Entry<Destination, Button> entry : destinationButtons.entrySet()) {
       Button button = entry.getValue();
       if (entry.getKey() == destination) {
@@ -168,50 +181,53 @@ public class NavigationShell extends BorderPane {
         button.getStyleClass().remove("nav-item-active");
       }
     }
-    pageHeader.setTitle(destination.title());
-    pageHeader.setSubtitle(destination.subtitle());
+    pageHeader.setTitle(messages.getString(destinationSpec.labelKey()));
+    pageHeader.setSubtitle(destinationSpec.subtitle());
+    refreshGitStatus();
     try {
       Node content = destinationContent.computeIfAbsent(destination, this::loadDestinationContent);
       contentPane.getChildren().setAll(content);
     } catch (RuntimeException exception) {
-      Label errorLabel = new Label("Failed to load view: " + destination.title());
+      Label errorLabel = new Label("Failed to load view: " + messages.getString(destinationSpec.labelKey()));
       errorLabel.getStyleClass().add("page-placeholder");
       contentPane.getChildren().setAll(errorLabel);
     }
   }
 
-  private static String defaultBadge(Destination destination) {
-    return switch (destination) {
-      case PROMOTE_DDL -> "! gate 0";
-      case CONNECTIONS, LOCKS, DRIVERS -> "! warn 0";
-      default -> "";
-    };
-  }
-
-  private static String badgeClass(Destination destination) {
-    return switch (destination) {
-      case PROMOTE_DDL -> "nav-item-badge-promote";
-      case CONNECTIONS, LOCKS, DRIVERS -> "nav-item-badge-warning";
-      default -> "nav-item-badge-default";
-    };
-  }
-
   private Node loadDestinationContent(Destination destination) {
-    return fxmlViewLoader.load(destinationFileName(destination));
+    return fxmlViewLoader.load(destinationSpec(destination).fxmlPath());
   }
 
-  private static String destinationFileName(Destination destination) {
-    return switch (destination) {
-      case OVERVIEW -> "overview-view.fxml";
-      case CHANGELOGS -> "changelogs-view.fxml";
-      case PROMOTE_DDL -> "promote-ddl-view.fxml";
-      case DATA_FIXES -> "data-fixes-view.fxml";
-      case ROLLBACK -> "rollback-view.fxml";
-      case CONNECTIONS -> "connections-view.fxml";
-      case LOCKS -> "locks-view.fxml";
-      case DRIVERS -> "drivers-view.fxml";
-      case AUDIT_LOG -> "audit-log-view.fxml";
-      case FIRST_LAUNCH -> "first-launch-view.fxml";
-    };
+  private void openSchemaToolsView() {
+    pageHeader.setTitle(messages.getString("tools.schemaDiffTitle"));
+    pageHeader.setSubtitle(messages.getString("tools.schemaDiffSubtitle"));
+    contentPane.getChildren().setAll(fxmlViewLoader.load("schema-diff-view.fxml"));
+  }
+
+  private void refreshGitStatus() {
+    if (!startupStateService.projectOpenProperty().get()) {
+      stateViewModel.clearGitStatus();
+      return;
+    }
+
+    Path projectRoot = Path.of(System.getProperty("user.dir", ".")).toAbsolutePath().normalize();
+    List<Path> scopedPaths = resolveDefaultScopedPaths(projectRoot);
+    stateViewModel.setGitStatus(gitStatusPort.status(projectRoot, scopedPaths));
+  }
+
+  private static List<Path> resolveDefaultScopedPaths(Path projectRoot) {
+    Path dbRoot = projectRoot.resolve("db");
+    if (Files.isDirectory(dbRoot)) {
+      return List.of(dbRoot);
+    }
+    return List.of();
+  }
+
+  private NavDestination destinationSpec(Destination destination) {
+    NavDestination specification = destinationRegistry.get(destination);
+    if (specification == null) {
+      throw new IllegalArgumentException("Unknown destination: " + destination);
+    }
+    return specification;
   }
 }

@@ -19,6 +19,14 @@ implementation proceeds.
 - [ADR-003](./ADR-003.md) — Master-password vault versus native keychains.
 - [ADR-004](./ADR-004.md) — Pinned Liquibase compatibility policy.
 
+## Implemented in v6 (P2 guardrails)
+
+- [ADR-023](./ADR-023.md) — FR-23 additional engine extension strategy.
+- [ADR-024](./ADR-024.md) — FR-24 headless CLI module boundary.
+- [ADR-025](./ADR-025.md) — FR-25 shared team-state backend seam.
+- [ADR-026](./ADR-026.md) — FR-26 approval workflow policy hook.
+- [ADR-027](./ADR-027.md) — FR-27 plugin change-type SPI contract.
+
 ## Format
 
 Use numbered files: `0001-promotion-boundary.md`, `0002-driver-classloader.md`, etc. Each ADR

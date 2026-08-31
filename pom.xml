@@ -15,6 +15,7 @@
     <module>liquibase-ui-core</module>
     <module>liquibase-ui-engine</module>
     <module>liquibase-ui-store</module>
+    <module>liquibase-ui-cli</module>
     <module>liquibase-ui-app</module>
     <module>liquibase-ui-dist</module>
   </modules>
