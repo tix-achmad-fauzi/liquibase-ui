@@ -1,0 +1,657 @@
+liquibase-ui-app/src/test/java/io/github/liquibaseui/app/view/preview/PreviewViewTest.java
+  s_75702090fcacb3::t_96c092e3d6c292 1-127,129,132-186,188-237
+  s_75702090fcacb3::t_8005450d62eb00 128,130-131,187
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/view/promote/PromoteView.java
+  s_75702090fcacb3::t_30252f99fb17cc 1-212
+liquibase-ui-app/src/test/java/io/github/liquibaseui/app/view/schematools/SchemaToolsViewTest.java
+  s_2bd7ce8f782065::t_0166fcdf930a5d 1-147,149-199,201-248
+  s_2bd7ce8f782065::t_7f2cc4e3804028 148,200
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/view/datafixes/DataFixesView.java
+  s_75702090fcacb3::t_81ec5678b09a8c 1-3,5-188
+  s_75702090fcacb3::t_2db3327bed04c4 4
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/config/CoreServiceConfiguration.java
+  s_4364fd4bb970cb::t_bb429cbead3940 1-17,19-64,66-269,281-369
+  s_4bd148054b1dc5::t_89b44cb77a26ce 18,65,270-280
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/ui/PreviewActionBar.java
+  s_75702090fcacb3::t_30252f99fb17cc 1-38
+liquibase-ui-app/src/test/java/io/github/liquibaseui/app/view/firstlaunch/FirstLaunchViewTest.java
+  s_69043da60f1123::t_361d7757a69bae 12-313,316-371,373-374,376,383,390-391,394,396,400,413-414
+  s_69043da60f1123::t_252e7c3467ea8e 314-315
+  s_69043da60f1123::t_9a76976c08e872 1-11,372,375,377-382,384-389,392-393,395,397-399,401-412,415
+liquibase-ui-app/src/test/java/io/github/liquibaseui/app/view/firstlaunch/NewProjectDialogTest.java
+  s_4bd148054b1dc5::t_e472b4ae2b29b4 1-8,10-46,48-167,169-206
+  s_4bd148054b1dc5::t_b5723ce0739743 9,47,168
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/view/authoring/IdPreviewLoader.java
+  s_41595e231f4dfa::t_002016cb51e8dd 1-69
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/view/authoring/AuthoringView.java
+  s_8e000f7b3498f6::t_37402a5853d99e 1-2,4-17,19,21-24,26-30,32-41,45,47-50,54-66,69-77,85-93,96-101,107-125,128,135-137,155-159,161-163,165-166,170,172,176,182-184,187,189-190,203-204,206,220-229,231-234,236-246,248-249
+  s_41595e231f4dfa::t_002016cb51e8dd 68
+  s_8e000f7b3498f6::t_c3372d12157b4a 160
+  s_50d4f4d0612b22::t_ad5032a6a789d1 31,67,106,153-154,247
+  s_50d4f4d0612b22::t_3e56c05520391e 46,102-105,169,177,180,214-217,230,235
+  s_41595e231f4dfa::t_d5e4ac7f39b3e2 53
+  s_41595e231f4dfa::t_9ae60659ccf1a1 3,18,20,25,44,51-52,78-84,95,126-127,129-134,138-152,164,167-168,171,173-175,178-179,181,185-186,188,191-202,205,207-213,218-219
+  s_50d4f4d0612b22::t_bddb04fb2d55c7 42-43,94
+liquibase-ui-app/src/test/java/io/github/liquibaseui/app/security/SecurityConfigurationTest.java
+  s_a2f406d1dfdecf::t_fc4848d8fe1540 25
+  s_a2f406d1dfdecf::t_0d26bcbc7bf2fc 42-118
+  s_a2f406d1dfdecf::t_156f822c3b955d 119-121,128,130,138,140,151,153,170,172,188,190,211,213,224,226,230,232,257,264,268
+  s_a2f406d1dfdecf::t_69e1090e5c8d22 1-24,26-41,122-127,129,131-137,139,141-150,152,154-169,171,173-187,189,191-210,212,214-223,225,227-229,231,233-256,258-263,265-267,269
+liquibase-ui-app/src/test/java/io/github/liquibaseui/app/view/authoring/AuthoringViewTest.java
+  s_50d4f4d0612b22::t_593568ac41184f 143-146,148,152,157-159,161-162,164,166-183,244
+  s_8e000f7b3498f6::t_c3372d12157b4a 1-16,18-20,27-50,54-84,88-91,109,123-125,127-129,139-140,142,147,149-150,155-156,214-216,218,221-222,224,242,245-247,249-255,257-258,260,263-265,282-284,287,290,297-301,305,307-317,319,322-326,329-331,344-353,356,359-361,365-374
+  s_8e000f7b3498f6::t_1ccb145bf6de1e 21-23,107
+  s_41595e231f4dfa::t_fbb37b95d096b6 141
+  s_50d4f4d0612b22::t_87f18699e8db2f 163
+  s_41595e231f4dfa::t_84189b327076b2 17,24-26,51-53,85-87,92-106,108,110-122,126,130-138,151,153-154,160,184-213,217,219-220,223,225-241,243,248,256,259,261-262,266-281,285-286,288-289,291-296,302-304,306,318,320-321,327-328,332-343,354-355,357-358,362-364
+  s_50d4f4d0612b22::t_391f6b14371ce7 165
+liquibase-ui-app/src/main/resources/META-INF/resources/styles/liquibase-ui.css
+  s_2bd7ce8f782065::t_27ee3090e8439c 1,3,9-21,68,73-75,79-81,90-91,94,97,100-102,118-119,121-123,125-128,132-135,138-139,146,150-151,155-156,173-177,205-206,218-221,228-230,234,236-238,240-243,246-251,254,256-258,560-561,575-594,600-604,607-613,615-617,623,627-629,632-634,659-661,663-665,668,672-676,678-681,684,686-688,691-696,698-703,710-713,1264
+  s_75702090fcacb3::t_30252f99fb17cc 979,982-988,994-1002,1215-1217
+  s_75702090fcacb3::t_d57fc01272bed1 958-966,968-971,974-978,980-981,1003-1004,1207-1214
+  s_75702090fcacb3::t_81ec5678b09a8c 989-993
+  s_75702090fcacb3::t_8005450d62eb00 208,210,214,1258-1263
+  s_a2f406d1dfdecf::t_0a1dfbc58e13e1 213,215-217,306,474,495
+  s_75702090fcacb3::t_4df8805fb0b87a 2,4-8,24,59-60,62-63,140,309-313,405-417,421-422,535-559,562-574,595-599,605-606,614,618-622,624-626,630-631,635-658,662,666-667,669-671,677,682-683,685,689-690,697,704-709,714-957,967,972-973,1005-1206,1218-1257
+  s_a2f406d1dfdecf::t_c5ead17278888e 22-23,25-58,61,64-67,69-72,76-78,82-89,92-93,95-96,98-99,103-117,120,124,129-131,136-137,141-145,147-149,152-154,157-172,178-204,207,209,211-212,222-227,231-233,235,239,244-245,252-253,255,259-305,307-308,314-404,418-420,423-473,475-494,496-534
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/security/SecurityConfiguration.java
+  s_a2f406d1dfdecf::t_0937afd6160703 19
+  s_a2f406d1dfdecf::t_7dadd87877a5cf 33-38
+  s_a2f406d1dfdecf::t_58046237425fb7 16-18
+  s_a2f406d1dfdecf::t_76e6569e39f5f4 20-22,30-32
+  s_a2f406d1dfdecf::t_955f672e367375 39-41
+  s_a2f406d1dfdecf::t_8e65d6aff76842 1-15,23-29,42-58
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/view/rollback/RollbackScopeList.java
+  s_4364fd4bb970cb::t_141acc781e890b 1-91
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/view/login/LoginView.java
+  s_2bd7ce8f782065::t_27ee3090e8439c 1-92
+  s_2bd7ce8f782065::t_eb4837d2356d29 93-95
+  s_75702090fcacb3::t_c13a02bf0cf213 96-100
+liquibase-ui-app/src/test/java/io/github/liquibaseui/app/view/overview/OverviewViewTest.java
+  s_a2f406d1dfdecf::t_4af45059377b1e 16,61
+  s_a2f406d1dfdecf::t_d3e795ec121154 1-15,17-60,62-293
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/view/overview/CellDetail.java
+  s_a2f406d1dfdecf::t_4219d3b18fe05e 28-29
+  s_a2f406d1dfdecf::t_22fe722bc205c0 85
+  s_a2f406d1dfdecf::t_e8ff0e464801e7 25-27
+  s_a2f406d1dfdecf::t_da6049b7c07e3c 30-32,82-84
+  s_a2f406d1dfdecf::t_2b28781800b0be 86-88
+  s_75702090fcacb3::t_6f0a21507dd75f 1-24,33-81,89-98
+liquibase-ui-app/CLAUDE.md
+  s_2bd7ce8f782065::t_4ff400396d39c2 1
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/ui/PreviewExecutePanel.java
+  s_75702090fcacb3::t_30252f99fb17cc 1-212
+liquibase-ui-app/src/main/resources/i18n/messages_en.properties
+  s_2d49fa3868fafc::t_b11632d28a47ca 698-699
+  s_4bd148054b1dc5::t_9180f251c7ff3e 394-417
+  s_4364fd4bb970cb::t_141acc781e890b 50-166,185-186,189-214,225-234,240,242,244-252,254-256,258,260-262,293-327,393,445-627,710
+  s_8e000f7b3498f6::t_37402a5853d99e 292,328-333,340,348-350,355-359,361
+  s_41595e231f4dfa::t_59179dcb7cf2d2 334-339,341-347
+  s_0fb31cb03dbb53::t_81fb006949625e 700-702
+  s_50d4f4d0612b22::t_52bc21705ee42d 351-354,360
+  s_50d4f4d0612b22::t_9cfa6f4f01771b 21-28,31-32,34-49,264-291,362-363,365-367,370-376,378-379,382-392,418-444,628-697,703-709
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/view/rollback/RollbackScopeLoader.java
+  s_4364fd4bb970cb::t_141acc781e890b 1-140
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/ui/StatusChip.java
+  s_a2f406d1dfdecf::t_d60b520bf6935f 24-28
+  s_a2f406d1dfdecf::t_d4179029b1a4cc 14-15
+  s_a2f406d1dfdecf::t_af77ba6c5d0767 66
+  s_a2f406d1dfdecf::t_c0d4cfce145018 11-13
+  s_a2f406d1dfdecf::t_708881f5858178 16-18,21-23
+  s_a2f406d1dfdecf::t_bfbc87fcf9dab2 29-31,63-65
+  s_a2f406d1dfdecf::t_63b42a700570b3 67-69
+  s_a2f406d1dfdecf::t_91aeeddca4f4b2 1-10,19-20,32-62,70-73
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/view/rollback/RollbackScopeRow.java
+  s_4364fd4bb970cb::t_fde3abc8e0a64a 1-120
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/layout/PageHeader.java
+  s_a2f406d1dfdecf::t_95710c047a2ef7 21
+  s_a2f406d1dfdecf::t_17c0b6b494bc6a 18-20
+  s_a2f406d1dfdecf::t_dd30774732baa5 22-24
+  s_a2f406d1dfdecf::t_e24299e45b541f 1-17,25-42
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/view/firstlaunch/ProjectOpening.java
+  s_4bd148054b1dc5::t_89b44cb77a26ce 1-101
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/view/authoring/TargetPaths.java
+  s_41595e231f4dfa::t_002016cb51e8dd 1-44
+liquibase-ui-app/AGENTS.md
+  s_2bd7ce8f782065::t_4ff400396d39c2 1-55
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/layout/MainLayout.java
+  s_a2f406d1dfdecf::t_62993981f729de 87-99
+  s_a2f406d1dfdecf::t_a04eb5d0c37404 67
+  s_a2f406d1dfdecf::t_d4beef3b34de8c 117-123
+  s_a2f406d1dfdecf::t_d3261e33e02753 100,109,129,139,152,173,175-197,205,210
+  s_a2f406d1dfdecf::t_d204610ac4df53 64-66
+  s_a2f406d1dfdecf::t_4b636e2c5d5967 68-70,84-86
+  s_a2f406d1dfdecf::t_bc0924f5063b69 101-103,106-108
+  s_a2f406d1dfdecf::t_79052d28385c3c 110-112,114-116
+  s_a2f406d1dfdecf::t_87878916f98e92 124-128
+  s_a2f406d1dfdecf::t_44e3617a1a935a 130-132,136-138
+  s_a2f406d1dfdecf::t_81245d1b5e19a9 140-142,149-151
+  s_a2f406d1dfdecf::t_8683f0f6d631d0 153-155,170-172
+  s_a2f406d1dfdecf::t_51543062f7638b 174
+  s_a2f406d1dfdecf::t_d25bdf766cb33c 198-200,202-204
+  s_a2f406d1dfdecf::t_8a69d44c6ddb48 206-209
+  s_a2f406d1dfdecf::t_57679a81be12dc 211
+  s_a2f406d1dfdecf::t_de5407b552d8f7 1-63,71-83,104-105,113,133-135,143-148,156-169,201
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/view/authoring/MetadataStep.java
+  s_8e000f7b3498f6::t_37402a5853d99e 1-3,5-7,10,12-13,15-17,26-28,32,34-35,48,51,53-54,61,64-65,69-73,90-92,150-153,157,161-164,169,174-175,188-189,194-195,197,200,203-204,213-214,233-234,248-249
+  s_8e000f7b3498f6::t_c3372d12157b4a 160
+  s_41595e231f4dfa::t_002016cb51e8dd 187,193
+  s_41595e231f4dfa::t_32d59460fb9085 4,8-9,11,14,18-25,29-31,33,36-47,49-50,52,55-60,62-63,66-68,74-89,93-94,96-111,113-121,131-138,140-149,154-156,165-168,171-173,176-184,186,191-192,196,198-199,201-202,205-212,215-220,223-232,235,237-238,240-247
+  s_41595e231f4dfa::t_dbe6e9efa69a62 95,112,122-130,139,158-159,170,185,190,221-222,236,239
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/layout/SidebarProjectCard.java
+  s_a2f406d1dfdecf::t_c663fe991866bf 32-34
+  s_a2f406d1dfdecf::t_fd3ddc35809750 29-31
+  s_a2f406d1dfdecf::t_7f700ca79d96e3 35-37
+  s_75702090fcacb3::t_2cc2dd0d5972c0 1-28,38-61
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/view/overview/MatrixGrid.java
+  s_a2f406d1dfdecf::t_463c57a60d552f 33
+  s_a2f406d1dfdecf::t_e3c19ef12fa236 96-101
+  s_a2f406d1dfdecf::t_c098edc5bbdd1b 39
+  s_a2f406d1dfdecf::t_bb22504175b6bd 82-88
+  s_a2f406d1dfdecf::t_f2e9f602c7357f 30-32
+  s_a2f406d1dfdecf::t_89748b7e0aac39 34-38
+  s_a2f406d1dfdecf::t_3418792bcabc2c 40-42,79-81
+  s_a2f406d1dfdecf::t_c7bfa50136c1b8 89-91,93-95
+  s_a2f406d1dfdecf::t_df3928848adb9f 102-104
+  s_75702090fcacb3::t_be3cdb7b471aa3 1-29,43-78,92,105-109
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/view/overview/EnvironmentCards.java
+  s_a2f406d1dfdecf::t_9faaea9ed43a16 28-29
+  s_a2f406d1dfdecf::t_959e95ea120716 33,45,49-90,93,101
+  s_a2f406d1dfdecf::t_e2ecdf0f6f3016 25-27
+  s_a2f406d1dfdecf::t_3386df62aaadc3 30-32
+  s_a2f406d1dfdecf::t_af8cb26c41387d 34-36,42-44
+  s_a2f406d1dfdecf::t_f18e09af79e31d 46-48
+  s_a2f406d1dfdecf::t_0308130559ae24 91-92
+  s_a2f406d1dfdecf::t_0e01164910c596 94-96,98-100
+  s_75702090fcacb3::t_32211102b3a305 1-24,37-41,97
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/view/rollback/RollbackView.java
+  s_4364fd4bb970cb::t_141acc781e890b 66,159,162,168,173-189
+  s_75702090fcacb3::t_81ec5678b09a8c 1-65,67-158,160-161,163-167,169-172,190-231
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/view/promote/PrefixCard.java
+  s_75702090fcacb3::t_30252f99fb17cc 1-108
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/view/firstlaunch/FirstLaunchView.java
+  s_69043da60f1123::t_ac57b162f3a7e1 24-184,187-189,197,200-202,207,212,216,220,226,232,238
+  s_69043da60f1123::t_e6e04ccf7bf39a 1-18,20-23,186,190-196,199,203-206,209-211,214-215,217-219,222-225,227-231,233-237
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/view/preview/PreviewView.java
+  s_75702090fcacb3::t_96c092e3d6c292 1-162
+liquibase-ui-app/src/test/java/io/github/liquibaseui/app/view/rollback/RollbackViewTest.java
+  s_4364fd4bb970cb::t_ffd6b79937900e 226
+  s_4364fd4bb970cb::t_f360c5e4ead924 1-225,227-424
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/view/overview/OverviewView.java
+  s_a2f406d1dfdecf::t_075c43ec68caf7 59-61
+  s_a2f406d1dfdecf::t_3ecc785bd9c9bb 56-58
+  s_a2f406d1dfdecf::t_d444ac2d49f219 62-64
+  s_a2f406d1dfdecf::t_ce6ed9a9d71ee3 1-55,65-117
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/view/firstlaunch/NewProjectDialog.java
+  s_4bd148054b1dc5::t_74d5e0e510b5f9 1-211
+liquibase-ui-app/.agents/skills/vaadin-devloop/SKILL.md
+  s_75702090fcacb3::t_ecd5d815e35c7a 1-174
+liquibase-ui-app/.agents/skills/vaadin-devloop/reference.md
+  s_75702090fcacb3::t_a3bb071823be8e 1-271
+liquibase-ui-app/.claude/skills/vaadin-devloop/SKILL.md
+  s_75702090fcacb3::t_3efad47b40fd42 1-199
+liquibase-ui-app/.vaadin/.gitignore
+  s_75702090fcacb3::t_34db1b019ec8da 1-10
+liquibase-ui-app/.vaadin/vaadin-dev
+  s_75702090fcacb3::t_37a9b7d7ad4593 1-644
+liquibase-ui-app/.vaadin/vaadin-dev.cmd
+  s_75702090fcacb3::t_51a1c6ad25995f 1-24
+liquibase-ui-app/.vaadin/vaadin-dev.ps1
+  s_75702090fcacb3::t_6f9282c44abdc4 1-667
+liquibase-ui-app/pom.xml
+  s_75702090fcacb3::t_cf12fee2c74853 33-34,36-37,39-41,44-49,60-80,88-111
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/bootstrap/AppShell.java
+  s_75702090fcacb3::t_b80c4b6dc191c8 3-9,11-19,21
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/bootstrap/LiquibaseUiApplication.java
+  s_75702090fcacb3::t_a3c4611e88fa0b 3-5,7,9-28
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/config/ExecutionConfiguration.java
+  s_75702090fcacb3::t_d8c119a90557c8 1-129
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/config/LiquibaseUiProperties.java
+  s_75702090fcacb3::t_42be9e0fc3bff8 1-119
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/i18n/MessagesI18nProvider.java
+  s_75702090fcacb3::t_ff0fbf9af5f5e1 1,3-4,6-10,13-18,20,22-23,25,27-34,37-39,42-57,60-62
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/layout/PendingScreen.java
+  s_75702090fcacb3::t_414439c33b5740 1-31
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/layout/UserMenu.java
+  s_75702090fcacb3::t_8d80dec373653c 1-28
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/layout/VaultStatusFooter.java
+  s_75702090fcacb3::t_96222946160773 1-34
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/navigation/NavDestination.java
+  s_75702090fcacb3::t_68ab2f4dcc279e 1-62
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/navigation/NavGroup.java
+  s_75702090fcacb3::t_6d8958f6df10dd 3-8,10,12-14,16-17
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/navigation/NavPlacement.java
+  s_75702090fcacb3::t_00589b4d7725a1 1-7
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/navigation/NavigationRegistry.java
+  s_75702090fcacb3::t_c52459c6d73845 3-26,29-55,58,62,65-72,75-79,83-85,88-92,95-102,104-114
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/presentation/AuditExportFormatter.java
+  s_75702090fcacb3::t_ed257984cc5d82 1,3,5-6,13-29,32,34-35,38-42,44-47,51,53-54,57-61,63-66,69-94,96-97,102-112,115,118-121,124-130,132-133,137-138,141-146,156-178,181
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/presentation/AuditRowView.java
+  s_75702090fcacb3::t_bd71d20c983229 1-31
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/presentation/ChangelogEntryMapper.java
+  s_75702090fcacb3::t_58cb332e5d14ba 1-34
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/presentation/ChangelogEntryView.java
+  s_75702090fcacb3::t_bdd6075ed4e36c 1-28
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/presentation/EnvironmentCardView.java
+  s_75702090fcacb3::t_1b7c05f203c152 1-15
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/presentation/ExecutionGate.java
+  s_75702090fcacb3::t_fdd5993f518148 1-116
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/presentation/GateRowView.java
+  s_75702090fcacb3::t_6c0466987be190 1,3-4,6-13,15-16,19-20
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/presentation/GateSummary.java
+  s_75702090fcacb3::t_722e058279a57e 1-17
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/presentation/GitBadgeView.java
+  s_75702090fcacb3::t_2c9a0a3a6157b4 1-32
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/presentation/MatrixCellView.java
+  s_75702090fcacb3::t_7809e6af508d42 1-15
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/presentation/MatrixRowMapper.java
+  s_75702090fcacb3::t_4b7b9629dce68e 1-84
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/presentation/MatrixRowView.java
+  s_75702090fcacb3::t_feed55f7121a97 1-36
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/presentation/RollbackRowView.java
+  s_75702090fcacb3::t_75ef14dcd288e4 1-25
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/presentation/Texts.java
+  s_75702090fcacb3::t_53dbf62ee1db6e 1-28
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/security/AuthenticatedUserProvider.java
+  s_75702090fcacb3::t_fb2e887de5417b 1,3-6,9-15,17,19,21-30
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/security/FirstAdminSetupGuard.java
+  s_75702090fcacb3::t_e6e97ef10b1094 1,3-4,8-12,14,16,18-19,22-24,26-31
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/security/SecurityRoles.java
+  s_75702090fcacb3::t_f8884a73040160 1-25
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/security/UserAccountAuthenticationProvider.java
+  s_75702090fcacb3::t_2848c2b5e53438 1-99
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/security/UserAccountConfiguration.java
+  s_75702090fcacb3::t_6496a0bcd550cd 1-10,15-17,19,22-23,27-28,32-39,43-49
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/security/UserAccountDetailsService.java
+  s_75702090fcacb3::t_88b7a2a451eb9f 1-51
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/service/DirtyTreeConfirmationService.java
+  s_75702090fcacb3::t_953740f5e3fa61 9-23,29,33-36,39-55,57,60,63-65
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/service/StartupStateService.java
+  s_75702090fcacb3::t_3f6c16e6be3175 5,8-11,17,20-21,24,34,38
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/service/ThemeService.java
+  s_75702090fcacb3::t_6a5fe5a355851c 3-9,11-14,17-26,28,30,32-33,36-40,43-47,50-55,58-61,64-68,70,74-75,79,88
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/session/OpenProjectRegistry.java
+  s_75702090fcacb3::t_fd1f762579ae9d 1,3-13,15,17-18,21-32,34,36,38-46,48-56,59-63,66-67,70-85,88-96,99-106,109-113
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/session/ProjectRequiredGuard.java
+  s_75702090fcacb3::t_734bfaf32bfdf7 1-56
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/session/ProjectSession.java
+  s_75702090fcacb3::t_9ec937400ee96b 1-182
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/ui/BackgroundTasks.java
+  s_75702090fcacb3::t_d0bacba164013f 1-11,13-60,63-65,68-75,78-83,86-97,99-135,137-181,185-191,194-209,211,213-215,218-221,225-244
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/ui/Banner.java
+  s_75702090fcacb3::t_93a5a098528c41 1-56
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/ui/CodeBlock.java
+  s_75702090fcacb3::t_2a3d92d5ecf48d 1-45
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/ui/ConfirmedPlans.java
+  s_75702090fcacb3::t_c347353135884b 1,3-4,6-7,9-10,12-32
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/ui/DirtyTreeConfirmDialog.java
+  s_75702090fcacb3::t_14565fe8988802 1,3-4,6-7,10-17,19-21,23-37,40-43,46-68,71-74
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/ui/ExecutionFlow.java
+  s_75702090fcacb3::t_5f1072c8471873 1,3-4,6-9,11-22,25-28,31-33,38-56
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/ui/ExecutionResultNote.java
+  s_75702090fcacb3::t_72a8dd6720de8a 1,3-4,6-7,9-12,14-17,20-21
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/ui/KeyValueGrid.java
+  s_75702090fcacb3::t_95123fd25c380d 1,3-6,9-14,16-17,20-23,26-33,36-37
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/ui/OverrideReasonField.java
+  s_75702090fcacb3::t_4b9cf20c991756 1-25
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/ui/Panel.java
+  s_75702090fcacb3::t_6d8e4c44ddf305 1-52
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/ui/Pill.java
+  s_75702090fcacb3::t_bc4302dc38ae06 1-38
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/ui/PreviewSqlSection.java
+  s_75702090fcacb3::t_92dc370fd74e7e 1-111
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/ui/ProtectedBadge.java
+  s_75702090fcacb3::t_3fdb9e5c9ca08e 1,3-6,8-9,11-16
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/ui/ProtectionSection.java
+  s_75702090fcacb3::t_ebcc398775bbad 1-41
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/ui/SegmentedToggle.java
+  s_75702090fcacb3::t_93f7d0ce031f79 1-28
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/ui/Toasts.java
+  s_75702090fcacb3::t_a75ef22a029dc1 1-30
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/ui/TypedConfirmationField.java
+  s_75702090fcacb3::t_26987795b2fc04 1-40
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/ui/WorkspaceFolderPicker.java
+  s_75702090fcacb3::t_05992b4c3f6e4b 1-15,17-18,21,23-85,88-90,93-107,110-117,120-121,124-126,129-135,137-138,140-142,145-150,153-160,162-166,168-170,172,175-176,179-180,184-185,189-190,193-194
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/view/audit/AuditDetailPanel.java
+  s_75702090fcacb3::t_de9b7ef2c46efe 1,3-6,8-13,15-32,35-36
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/view/audit/AuditExports.java
+  s_75702090fcacb3::t_a312d3ed571889 1-60
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/view/audit/AuditLoader.java
+  s_75702090fcacb3::t_b96801421903f4 1-57
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/view/audit/AuditLogView.java
+  s_75702090fcacb3::t_9f5125e20d2e08 1-168
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/view/audit/AuditTable.java
+  s_75702090fcacb3::t_c10558009edec0 1-115
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/view/changelogs/ChangelogCard.java
+  s_75702090fcacb3::t_d95c7698be5cf3 1-147
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/view/changelogs/ChangelogStream.java
+  s_75702090fcacb3::t_59ad31ae6245b6 1-75
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/view/changelogs/ChangelogsLoader.java
+  s_75702090fcacb3::t_291fdf55449e5f 1-65
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/view/changelogs/ChangelogsView.java
+  s_75702090fcacb3::t_8448db332e6a3f 1-76
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/view/connections/ArtifactChoices.java
+  s_75702090fcacb3::t_c4db17a1249473 1-83
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/view/connections/ArtifactSelectors.java
+  s_75702090fcacb3::t_ee6af34ece78f7 1-81
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/view/connections/ConnectionDraft.java
+  s_75702090fcacb3::t_e04144e3798ad4 1-220
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/view/connections/ConnectionForm.java
+  s_75702090fcacb3::t_9f6c21dc989af6 1-196
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/view/connections/ConnectionList.java
+  s_75702090fcacb3::t_f30eea364fb889 1-93
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/view/connections/ConnectionSelectors.java
+  s_75702090fcacb3::t_f893cfaf534517 1-78
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/view/connections/ConnectionTestRunner.java
+  s_75702090fcacb3::t_4e806eb5d913df 1-82
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/view/connections/ConnectionWriter.java
+  s_75702090fcacb3::t_d046a475982a18 1-107
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/view/connections/ConnectionsView.java
+  s_75702090fcacb3::t_7cfa166b2f07a2 1-193
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/view/connections/CredentialVault.java
+  s_75702090fcacb3::t_8e7896dd3e26b6 1-56
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/view/connections/DescriptorFile.java
+  s_75702090fcacb3::t_eb2f7dfd87363e 1-108
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/view/connections/EnvironmentsPanel.java
+  s_75702090fcacb3::t_1e7f9399a30b50 1-135
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/view/connections/FormBinding.java
+  s_75702090fcacb3::t_d3450d024b7243 1-73
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/view/connections/LogicalDatabasesPanel.java
+  s_75702090fcacb3::t_d8576791d120b7 1-147
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/view/connections/Notices.java
+  s_75702090fcacb3::t_df38079a5e01a5 1-32
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/view/connections/PortDefaults.java
+  s_75702090fcacb3::t_12aae7590769c0 1-41
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/view/connections/ProjectEdits.java
+  s_75702090fcacb3::t_2793908c6b71a8 1-79
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/view/connections/ProjectSetupSection.java
+  s_75702090fcacb3::t_f5478e5edd84be 1-118
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/view/connections/TestOutcome.java
+  s_75702090fcacb3::t_24c2d6376f9890 1-31,33-34,37-38
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/view/connections/TunnelDraft.java
+  s_75702090fcacb3::t_aa8e4224f95ec1 1-99
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/view/connections/TunnelSection.java
+  s_75702090fcacb3::t_758a446d4d6ff5 1-51
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/view/datafixes/DataFixList.java
+  s_75702090fcacb3::t_c74c9f1f641d0c 1-128
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/view/datafixes/DataFixLoader.java
+  s_75702090fcacb3::t_316e3419edd93b 1-76
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/view/datafixes/DataFixSelection.java
+  s_75702090fcacb3::t_6cd3b104beb007 1-49
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/view/datafixes/DataFixTargetBar.java
+  s_75702090fcacb3::t_22aa98df90e4ee 1-57
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/view/datafixes/DataFixTargets.java
+  s_75702090fcacb3::t_b2b62595db1d31 1-43
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/view/drift/DriftReportPanel.java
+  s_75702090fcacb3::t_9019c0429c533e 1-86
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/view/drift/DriftRows.java
+  s_75702090fcacb3::t_2ada1dcdef9d21 1-64
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/view/drift/DriftView.java
+  s_75702090fcacb3::t_bea8d8f759f474 1,3-23,25-29,32-44,46-61,63-77,79-115,118-120,123-133,135-139,142-152,154,157-165,168-171,173-215
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/view/drivers/DriverInventory.java
+  s_75702090fcacb3::t_6715d90fd6f490 1,3-4,6,8-9,11-34,37-45,47-49,51-52,55-62,65-76,80-97,100-101
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/view/drivers/DriverInventoryGrid.java
+  s_75702090fcacb3::t_ebaacf4bf6eddd 1-89
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/view/drivers/DriverRow.java
+  s_75702090fcacb3::t_96d9d01c347ba7 1-51
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/view/drivers/DriversView.java
+  s_75702090fcacb3::t_a64f90de63a639 1-157
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/view/drivers/MissingDrivers.java
+  s_75702090fcacb3::t_9c6e73b90904da 1-35
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/view/firstlaunch/FirstLaunchSteps.java
+  s_75702090fcacb3::t_0596b68ab194c2 1-95
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/view/firstlaunch/ImportReport.java
+  s_75702090fcacb3::t_67bc75421fb0ed 1-43
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/view/firstlaunch/RecentProjectsList.java
+  s_75702090fcacb3::t_c26929e2c58d19 1-33
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/view/locks/LockLoader.java
+  s_75702090fcacb3::t_a84e640480664d 1-9,12-19,21,23-24,27-35,37-39,42-53,56
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/view/locks/LockTable.java
+  s_75702090fcacb3::t_1c0d36cd5dc43f 1-111
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/view/locks/LocksView.java
+  s_75702090fcacb3::t_ab7c2fd5c61d4c 1-202
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/view/locks/ReleaseLockDialog.java
+  s_75702090fcacb3::t_e31b2a8717a578 1-60
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/view/overview/EnvironmentStatus.java
+  s_75702090fcacb3::t_c26561449b3489 1-64
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/view/overview/OverviewLoader.java
+  s_75702090fcacb3::t_e9287117fc1074 1-195
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/view/overview/OverviewModel.java
+  s_75702090fcacb3::t_ee4d396962bfef 1-34
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/view/preview/PreviewPlans.java
+  s_75702090fcacb3::t_c412c6e82cc763 1-41
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/view/promote/DiffDialog.java
+  s_75702090fcacb3::t_7a355360b193bf 1-34
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/view/promote/GateList.java
+  s_75702090fcacb3::t_5803c03e8392b9 1-106
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/view/promote/GateRows.java
+  s_75702090fcacb3::t_01f80a44d7fa41 1,4-6,8-10,14-15,17-22,24-31,34-35,37-41,43,45-53,56,59-69,73-77,80-117,120-123,125-126,128,131-140,143
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/view/promote/OverrideDialog.java
+  s_75702090fcacb3::t_6a749137929cb5 1-59
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/view/promote/PromoteLoader.java
+  s_75702090fcacb3::t_da6d15e50e9f18 1-173
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/view/promote/TargetBar.java
+  s_75702090fcacb3::t_5135346f5cd1c4 1-68
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/view/rollback/RollbackTargetInput.java
+  s_75702090fcacb3::t_9afe300db4679c 1-14,16,18-60,63-74,77-78,81-83,86-90
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/view/rollback/RollbackTargets.java
+  s_75702090fcacb3::t_efb85d8d7a1051 1-43
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/view/schematools/GenerateChangelogPanel.java
+  s_75702090fcacb3::t_35464741a0768c 1-164
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/view/schematools/SchemaDiffPanel.java
+  s_75702090fcacb3::t_e624c68d0a64d5 1,3-19,21,24-30,32,34-41,43-44,46-73,76-78,81-88,91-93,96-108,111-116,118-123
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/view/schematools/SchemaToolsView.java
+  s_75702090fcacb3::t_3209ca959d21e8 1-69
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/view/settings/SettingsView.java
+  s_75702090fcacb3::t_a20dd91c372e99 1-97
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/view/settings/ThemeSection.java
+  s_75702090fcacb3::t_13ae0396fcfa77 1,3-6,9,11-15,18-40,43-49,52-55
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/view/settings/UserDialogs.java
+  s_75702090fcacb3::t_4ffea1e9936b42 1-110
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/view/settings/UsersSection.java
+  s_75702090fcacb3::t_2c75f69068696d 1-136
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/view/settings/VaultSection.java
+  s_75702090fcacb3::t_400a4511367b2d 1-147
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/view/setup/SetupView.java
+  s_75702090fcacb3::t_a3bcb30c8de627 1-146
+liquibase-ui-app/src/main/resources/application.yaml
+  s_75702090fcacb3::t_5b43f314153952 1-49
+liquibase-ui-app/src/main/resources/logback-spring.xml
+  s_75702090fcacb3::t_b56a3e5d1e5537 3-9,12-25,31
+liquibase-ui-app/src/test/java/io/github/liquibaseui/app/TestServerDirectories.java
+  s_75702090fcacb3::t_3322a829ca71a4 1,4,7-10,12-14,16-19,21-28
+liquibase-ui-app/src/test/java/io/github/liquibaseui/app/architecture/AppArchitectureGuardrailTest.java
+  s_75702090fcacb3::t_374a76a22d98bd 5,8-18,22,24,33-35,39,41-44,46-52,55-117,122-139,141-144,146-147,150-153,157-161,163-164,167,171,177-204
+liquibase-ui-app/src/test/java/io/github/liquibaseui/app/architecture/AppLayeringArchitectureTest.java
+  s_75702090fcacb3::t_e5116a6883613d 1-213
+liquibase-ui-app/src/test/java/io/github/liquibaseui/app/bootstrap/RouteScanPackagesTest.java
+  s_75702090fcacb3::t_70fc6575d68215 1,3,5-8,10-12,14-18,21-28,30-35
+liquibase-ui-app/src/test/java/io/github/liquibaseui/app/bootstrap/StylesheetTokensTest.java
+  s_75702090fcacb3::t_6627a590f585cc 1,3,7-8,10-13,16-17,19-24,26-35,40-51,54-61,64-68,70,73-78
+liquibase-ui-app/src/test/java/io/github/liquibaseui/app/config/ApplicationContextWiringTest.java
+  s_75702090fcacb3::t_30d8e280525ac5 1-189
+liquibase-ui-app/src/test/java/io/github/liquibaseui/app/config/LiquibaseUiPropertiesTest.java
+  s_75702090fcacb3::t_033814e037f445 1-104
+liquibase-ui-app/src/test/java/io/github/liquibaseui/app/i18n/MessagesI18nProviderTest.java
+  s_75702090fcacb3::t_a13c09b9bf2800 1,4,7,9,12-60
+liquibase-ui-app/src/test/java/io/github/liquibaseui/app/layout/MainLayoutTest.java
+  s_75702090fcacb3::t_ed747953eb8353 1-275
+liquibase-ui-app/src/test/java/io/github/liquibaseui/app/navigation/NavigationRegistryTest.java
+  s_75702090fcacb3::t_b0474dee905545 1-67
+liquibase-ui-app/src/test/java/io/github/liquibaseui/app/presentation/AuditExportFormatterTest.java
+  s_75702090fcacb3::t_b83d7959da3c7e 1,4,10,12,14,17,19-20,23-24,26-35,39-42,46-47,49-50,54-55,57,59-63,67-70,72-73,77-93,97-113,117-118,121-122,125-126,139,144
+liquibase-ui-app/src/test/java/io/github/liquibaseui/app/presentation/ChangelogEntryMapperTest.java
+  s_75702090fcacb3::t_585a2903d85ab0 1-47
+liquibase-ui-app/src/test/java/io/github/liquibaseui/app/presentation/ExecutionGateTest.java
+  s_75702090fcacb3::t_ba5532319d39fd 1-116
+liquibase-ui-app/src/test/java/io/github/liquibaseui/app/presentation/MatrixRowMapperTest.java
+  s_75702090fcacb3::t_b19e7266bcf356 1-107
+liquibase-ui-app/src/test/java/io/github/liquibaseui/app/presentation/PresentationViewsTest.java
+  s_75702090fcacb3::t_9d0a76d3f54ba6 1,4-6,10,14,17-21,23,27-28,30-33,37-38,40-42,46-55
+liquibase-ui-app/src/test/java/io/github/liquibaseui/app/service/DirtyTreeConfirmationServiceTest.java
+  s_75702090fcacb3::t_263ac4810b6dd0 3-6,9,13,17,20-27,29-43,48-52,57-65,68-80,83-90
+liquibase-ui-app/src/test/java/io/github/liquibaseui/app/service/StartupStateServiceTest.java
+  s_75702090fcacb3::t_bd8cf07d5ff11e 16,19,23,26,28,49
+liquibase-ui-app/src/test/java/io/github/liquibaseui/app/service/ThemeServiceTest.java
+  s_75702090fcacb3::t_96d0e0c8aeeafa 3-12,17-18,21-24,26-27,31-34,36-37,40-42,45-49
+liquibase-ui-app/src/test/java/io/github/liquibaseui/app/session/OpenProjectRegistryTest.java
+  s_75702090fcacb3::t_0df282151ce66d 1-144
+liquibase-ui-app/src/test/java/io/github/liquibaseui/app/session/ProjectRequiredGuardTest.java
+  s_75702090fcacb3::t_d9c83dbce08a1a 1-145
+liquibase-ui-app/src/test/java/io/github/liquibaseui/app/session/ProjectSessionTest.java
+  s_75702090fcacb3::t_7c18b426e8a8aa 1-200
+liquibase-ui-app/src/test/java/io/github/liquibaseui/app/ui/BackgroundTasksTest.java
+  s_75702090fcacb3::t_97842dcff392c1 1-258
+liquibase-ui-app/src/test/java/io/github/liquibaseui/app/ui/DirtyTreeConfirmDialogTest.java
+  s_75702090fcacb3::t_71b443ccb4eeef 1-121
+liquibase-ui-app/src/test/java/io/github/liquibaseui/app/ui/KeyValueCodeBlockTest.java
+  s_75702090fcacb3::t_61bb2b2a4779e7 1,3,5,8,11-19,21-31
+liquibase-ui-app/src/test/java/io/github/liquibaseui/app/ui/PanelTest.java
+  s_75702090fcacb3::t_180602b9125240 1-52
+liquibase-ui-app/src/test/java/io/github/liquibaseui/app/ui/PillBannerTest.java
+  s_75702090fcacb3::t_6d95eef5118cd9 1-34
+liquibase-ui-app/src/test/java/io/github/liquibaseui/app/ui/PreviewExecutePanelTest.java
+  s_75702090fcacb3::t_f67a55ed163b1f 1-344
+liquibase-ui-app/src/test/java/io/github/liquibaseui/app/ui/SegmentedToggleTest.java
+  s_75702090fcacb3::t_5cd587b7e5dd7d 1-42
+liquibase-ui-app/src/test/java/io/github/liquibaseui/app/ui/StatusChipKindTest.java
+  s_75702090fcacb3::t_1a403c07d76c85 1,3,5-8,11,14-26,28-43
+liquibase-ui-app/src/test/java/io/github/liquibaseui/app/ui/ToastsTest.java
+  s_75702090fcacb3::t_066a8930c80469 1,3,5-6,9,12-17
+liquibase-ui-app/src/test/java/io/github/liquibaseui/app/ui/WorkspaceFolderPickerContainmentTest.java
+  s_75702090fcacb3::t_0132a18695678c 1-75
+liquibase-ui-app/src/test/java/io/github/liquibaseui/app/view/audit/AuditLogViewTest.java
+  s_75702090fcacb3::t_722b42a1c7ec5b 1-292
+liquibase-ui-app/src/test/java/io/github/liquibaseui/app/view/changelogs/ChangelogCardContextsTest.java
+  s_75702090fcacb3::t_6dff7e82a389ad 1,3,5-7,9,12,15-25,27-29
+liquibase-ui-app/src/test/java/io/github/liquibaseui/app/view/changelogs/ChangelogsViewTest.java
+  s_75702090fcacb3::t_c45d729df3dadb 1-268
+liquibase-ui-app/src/test/java/io/github/liquibaseui/app/view/connections/ConnectionDraftTest.java
+  s_75702090fcacb3::t_4b003ffabb0668 1-98
+liquibase-ui-app/src/test/java/io/github/liquibaseui/app/view/connections/ConnectionsViewTest.java
+  s_75702090fcacb3::t_5503f73acd315d 1-496
+liquibase-ui-app/src/test/java/io/github/liquibaseui/app/view/datafixes/DataFixSelectionTest.java
+  s_75702090fcacb3::t_92d29fa18ab0cc 1-81
+liquibase-ui-app/src/test/java/io/github/liquibaseui/app/view/datafixes/DataFixesViewTest.java
+  s_75702090fcacb3::t_359bd19889215b 1-324
+liquibase-ui-app/src/test/java/io/github/liquibaseui/app/view/drift/DriftViewTest.java
+  s_75702090fcacb3::t_7427d8bbdd7ed9 1-290
+liquibase-ui-app/src/test/java/io/github/liquibaseui/app/view/drivers/DriverInventoryTest.java
+  s_75702090fcacb3::t_332759463c63ea 1-111
+liquibase-ui-app/src/test/java/io/github/liquibaseui/app/view/drivers/DriversViewTest.java
+  s_75702090fcacb3::t_da6126dea03519 1,3-26,29-41,43-49,51-65,68,70-71,73-74,76-78,81-87,91-97,100-108,110-131,134-148,151-158,161-175,178-191,194-199,202-212,215-223,225-227,230-232,235-237,240-255
+liquibase-ui-app/src/test/java/io/github/liquibaseui/app/view/drivers/MissingDriversFixtures.java
+  s_75702090fcacb3::t_0c903bb7c81ebc 1,20-21,23,26,28-36
+liquibase-ui-app/src/test/java/io/github/liquibaseui/app/view/drivers/TestJars.java
+  s_75702090fcacb3::t_5360dc4d28968d 1-69
+liquibase-ui-app/src/test/java/io/github/liquibaseui/app/view/locks/LocksViewTest.java
+  s_75702090fcacb3::t_c67c1d895dd62d 1-279
+liquibase-ui-app/src/test/java/io/github/liquibaseui/app/view/login/LoginViewTest.java
+  s_75702090fcacb3::t_29ad704e19f7cc 1-87
+liquibase-ui-app/src/test/java/io/github/liquibaseui/app/view/promote/GateRowsTest.java
+  s_75702090fcacb3::t_57e9bc9374a6c2 1-139
+liquibase-ui-app/src/test/java/io/github/liquibaseui/app/view/promote/PromoteViewTest.java
+  s_75702090fcacb3::t_87a30629828233 1-452
+liquibase-ui-app/src/test/java/io/github/liquibaseui/app/view/rollback/RollbackScopeLoaderTest.java
+  s_75702090fcacb3::t_93c337e0c27b36 1-79
+liquibase-ui-app/src/test/java/io/github/liquibaseui/app/view/settings/SettingsViewTest.java
+  s_75702090fcacb3::t_45052d4bb34c6f 1-302
+liquibase-ui-app/src/test/java/io/github/liquibaseui/app/view/setup/SetupViewTest.java
+  s_75702090fcacb3::t_906e2a9e78f4b0 1-161
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.11",
+  "base_commit_sha": "a88e3fba4931f82e17794a203a952e097789107d",
+  "prompts": {},
+  "sessions": {
+    "s_0fb31cb03dbb53": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d7de5df2-714d-42e5-8c86-85ea02119c93",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "wissensalt <achmad.fauzi@tiket.com>"
+    },
+    "s_2bd7ce8f782065": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "16258b31-d167-465b-b2e3-f812726524ec",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "wissensalt <achmad.fauzi@tiket.com>"
+    },
+    "s_2d49fa3868fafc": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e701ad28-68b7-4195-bc4b-8e7593293325",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "wissensalt <achmad.fauzi@tiket.com>"
+    },
+    "s_41595e231f4dfa": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "387a7485-69fd-4fb7-b356-d0b3a4e343a6",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "wissensalt <achmad.fauzi@tiket.com>"
+    },
+    "s_4364fd4bb970cb": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b61318ae-5857-4774-96e6-84194cc6de00",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "wissensalt <achmad.fauzi@tiket.com>"
+    },
+    "s_4bd148054b1dc5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "bcfc2336-90ae-41c9-8448-dde814aa84bb",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "wissensalt <achmad.fauzi@tiket.com>"
+    },
+    "s_50d4f4d0612b22": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "2cc95ca6-0f49-4fc7-ac88-c4a95c744443",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "wissensalt <achmad.fauzi@tiket.com>"
+    },
+    "s_69043da60f1123": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "885c5e6e-1aff-4c62-b7ed-60abcc803d77",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "wissensalt <achmad.fauzi@tiket.com>"
+    },
+    "s_75702090fcacb3": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "f3005234-b9a6-45d3-8089-3c219a1864fe",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "wissensalt <achmad.fauzi@tiket.com>"
+    },
+    "s_8e000f7b3498f6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "af9ff987-96e1-4b25-896c-f79af0ea8618",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "wissensalt <achmad.fauzi@tiket.com>"
+    },
+    "s_a2f406d1dfdecf": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d0cf8f85-9bf4-4169-a0b9-c39045ec992c",
+        "model": "unknown"
+      },
+      "human_author": "wissensalt <achmad.fauzi@tiket.com>"
+    }
+  }
+}
