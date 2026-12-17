@@ -1,0 +1,76 @@
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/service/ChangesetIdGenerator.java
+  s_a54d8c03c76d9d::t_162b1b50005bf0 21
+  s_a54d8c03c76d9d::t_41e4e43fa385a2 1-20,22-113
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/service/ChangesetAuthoringService.java
+  s_a54d8c03c76d9d::t_0d15c22c9e6802 188-190,192-197,199-203,205,207-237,242-244,246-286,288,290-296,298-299,301-316
+  s_a54d8c03c76d9d::t_cac9e7ed8f1c6e 11-14,25-27,56-58,67-68,70-71,74,93-95,99-100,106,454-461
+  s_a54d8c03c76d9d::t_3cae1c68a42c6f 4,19-20,31,54-55,59-66,72-73,75-92,96-98,101-105,107-124
+  s_0fb31cb03dbb53::t_3e7140cb03ff61 404-406
+  s_0fb31cb03dbb53::t_43deb380b604ec 6,24,28,46-51,126-152,155-187,191,198,204,238-241,245,318-321,324,327,329-334,373-380,389,393-397,401-403,416,418-422,424-433,464-471,473-476,480-481,483,485-486,488-489,493,523-524
+  s_8e000f7b3498f6::t_37402a5853d99e 3,7-8,15,17,21-22,29-30,34-41,45,52,125,153-154,317,322-323,325-326,335-339,341-345,347-351,353-361,365-371,417,423,434,436-442,462,498-522
+  s_50d4f4d0612b22::t_3366ee9f24af41 372,435,463
+liquibase-ui-app/src/test/java/io/github/liquibaseui/app/service/ChangesetIdGeneratorTest.java
+  s_a54d8c03c76d9d::t_29cd7554018aef 1-113
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/service/MasterChangelogEditor.java
+  s_0fb31cb03dbb53::t_b9489156785488 1-189
+liquibase-ui-app/src/test/java/io/github/liquibaseui/app/service/ChangesetAuthoringServiceTest.java
+  s_50d4f4d0612b22::t_885d5978111606 57-60,63
+  s_a54d8c03c76d9d::t_b576b93488b4b0 265-355,599-618
+  s_a54d8c03c76d9d::t_977ae256a5dcc2 507
+  s_8e000f7b3498f6::t_c3372d12157b4a 3-5,10,12,14,17-20,38,40,54-56,61-62,64,649,651-654
+  s_a54d8c03c76d9d::t_4cc94102aca232 9,27-35,98,164,356-412,417-503,505-506,508-598
+  s_a54d8c03c76d9d::t_2a28ba8b606402 89-90,94,99-100,102,118,126,131-132,165-166,168,175,200,209,217,224,226,242,245,632-642
+  s_0fb31cb03dbb53::t_d0a723392e1ab0 11,13,15-16,39,41,65-88,91-93,95-97,101,103-117,119-125,127-130,133-163,167,169-171,176-179,181-186,190-199,201-208,210-216,218-223,225,227-241,243-244,246-264,619-631,643-648
+  s_a54d8c03c76d9d::t_8b31d4ef57c01a 48-52
+  s_a54d8c03c76d9d::t_eb17c216b5e1a6 413-416,504
+  s_a54d8c03c76d9d::t_2ed086e789a29b 23-26
+  s_0fb31cb03dbb53::t_83597748dbff44 174
+  s_50d4f4d0612b22::t_2a4c5ea2aa064c 53
+liquibase-ui-app/src/test/java/io/github/liquibaseui/app/service/MasterChangelogEditorTest.java
+  s_0fb31cb03dbb53::t_747b99391a13c7 1-137,140-156,159-358,360-361
+  s_0fb31cb03dbb53::t_8a8fc3ec538c8a 359
+  s_0fb31cb03dbb53::t_31618bc62705a8 157-158
+  s_0fb31cb03dbb53::t_cfdcb83a25635c 138-139
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/service/ChangelogStream.java
+  s_0fb31cb03dbb53::t_474ca4b9261e97 1-40
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.11",
+  "base_commit_sha": "98abcce6fb7a31a94d2ec9b1f9f2625af243f071",
+  "prompts": {},
+  "sessions": {
+    "s_0fb31cb03dbb53": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d7de5df2-714d-42e5-8c86-85ea02119c93",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "wissensalt <achmad.fauzi@tiket.com>"
+    },
+    "s_50d4f4d0612b22": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "2cc95ca6-0f49-4fc7-ac88-c4a95c744443",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "wissensalt <achmad.fauzi@tiket.com>"
+    },
+    "s_8e000f7b3498f6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "af9ff987-96e1-4b25-896c-f79af0ea8618",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "wissensalt <achmad.fauzi@tiket.com>"
+    },
+    "s_a54d8c03c76d9d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "044aa0bc-52a5-4867-83fc-b7a4aac6ae85",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "wissensalt <achmad.fauzi@tiket.com>"
+    }
+  }
+}
