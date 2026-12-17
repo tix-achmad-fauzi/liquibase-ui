@@ -1,0 +1,25 @@
+AGENTS.md
+  s_2081bdc62c909d::t_f5f9504f6a1bc6 95
+  s_2081bdc62c909d::t_579e04d79efb2b 396
+CLAUDE.md
+  s_2081bdc62c909d::t_579e04d79efb2b 46,49,126
+  s_2081bdc62c909d::t_f5f9504f6a1bc6 275
+.gitignore
+  s_2081bdc62c909d::t_579e04d79efb2b 16-18
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.11",
+  "base_commit_sha": "2cc21b168c5b934b889f95301dab0b1e7ddf1f5a",
+  "prompts": {},
+  "sessions": {
+    "s_2081bdc62c909d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "52ac8744-e42b-4c81-8c02-99f3388b912e",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "wissensalt <achmad.fauzi@tiket.com>"
+    }
+  }
+}
