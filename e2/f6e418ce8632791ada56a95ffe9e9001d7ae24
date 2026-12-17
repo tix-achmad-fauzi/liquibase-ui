@@ -1,0 +1,65 @@
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/view/setup/SetupView.java
+  s_be5a40ad55e270::t_5d11ff0fac949c 20,79-80
+liquibase-ui-app/src/main/resources/META-INF/resources/brand/logo.svg
+  s_be5a40ad55e270::t_545cb9d1d16587 1
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/view/login/LoginView.java
+  s_be5a40ad55e270::t_5d11ff0fac949c 16,55-56
+liquibase-ui-app/src/test/java/io/github/liquibaseui/app/security/SecurityConfigurationTest.java
+  s_be5a40ad55e270::t_9d6df180e61e5e 26,119-121
+liquibase-ui-app/src/main/resources/META-INF/resources/styles/liquibase-ui.css
+  s_be5a40ad55e270::t_41b52d634a76ee 75-106,1183-1184
+docs/brand/logo.svg
+  s_b44a5db4a045c1::t_be83d347f300cb 1
+liquibase-ui-app/src/test/java/io/github/liquibaseui/app/view/login/LoginViewTest.java
+  s_be5a40ad55e270::t_9d6df180e61e5e 8,14,49-51
+README.md
+  s_be5a40ad55e270::t_b9245bbdda0486 1-170
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/security/SecurityConfiguration.java
+  s_be5a40ad55e270::t_5d11ff0fac949c 19-20,38-39,41-42
+liquibase-ui-app/src/main/resources/META-INF/resources/brand/logo-dark.svg
+  s_be5a40ad55e270::t_545cb9d1d16587 1
+docs/brand/mark.svg
+  s_b44a5db4a045c1::t_be83d347f300cb 1
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/layout/MainLayout.java
+  s_be5a40ad55e270::t_5d11ff0fac949c 25,143-144,149-151
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/ui/BrandLogo.java
+  s_be5a40ad55e270::t_bb931b649af41b 1-27
+docs/brand/mark-dark.svg
+  s_b44a5db4a045c1::t_be83d347f300cb 1
+liquibase-ui-app/src/main/resources/META-INF/resources/brand/favicon.svg
+  s_be5a40ad55e270::t_545cb9d1d16587 1
+docs/brand/favicon.svg
+  s_b44a5db4a045c1::t_be83d347f300cb 1
+docs/brand/logo-dark.svg
+  s_b44a5db4a045c1::t_be83d347f300cb 1
+liquibase-ui-app/src/test/java/io/github/liquibaseui/app/layout/MainLayoutTest.java
+  s_be5a40ad55e270::t_9d6df180e61e5e 13,15,28,130-138,141
+  s_be5a40ad55e270::t_ed772949b90344 4,139-140
+  s_be5a40ad55e270::t_7449cef5cd278f 142-143
+liquibase-ui-app/src/main/java/io/github/liquibaseui/app/bootstrap/AppShell.java
+  s_be5a40ad55e270::t_5d11ff0fac949c 7,11,16,25-29
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.11",
+  "base_commit_sha": "e2f6e418ce8632791ada56a95ffe9e9001d7ae24",
+  "prompts": {},
+  "sessions": {
+    "s_b44a5db4a045c1": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9e7ec210-f628-404a-a33d-dbdb585783c5",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "wissensalt <achmad.fauzi@tiket.com>"
+    },
+    "s_be5a40ad55e270": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "f6f2a28c-eaf3-457a-bdc4-9d0dcc7c705a",
+        "model": "unknown"
+      },
+      "human_author": "wissensalt <achmad.fauzi@tiket.com>"
+    }
+  }
+}
