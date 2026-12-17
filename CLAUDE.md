@@ -43,12 +43,10 @@ extend it.
 │   ├── spring-boot/, code-quality/, design-patterns/, jacoco/, graphify/
 │   ├── index.json + javafx-*/     # legacy JavaFX catalog (history only)
 │   └── …                          # unrelated template skills (ignore, see §3)
-└── commands/                      # slash commands (mirrors .cursor/commands)
+└── commands/                      # slash commands
 ```
 
-Cursor has a parallel tree under `.cursor/`, but the Vaadin skills currently exist **only** under
-`.claude/skills/`. **While running as Claude Code, load `.claude/skills` and `.claude/commands`.**
-Do not copy a skill into only one tree during a routine change.
+**Load skills from `.claude/skills` and commands from `.claude/commands`.**
 
 ---
 
@@ -125,8 +123,7 @@ After a full build, summarize God Nodes / Surprising Connections / Suggested Que
 
 ## 5. Slash commands
 
-Defined in `.claude/commands/`. Command files may still mention `.cursor/skills/` from the shared
-template — **translate those paths to `.claude/skills/`** when loading.
+Defined in `.claude/commands/`.
 
 ### Spec / vibe
 
@@ -275,4 +272,4 @@ when the user asks.
 - Do not edit other `docs/vN` trees except for accurate cross-links.
 - Do not commit unless asked.
 
-Canonical conventions: [AGENTS.md](./AGENTS.md). Cursor companion: [CURSOR.md](./CURSOR.md).
+Canonical conventions: [AGENTS.md](./AGENTS.md).

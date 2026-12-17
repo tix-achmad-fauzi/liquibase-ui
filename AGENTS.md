@@ -4,7 +4,6 @@ Canonical instructions for AI coding agents working in this repository.
 
 Tool-specific companions:
 
-- Cursor: [CURSOR.md](./CURSOR.md)
 - Claude Code: [CLAUDE.md](./CLAUDE.md)
 
 When those files and this file disagree, **this file wins** for architecture, safety, and code
@@ -93,8 +92,7 @@ liquibase-ui/
 ├── liquibase-ui-app/                # Vaadin views, layout, security, Spring wiring, i18n, styles
 ├── liquibase-ui-dist/               # assembles the executable JAR + LICENSE/NOTICE/run README
 ├── docs/                            # versioned PRD / TECH / PLAN + ADRs + mockups
-├── AGENTS.md / CURSOR.md / CLAUDE.md
-├── .cursor/                         # Cursor skills, commands, rules
+├── AGENTS.md / CLAUDE.md
 └── .claude/                         # Claude Code skills, commands, CLAUDE.md
 ```
 
@@ -395,8 +393,7 @@ not intend to track. `docs/mockups/` is gitignored in this clone.
 
 ## 10. Skills (load before generating code)
 
-Skills live in `.claude/skills/` and `.cursor/skills/`. The Vaadin skills currently exist **only in
-`.claude/skills/`**; Cursor reads them from there until the trees are mirrored.
+Skills live in `.claude/skills/`.
 
 | When                                                      | Load                                                                                     |
 |-----------------------------------------------------------|------------------------------------------------------------------------------------------|

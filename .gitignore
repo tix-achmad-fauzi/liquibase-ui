@@ -13,3 +13,6 @@ liquibase-ui-app/src/main/frontend/generated/
 
 # Playwright MCP scratch output
 /.playwright-mcp/
+
+# macOS Finder metadata
+.DS_Store
