@@ -22,6 +22,7 @@ import io.github.liquibaseui.app.navigation.NavigationRegistry;
 import io.github.liquibaseui.app.presentation.GitBadgeView;
 import io.github.liquibaseui.app.session.ProjectSession;
 import io.github.liquibaseui.app.ui.BackgroundTasks;
+import io.github.liquibaseui.app.ui.BrandLogo;
 import io.github.liquibaseui.core.domain.project.LogicalDatabase;
 import io.github.liquibaseui.core.domain.project.Project;
 import io.github.liquibaseui.core.domain.user.Role;
@@ -139,13 +140,15 @@ public class MainLayout extends AppLayout implements AfterNavigationObserver {
   }
 
   private Component brand() {
-    Span name = new Span(getTranslation("shell.brand"));
-    name.addClassName("lbui-brand-name");
+    BrandLogo logo = new BrandLogo();
+    logo.addClassName("lbui-brand-logo");
     Span version = new Span(getTranslation("shell.productVersion"));
     version.addClassName("lbui-brand-version");
     Span subtitle = new Span(getTranslation("shell.subtitle"));
     subtitle.addClassName("lbui-brand-subtitle");
-    Div brand = new Div(new Div(name, version), subtitle);
+    Div title = new Div(logo, version);
+    title.addClassName("lbui-brand-title");
+    Div brand = new Div(title, subtitle);
     brand.setId("brand");
     brand.addClassName("lbui-brand");
     return brand;

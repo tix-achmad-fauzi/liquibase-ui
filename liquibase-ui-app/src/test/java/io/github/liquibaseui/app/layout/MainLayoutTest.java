@@ -1,6 +1,7 @@
 package io.github.liquibaseui.app.layout;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.verify;
@@ -9,7 +10,9 @@ import static org.mockito.Mockito.when;
 import com.vaadin.browserless.SpringBrowserlessTest;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.combobox.ComboBox;
+import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
+import com.vaadin.flow.component.html.Image;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.menubar.MenuBar;
 import com.vaadin.flow.component.menubar.MenuBarTester;
@@ -22,6 +25,7 @@ import io.github.liquibaseui.app.TestServerDirectories;
 import io.github.liquibaseui.app.bootstrap.LiquibaseUiApplication;
 import io.github.liquibaseui.app.session.ProjectSession;
 import io.github.liquibaseui.app.ui.BackgroundTasks;
+import io.github.liquibaseui.app.ui.BrandLogo;
 import io.github.liquibaseui.app.view.drivers.DriversView;
 import io.github.liquibaseui.app.view.firstlaunch.FirstLaunchView;
 import io.github.liquibaseui.app.view.locks.LocksView;
@@ -121,6 +125,20 @@ class MainLayoutTest extends SpringBrowserlessTest {
     assertThat(itemLabels("nav-group-environment")).containsExactly("Connections", "Locks", "Drift detection");
     assertThat(itemLabels("nav-group-setup")).containsExactly("Audit log", "First launch", "Settings");
     assertThat($(SideNavItem.class).withId("nav-item-drivers").exists()).isFalse();
+  }
+
+  @Test
+  @WithMockUser(username = "olivia", roles = "OPERATOR")
+  void drawerBrand_showsLightAndDarkLogoWithVersion() {
+    navigate(OverviewView.class);
+
+    Div brand = $(Div.class).id("brand");
+    assertThat($(Image.class, brand).all())
+        .extracting(Image::getSrc, image -> image.getAlt().orElse(""))
+        .containsExactly(
+            tuple(BrandLogo.LOGO, "liquibase-ui"),
+            tuple(BrandLogo.LOGO_DARK, "liquibase-ui"));
+    assertThat($(Span.class, brand).all()).extracting(Span::getText).contains("0.1.0", "Unofficial community UI");
   }
 
   @Test

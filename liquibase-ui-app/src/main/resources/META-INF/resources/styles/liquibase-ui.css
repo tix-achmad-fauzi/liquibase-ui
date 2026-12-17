@@ -72,11 +72,38 @@ vaadin-app-layout.lbui-shell::part(navbar) {
   gap: 2px;
 }
 
-.lbui-brand-name {
-  font-weight: 700;
-  font-size: var(--aura-font-size-m);
-  letter-spacing: -0.01em;
-  margin-inline-end: var(--vaadin-gap-s);
+/*
+ * Brand logo (BrandLogo): both variants are in the DOM; show the one for the page's color scheme.
+ * Page#setColorScheme writes theme="dark" on <html>; light is the default.
+ */
+.lbui-logo {
+  display: inline-flex;
+  line-height: 0;
+}
+
+.lbui-logo img {
+  display: block;
+  height: 100%;
+  width: auto;
+}
+
+.lbui-logo .lbui-logo-dark,
+html[theme="dark"] .lbui-logo .lbui-logo-light {
+  display: none;
+}
+
+html[theme="dark"] .lbui-logo .lbui-logo-dark {
+  display: block;
+}
+
+.lbui-brand-title {
+  display: flex;
+  align-items: center;
+  gap: var(--vaadin-gap-s);
+}
+
+.lbui-brand-logo {
+  height: 26px;
 }
 
 .lbui-brand-version {
@@ -1153,8 +1180,8 @@ a.lbui-export-link {
 }
 
 .lbui-auth-brand {
-  font-size: var(--aura-font-size-l);
-  font-weight: var(--aura-font-weight-semibold);
+  height: 32px;
+  margin-block-end: 4px;
 }
 
 .lbui-auth-card h1 {

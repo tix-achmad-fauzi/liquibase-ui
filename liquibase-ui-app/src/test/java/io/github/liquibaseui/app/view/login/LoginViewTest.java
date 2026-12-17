@@ -5,11 +5,13 @@ import static org.mockito.Mockito.when;
 
 import com.vaadin.browserless.SpringBrowserlessTest;
 import com.vaadin.flow.component.UI;
+import com.vaadin.flow.component.html.Image;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.login.LoginForm;
 import io.github.liquibaseui.app.TestServerDirectories;
 import io.github.liquibaseui.app.bootstrap.LiquibaseUiApplication;
 import io.github.liquibaseui.app.security.FirstAdminSetupGuard;
+import io.github.liquibaseui.app.ui.BrandLogo;
 import io.github.liquibaseui.app.view.firstlaunch.FirstLaunchView;
 import io.github.liquibaseui.app.view.setup.SetupView;
 import org.junit.jupiter.api.Test;
@@ -44,6 +46,9 @@ class LoginViewTest extends SpringBrowserlessTest {
     assertThat(form.isError()).isFalse();
     assertThat($(Paragraph.class).withId("login-setup-complete").exists()).as("hidden unless setup just finished").isFalse();
     assertThat(view.getPageTitle()).isEqualTo("Sign in · liquibase-ui");
+    assertThat($(Image.class, $(BrandLogo.class).id("auth-logo")).all())
+        .extracting(Image::getSrc)
+        .containsExactly(BrandLogo.LOGO, BrandLogo.LOGO_DARK);
   }
 
   @Test

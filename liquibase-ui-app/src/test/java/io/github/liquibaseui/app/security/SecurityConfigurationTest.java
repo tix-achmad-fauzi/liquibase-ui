@@ -23,6 +23,7 @@ import ch.qos.logback.classic.spi.ThrowableProxyUtil;
 import ch.qos.logback.core.read.ListAppender;
 import io.github.liquibaseui.app.TestServerDirectories;
 import io.github.liquibaseui.app.bootstrap.AppShell;
+import io.github.liquibaseui.app.ui.BrandLogo;
 import io.github.liquibaseui.app.bootstrap.LiquibaseUiApplication;
 import io.github.liquibaseui.core.domain.user.Role;
 import io.github.liquibaseui.core.domain.user.UserAccount;
@@ -115,6 +116,9 @@ class SecurityConfigurationTest {
         "key", "anonymousUser", AuthorityUtils.createAuthorityList("ROLE_ANONYMOUS"));
 
     assertThat(privilegeEvaluator.isAllowed("/" + AppShell.APP_STYLESHEET, anonymous)).isTrue();
+    assertThat(privilegeEvaluator.isAllowed("/" + BrandLogo.LOGO, anonymous)).as("login page logo").isTrue();
+    assertThat(privilegeEvaluator.isAllowed("/" + BrandLogo.LOGO_DARK, anonymous)).isTrue();
+    assertThat(privilegeEvaluator.isAllowed("/" + BrandLogo.FAVICON, anonymous)).as("favicon").isTrue();
     assertThat(privilegeEvaluator.isAllowed("/settings", anonymous)).as("views stay protected").isFalse();
   }
 

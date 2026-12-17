@@ -13,6 +13,7 @@ import com.vaadin.flow.router.Route;
 import com.vaadin.flow.server.auth.AnonymousAllowed;
 import com.vaadin.flow.spring.security.AuthenticationContext;
 import io.github.liquibaseui.app.security.FirstAdminSetupGuard;
+import io.github.liquibaseui.app.ui.BrandLogo;
 import io.github.liquibaseui.app.view.setup.SetupView;
 import java.util.List;
 import java.util.Map;
@@ -51,7 +52,8 @@ public class LoginView extends VerticalLayout implements BeforeEnterObserver, Ha
     setSizeFull();
     setAlignItems(Alignment.CENTER);
     setJustifyContentMode(JustifyContentMode.CENTER);
-    Span brand = new Span(getTranslation("shell.brand"));
+    BrandLogo brand = new BrandLogo();
+    brand.setId("auth-logo");
     brand.addClassName("lbui-auth-brand");
     Span subtitle = new Span(getTranslation("shell.subtitle"));
     subtitle.addClassName("lbui-text-secondary");
