@@ -11,8 +11,11 @@ import org.junit.jupiter.api.Test;
 
 class CoreArchitectureBoundaryTest {
 
+  /** AC23: core is Spring-, Vaadin- and JavaFX-free and knows no adapter module. */
   private static final List<String> FORBIDDEN_IMPORT_PREFIXES = List.of(
       "import javafx.",
+      "import com.vaadin.",
+      "import org.springframework.security.",
       "import org.springframework.",
       "import liquibase.",
       "import org.h2.",

@@ -1,0 +1,6 @@
+# Example changeset. The master does NOT include it until you add the include line.
+databaseChangeLog:
+  - changeSet:
+      id: ${changesetId}
+      author: "${author}"
+      changes: []

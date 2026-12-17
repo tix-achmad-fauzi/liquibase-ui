@@ -25,6 +25,18 @@ public record OperationFingerprint(String value) {
       String previewSql,
       Instant createdAt
   ) {
+    return fromCore(operationId, connectionId, type, previewSql, createdAt, null);
+  }
+
+  /** Includes the rollback target, so a plan cannot be executed against a different target. */
+  public static OperationFingerprint fromCore(
+      OperationId operationId,
+      ConnectionId connectionId,
+      OperationType type,
+      String previewSql,
+      Instant createdAt,
+      RollbackTarget rollbackTarget
+  ) {
     Objects.requireNonNull(operationId, "operationId is required");
     Objects.requireNonNull(connectionId, "connectionId is required");
     Objects.requireNonNull(type, "type is required");
@@ -37,7 +49,7 @@ public record OperationFingerprint(String value) {
         type.name(),
         previewSql.trim(),
         createdAt.toString()
-    );
+    ) + (rollbackTarget == null ? "" : "|" + rollbackTarget.canonical());
     return new OperationFingerprint(sha256(payload));
   }
 

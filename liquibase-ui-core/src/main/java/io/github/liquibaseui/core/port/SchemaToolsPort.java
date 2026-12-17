@@ -1,38 +1,36 @@
 package io.github.liquibaseui.core.port;
 
+import io.github.liquibaseui.core.domain.project.ConnectionId;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Objects;
-import java.util.Optional;
 
+/**
+ * Liquibase schema tools against connections of an open project (docs/v7/TECH.md §15, Task 27).
+ * Requests name connections by id only: the engine resolves them like every other operation
+ * (vault credential, isolated driver, optional SSH tunnel), so no URL or password passes through
+ * core or the UI.
+ */
 public interface SchemaToolsPort {
 
+  /** Compares the target's schema with the reference's; read-only on both databases. */
   SchemaDiffResult diff(SchemaDiffRequest request);
 
-  GenerateChangelogPlan planGenerateChangelog(GenerateChangelogRequest request);
-
+  /**
+   * Writes a changelog of the source's current schema to {@code request.outputPath()}, which the
+   * caller has already resolved to an absolute path confined to the project root. Overwrites it.
+   */
   GenerateChangelogResult generateChangelog(GenerateChangelogRequest request);
 
-  record JdbcConnection(String url, String username, String password) {
-    public JdbcConnection {
-      url = normalized(url, "url");
-      username = normalized(username, "username");
-      password = password == null ? "" : password;
-    }
-
-    public Optional<String> passwordOptional() {
-      return password.isBlank() ? Optional.empty() : Optional.of(password);
-    }
-  }
-
   record SchemaDiffRequest(
-      JdbcConnection referenceConnection,
-      JdbcConnection targetConnection,
+      ConnectionId referenceConnectionId,
+      ConnectionId targetConnectionId,
       String defaultSchemaName
   ) {
     public SchemaDiffRequest {
-      Objects.requireNonNull(referenceConnection, "referenceConnection is required");
-      Objects.requireNonNull(targetConnection, "targetConnection is required");
+      Objects.requireNonNull(referenceConnectionId, "referenceConnectionId is required");
+      Objects.requireNonNull(targetConnectionId, "targetConnectionId is required");
+      defaultSchemaName = defaultSchemaName == null || defaultSchemaName.isBlank() ? null : defaultSchemaName.trim();
     }
   }
 
@@ -43,18 +41,19 @@ public interface SchemaToolsPort {
     }
   }
 
-  record GenerateChangelogRequest(JdbcConnection sourceConnection, Path projectRoot, Path outputPath) {
+  /** {@code outputPath} is project-relative (or absolute inside the project root). */
+  record GenerateChangelogRequest(ConnectionId sourceConnectionId, Path projectRoot, Path outputPath) {
     public GenerateChangelogRequest {
-      Objects.requireNonNull(sourceConnection, "sourceConnection is required");
+      Objects.requireNonNull(sourceConnectionId, "sourceConnectionId is required");
       Objects.requireNonNull(projectRoot, "projectRoot is required");
       Objects.requireNonNull(outputPath, "outputPath is required");
     }
   }
 
-  record GenerateChangelogPlan(Path outputPath, String previewText) {
+  /** What generating would do: the project-relative file and whether it already exists. */
+  record GenerateChangelogPlan(Path outputPath, boolean overwritesExisting) {
     public GenerateChangelogPlan {
       Objects.requireNonNull(outputPath, "outputPath is required");
-      previewText = normalized(previewText, "previewText");
     }
   }
 

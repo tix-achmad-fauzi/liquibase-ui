@@ -1,0 +1,13 @@
+liquibase-ui
+Copyright 2026 Wissensalt contributors
+
+This project is licensed under the Apache License 2.0.
+
+This project is an unofficial community-built UI for Liquibase Open Source and is
+not endorsed by Liquibase Inc. Liquibase is a trademark of Liquibase Inc.
+
+This distribution includes Vaadin Flow and Vaadin components, licensed under the
+Apache License 2.0.
+
+No JDBC drivers for user databases are included. The server operator supplies
+them in the server's drivers folder.

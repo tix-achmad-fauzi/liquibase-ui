@@ -21,7 +21,16 @@ public interface DatabaseStateReader {
     return history(connectionId, limit);
   }
 
+  /**
+   * One changeset of a connection: applied ones ({@code DEPLOYED}, database checksum, or
+   * {@code FAILED}) and changelog changesets not yet applied ({@code PENDING}, changelog checksum).
+   */
   record ChangesetStatus(ChangesetKey key, Checksum checksum, ChangesetState state) {
+
+    /** Whether the database records this changeset as applied. */
+    public boolean deployed() {
+      return state == ChangesetState.DEPLOYED || state == ChangesetState.CHECKSUM_DRIFT;
+    }
   }
 
   record HistoryEntry(

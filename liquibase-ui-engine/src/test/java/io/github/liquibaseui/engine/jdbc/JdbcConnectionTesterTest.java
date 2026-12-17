@@ -14,6 +14,7 @@ import io.github.liquibaseui.core.error.ErrorCode;
 import io.github.liquibaseui.core.port.ArtifactRegistry;
 import io.github.liquibaseui.core.port.ConnectionTester;
 import io.github.liquibaseui.engine.error.ConnectionFailureClassifier;
+import io.github.liquibaseui.engine.tunnel.SshTunnelGateway;
 import java.lang.reflect.Proxy;
 import java.sql.Connection;
 import java.sql.Driver;
@@ -54,6 +55,118 @@ class JdbcConnectionTesterTest {
     assertThat(result.message()).contains("successful");
   }
 
+  @Test
+  void test_withSshTunnel_connectsThroughTheLocalTunnelPort_andClosesTheTunnel() {
+    RecordingTunnelGateway gateway = new RecordingTunnelGateway(41234);
+    JdbcConnectionTester tester = new JdbcConnectionTester(
+        new InMemoryArtifactRegistry(TestDriver.class.getName()),
+        new ConnectionFailureClassifier(),
+        adapters(),
+        gateway
+    );
+
+    ConnectionTester.ConnectionTestResult result = tester.test(tunnelledConnection(null), "secret".toCharArray());
+
+    assertThat(result.success()).isTrue();
+    assertThat(gateway.request.sshHost()).isEqualTo("bastion.internal");
+    assertThat(gateway.request.remoteHost()).isEqualTo("db.internal");
+    assertThat(gateway.request.remotePort()).isEqualTo(5432);
+    assertThat(gateway.request.localPort()).isZero();
+    assertThat(TestDriver.lastUrl).isEqualTo("jdbc:postgresql://127.0.0.1:41234/db");
+    assertThat(gateway.closed).isTrue();
+  }
+
+  @Test
+  void test_whenTunnelCannotOpen_returnsHostUnreachableWithoutCauseText() {
+    SshTunnelGateway failing = request -> {
+      throw new IllegalStateException("Auth fail for key /home/ops/.ssh/id_secret");
+    };
+    JdbcConnectionTester tester = new JdbcConnectionTester(
+        new InMemoryArtifactRegistry(TestDriver.class.getName()),
+        new ConnectionFailureClassifier(),
+        adapters(),
+        failing
+    );
+
+    ConnectionTester.ConnectionTestResult result = tester.test(tunnelledConnection(null), "secret".toCharArray());
+
+    assertThat(result.success()).isFalse();
+    assertThat(result.errorCode()).isEqualTo(ErrorCode.HOST_UNREACHABLE);
+    assertThat(result.message()).contains("bastion.internal:22").doesNotContain("id_secret");
+  }
+
+  @Test
+  void test_withTunnelAndUrlOverride_isRejected() {
+    RecordingTunnelGateway gateway = new RecordingTunnelGateway(41234);
+    JdbcConnectionTester tester = new JdbcConnectionTester(
+        new InMemoryArtifactRegistry(TestDriver.class.getName()),
+        new ConnectionFailureClassifier(),
+        adapters(),
+        gateway
+    );
+
+    ConnectionTester.ConnectionTestResult result = tester.test(
+        tunnelledConnection("jdbc:postgresql://other:5432/db"), "secret".toCharArray());
+
+    assertThat(result.errorCode()).isEqualTo(ErrorCode.VALIDATION_FAILED);
+    assertThat(gateway.request).as("no tunnel opened").isNull();
+  }
+
+  @Test
+  void test_withTunnelButNoGateway_isRejected() {
+    JdbcConnectionTester tester = new JdbcConnectionTester(
+        new InMemoryArtifactRegistry(TestDriver.class.getName()),
+        new ConnectionFailureClassifier(),
+        adapters()
+    );
+
+    ConnectionTester.ConnectionTestResult result = tester.test(tunnelledConnection(null), "secret".toCharArray());
+
+    assertThat(result.errorCode()).isEqualTo(ErrorCode.VALIDATION_FAILED);
+  }
+
+  private static DatabaseConnection tunnelledConnection(String urlOverride) {
+    return new DatabaseConnection(
+        ConnectionId.random(),
+        "demo",
+        EnvironmentId.random(),
+        LogicalDatabaseId.random(),
+        EngineType.POSTGRESQL,
+        new ConnectionEndpoint("db.internal", 5432, "db", urlOverride),
+        "user",
+        CredentialId.random(),
+        new ArtifactId("sha", "org.postgresql:postgresql:42.7.3"),
+        null,
+        new DatabaseConnection.SshTunnelProfile("bastion.internal", 22, "ops", null, "db.internal", 5432, null)
+    );
+  }
+
+  private static final class RecordingTunnelGateway implements SshTunnelGateway {
+    private final int localPort;
+    private SshTunnelRequest request;
+    private boolean closed;
+
+    private RecordingTunnelGateway(int localPort) {
+      this.localPort = localPort;
+    }
+
+    @Override
+    public SshTunnelSession open(SshTunnelRequest request) {
+      this.request = request;
+      return new SshTunnelSession() {
+        @Override
+        public int localPort() {
+          return localPort;
+        }
+
+        @Override
+        public void close() {
+          closed = true;
+        }
+      };
+    }
+  }
+
   private static List<RelationalEngineAdapter> adapters() {
     return List.of(
         new PostgresqlEngineAdapter(),
@@ -83,8 +196,11 @@ class JdbcConnectionTesterTest {
 
   public static final class TestDriver implements Driver {
 
+    static volatile String lastUrl;
+
     @Override
     public Connection connect(String url, Properties info) {
+      lastUrl = url;
       return (Connection) Proxy.newProxyInstance(
           Connection.class.getClassLoader(),
           new Class[]{Connection.class},

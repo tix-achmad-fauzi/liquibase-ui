@@ -109,6 +109,20 @@ class OverviewServiceTest {
     assertThat(second.rows().getFirst().cellsByEnvironment().get("dev").state()).isEqualTo("DEPLOYED");
   }
 
+  @Test
+  void snapshot_whenLiveStatusIsPending_showsPendingNotDeployed() {
+    OverviewService service = new OverviewService(() -> Instant.parse("2026-08-30T12:00:00Z"));
+    Environment dev = new Environment(EnvironmentId.random(), "dev", new EnvironmentRank(1), false);
+    NormalizedChangeset changeset = changeset("30", "8:x");
+    DatabaseStateReader.ChangesetStatus pending = new DatabaseStateReader.ChangesetStatus(
+        changeset.key(), changeset.checksum(), io.github.liquibaseui.core.domain.changelog.ChangesetState.PENDING);
+
+    MatrixSnapshot snapshot = service.snapshot(
+        "orders", List.of(changeset), List.of(dev), Map.of(dev.id(), List.of(pending)), Map.of(), Map.of());
+
+    assertThat(snapshot.rows().getFirst().cellsByEnvironment().get("dev").state()).isEqualTo("PENDING");
+  }
+
   private static NormalizedChangeset changeset(String id, String checksum) {
     return new NormalizedChangeset(
         Integer.parseInt(id),

@@ -9,18 +9,29 @@ import java.util.List;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
+/** AC23: the CLI has no UI, web or app-module dependency. */
 class CliArchitectureBoundaryTest {
 
+  private static final List<String> FORBIDDEN = List.of(
+      "import javafx.",
+      "import com.vaadin.",
+      "import org.springframework.security.",
+      "import io.github.liquibaseui.app.",
+      "@RestController",
+      "@Controller"
+  );
+
   @Test
-  void cliSources_doNotDependOnJavafxOrAppModule() throws IOException {
+  void cliSources_doNotDependOnJavafxVaadinSpringSecurityOrAppModule() throws IOException {
     try (Stream<Path> stream = Files.walk(Path.of("src/main/java/io/github/liquibaseui/cli"))) {
       List<Path> javaFiles = stream
           .filter(path -> path.toString().endsWith(".java"))
           .toList();
       for (Path javaFile : javaFiles) {
         String source = Files.readString(javaFile);
-        assertFalse(source.contains("import javafx."), "CLI source imports JavaFX: " + javaFile);
-        assertFalse(source.contains("import io.github.liquibaseui.app."), "CLI source imports app module: " + javaFile);
+        for (String forbidden : FORBIDDEN) {
+          assertFalse(source.contains(forbidden), "CLI source uses " + forbidden + ": " + javaFile);
+        }
       }
     }
   }

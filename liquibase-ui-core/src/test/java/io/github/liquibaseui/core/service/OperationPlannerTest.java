@@ -1,14 +1,19 @@
 package io.github.liquibaseui.core.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import io.github.liquibaseui.core.domain.operation.ExecutionResult;
 import io.github.liquibaseui.core.domain.operation.OperationPlan;
+import io.github.liquibaseui.core.domain.operation.OperationFingerprint;
 import io.github.liquibaseui.core.domain.operation.OperationType;
+import io.github.liquibaseui.core.domain.operation.RollbackTarget;
 import io.github.liquibaseui.core.domain.project.ConnectionId;
 import io.github.liquibaseui.core.port.ClockPort;
 import io.github.liquibaseui.core.port.MigrationEngine;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 
 class OperationPlannerTest {
@@ -30,6 +35,106 @@ class OperationPlannerTest {
 
     assertThat(plan.previewSql()).isEqualTo("ALTER TABLE demo ADD COLUMN created_at TIMESTAMP;");
     assertThat(plan.fingerprint()).hasSize(64);
+  }
+
+  @Test
+  void planPromotion_previewsTheEligibleCount_andFingerprintsTheGeneratedSql() {
+    List<OperationPlan> previewed = new ArrayList<>();
+    MigrationEngine engine = new NoopMigrationEngine() {
+      @Override
+      public String preview(OperationPlan plan) {
+        previewed.add(plan);
+        return "-- update-count " + plan.eligibleChangesetCount() + "\nCREATE TABLE shipments (id BIGINT);";
+      }
+    };
+    OperationPlanner planner = new OperationPlanner(engine, fixedClock());
+    ConnectionId connectionId = ConnectionId.random();
+
+    OperationPlan plan = planner.planPromotion(connectionId, 3, null);
+
+    assertThat(previewed).singleElement().satisfies(provisional -> {
+      assertThat(provisional.type()).isEqualTo(OperationType.DDL_PROMOTION);
+      assertThat(provisional.eligibleChangesetCount()).isEqualTo(3);
+      assertThat(provisional.id()).isEqualTo(plan.id());
+    });
+    assertThat(plan.type()).isEqualTo(OperationType.DDL_PROMOTION);
+    assertThat(plan.connectionId()).isEqualTo(connectionId);
+    assertThat(plan.eligibleChangesetCount()).isEqualTo(3);
+    assertThat(plan.previewSql()).startsWith("-- update-count 3");
+    assertThat(plan.trackingTableName()).isEqualTo("DATABASECHANGELOG");
+    assertThat(plan.overrideReason()).isNull();
+    assertThat(plan.previewOpened()).isFalse();
+    assertThat(plan.fingerprint()).isEqualTo(OperationFingerprint.fromCore(
+        plan.id(), connectionId, plan.type(), plan.previewSql(), plan.createdAt()).value());
+  }
+
+  @Test
+  void planPromotion_carriesTheOverrideReason_andRejectsNegativeCounts() {
+    OperationPlanner planner = new OperationPlanner(new PreviewEngine(), fixedClock());
+
+    OperationPlan plan = planner.planPromotion(ConnectionId.random(), 5, "  Hotfix approved in CAB-1234  ");
+
+    assertThat(plan.overrideReason()).isEqualTo("Hotfix approved in CAB-1234");
+    assertThat(plan.eligibleChangesetCount()).isEqualTo(5);
+    assertThatThrownBy(() -> planner.planPromotion(ConnectionId.random(), -1, null))
+        .isInstanceOf(IllegalArgumentException.class);
+    assertThatThrownBy(() -> planner.planPromotion(null, 1, null))
+        .isInstanceOf(NullPointerException.class);
+  }
+
+  @Test
+  void planDmlUpdateWithCount_previewsTheNextPendingCountOnDmlTables() {
+    List<OperationPlan> previewed = new ArrayList<>();
+    MigrationEngine engine = new NoopMigrationEngine() {
+      @Override
+      public String preview(OperationPlan plan) {
+        previewed.add(plan);
+        return "-- update-count " + plan.eligibleChangesetCount() + " on " + plan.trackingTableName();
+      }
+    };
+    OperationPlanner planner = new OperationPlanner(engine, fixedClock());
+    ConnectionId connectionId = ConnectionId.random();
+
+    OperationPlan plan = planner.planDmlUpdate(connectionId, 2);
+
+    assertThat(previewed).singleElement().satisfies(provisional -> {
+      assertThat(provisional.type()).isEqualTo(OperationType.DML_UPDATE);
+      assertThat(provisional.eligibleChangesetCount()).isEqualTo(2);
+    });
+    assertThat(plan.type()).isEqualTo(OperationType.DML_UPDATE);
+    assertThat(plan.eligibleChangesetCount()).isEqualTo(2);
+    assertThat(plan.trackingTableName()).isEqualTo("DATABASECHANGELOG_DML");
+    assertThat(plan.lockTableName()).isEqualTo("DATABASECHANGELOGLOCK_DML");
+    assertThat(plan.previewSql()).isEqualTo("-- update-count 2 on DATABASECHANGELOG_DML");
+    assertThat(plan.overrideReason()).isNull();
+    assertThat(plan.fingerprint()).isEqualTo(OperationFingerprint.fromCore(
+        plan.id(), connectionId, plan.type(), plan.previewSql(), plan.createdAt()).value());
+  }
+
+  @Test
+  void planDmlUpdateWithCount_requiresAtLeastOne() {
+    OperationPlanner planner = new OperationPlanner(new PreviewEngine(), fixedClock());
+
+    assertThatThrownBy(() -> planner.planDmlUpdate(ConnectionId.random(), 0))
+        .isInstanceOf(IllegalArgumentException.class);
+    assertThatThrownBy(() -> planner.planDmlUpdate(null, 1)).isInstanceOf(NullPointerException.class);
+  }
+
+  @Test
+  void planRollback_carriesTargetAndFingerprintCoversIt() {
+    OperationPlanner planner = new OperationPlanner(new NoopMigrationEngine(), fixedClock());
+    ConnectionId connectionId = ConnectionId.random();
+
+    OperationPlan plan = planner.planRollback(connectionId, RollbackTarget.byCount(2), "ROLLBACK SQL");
+
+    assertThat(plan.type()).isEqualTo(OperationType.ROLLBACK_COUNT);
+    assertThat(plan.rollbackTargetOptional()).contains(RollbackTarget.byCount(2));
+    String withoutTarget = OperationFingerprint.fromCore(
+        plan.id(), connectionId, plan.type(), plan.previewSql(), plan.createdAt()).value();
+    String otherTarget = OperationFingerprint.fromCore(
+        plan.id(), connectionId, plan.type(), plan.previewSql(), plan.createdAt(), RollbackTarget.byCount(3)).value();
+    assertThat(plan.fingerprint()).isNotEqualTo(withoutTarget).isNotEqualTo(otherTarget);
+    assertThat(plan.withEligibleChangesetCount(2).rollbackTarget()).isEqualTo(RollbackTarget.byCount(2));
   }
 
   @Test

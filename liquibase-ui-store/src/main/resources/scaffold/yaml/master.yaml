@@ -1,0 +1,7 @@
+# Master changelog. It has no changesets yet, so nothing is recorded in the tracking tables.
+# To start: add SQL to changesets/${exampleFile}, then replace the line below with the include.
+databaseChangeLog: []
+# databaseChangeLog:
+#   - include:
+#       file: changesets/${exampleFile}
+#       relativeToChangelogFile: true

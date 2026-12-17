@@ -3,6 +3,7 @@ package io.github.liquibaseui.core.domain.operation;
 import io.github.liquibaseui.core.domain.project.ConnectionId;
 import java.time.Instant;
 import java.util.Objects;
+import java.util.Optional;
 
 public record OperationPlan(
     OperationId id,
@@ -17,7 +18,8 @@ public record OperationPlan(
     String trackingTableName,
     String lockTableName,
     String overrideReason,
-    int eligibleChangesetCount
+    int eligibleChangesetCount,
+    RollbackTarget rollbackTarget
 ) {
 
   private static final long DEFAULT_TTL_SECONDS = 15 * 60;
@@ -39,6 +41,29 @@ public record OperationPlan(
     if (eligibleChangesetCount < 0) {
       throw new IllegalArgumentException("eligibleChangesetCount must be >= 0");
     }
+    if (rollbackTarget != null && rollbackTarget.selector().operationType() != type) {
+      throw new IllegalArgumentException("rollback target " + rollbackTarget.selector() + " does not match type " + type);
+    }
+  }
+
+  /** Plan without a rollback target (every non-rollback type). */
+  public OperationPlan(
+      OperationId id,
+      ConnectionId connectionId,
+      OperationType type,
+      String previewSql,
+      Instant createdAt,
+      Instant expiresAt,
+      String fingerprint,
+      boolean previewOpened,
+      boolean protectedEnvironment,
+      String trackingTableName,
+      String lockTableName,
+      String overrideReason,
+      int eligibleChangesetCount
+  ) {
+    this(id, connectionId, type, previewSql, createdAt, expiresAt, fingerprint, previewOpened,
+        protectedEnvironment, trackingTableName, lockTableName, overrideReason, eligibleChangesetCount, null);
   }
 
   public OperationPlan(
@@ -84,8 +109,13 @@ public record OperationPlan(
         trackingTableName,
         lockTableName,
         overrideReason,
-        value
+        value,
+        rollbackTarget
     );
+  }
+
+  public Optional<RollbackTarget> rollbackTargetOptional() {
+    return Optional.ofNullable(rollbackTarget);
   }
 
   private static String normalizedSql(String value) {

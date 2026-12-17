@@ -10,21 +10,34 @@
     <version>0.1.0-SNAPSHOT</version>
   </parent>
 
+  <!--
+    Assembles target/dist/ (docs/v7/TECH.md §13): the executable Spring Boot JAR built by
+    liquibase-ui-app, LICENSE, NOTICE and README-run.md. No native installers, no OS profiles.
+  -->
   <artifactId>liquibase-ui-dist</artifactId>
-  <packaging>jar</packaging>
+  <packaging>pom</packaging>
   <name>liquibase-ui-dist</name>
 
   <properties>
-    <dist.app.name>liquibase-ui</dist.app.name>
-    <dist.app.version>1.0.0</dist.app.version>
-    <dist.main.jar>liquibase-ui-app-${project.version}.jar</dist.main.jar>
-    <dist.main.class>org.springframework.boot.loader.launch.JarLauncher</dist.main.class>
-    <dist.input.dir>${project.parent.basedir}/liquibase-ui-app/target</dist.input.dir>
     <dist.output.dir>${project.build.directory}/dist</dist.output.dir>
-    <dist.resource.dir>${project.basedir}/src/main/jpackage/common</dist.resource.dir>
-    <dist.package.type>app-image</dist.package.type>
-    <dist.target.label>local</dist.target.label>
+    <dist.jar.name>liquibase-ui-${project.version}.jar</dist.jar.name>
   </properties>
+
+  <dependencies>
+    <!-- Build order only: the repackaged app JAR is copied as is, nothing lands on a classpath. -->
+    <dependency>
+      <groupId>io.github.liquibaseui</groupId>
+      <artifactId>liquibase-ui-app</artifactId>
+      <version>${project.version}</version>
+      <scope>provided</scope>
+      <exclusions>
+        <exclusion>
+          <groupId>*</groupId>
+          <artifactId>*</artifactId>
+        </exclusion>
+      </exclusions>
+    </dependency>
+  </dependencies>
 
   <build>
     <plugins>
@@ -34,20 +47,35 @@
         <version>3.3.1</version>
         <executions>
           <execution>
-            <id>copy-legal-artifacts</id>
+            <id>copy-license</id>
             <phase>prepare-package</phase>
             <goals>
               <goal>copy-resources</goal>
             </goals>
             <configuration>
-              <outputDirectory>${project.build.directory}/legal</outputDirectory>
+              <outputDirectory>${dist.output.dir}</outputDirectory>
               <resources>
                 <resource>
-                  <directory>${project.parent.basedir}</directory>
+                  <directory>${project.basedir}/..</directory>
                   <includes>
                     <include>LICENSE</include>
-                    <include>NOTICE</include>
                   </includes>
+                  <filtering>false</filtering>
+                </resource>
+              </resources>
+            </configuration>
+          </execution>
+          <execution>
+            <id>copy-dist-files</id>
+            <phase>prepare-package</phase>
+            <goals>
+              <goal>copy-resources</goal>
+            </goals>
+            <configuration>
+              <outputDirectory>${dist.output.dir}</outputDirectory>
+              <resources>
+                <resource>
+                  <directory>${project.basedir}/src/main/dist</directory>
                   <filtering>false</filtering>
                 </resource>
               </resources>
@@ -56,75 +84,32 @@
         </executions>
       </plugin>
       <plugin>
-        <groupId>org.codehaus.mojo</groupId>
-        <artifactId>exec-maven-plugin</artifactId>
-        <version>3.5.0</version>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-dependency-plugin</artifactId>
+        <version>3.9.0</version>
         <executions>
           <execution>
-            <id>jpackage</id>
+            <id>copy-app-jar</id>
             <phase>package</phase>
             <goals>
-              <goal>exec</goal>
+              <goal>copy</goal>
             </goals>
             <configuration>
-              <executable>${java.home}/bin/jpackage</executable>
-              <arguments>
-                <argument>--name</argument>
-                <argument>${dist.app.name}</argument>
-                <argument>--app-version</argument>
-                <argument>${dist.app.version}</argument>
-                <argument>--input</argument>
-                <argument>${dist.input.dir}</argument>
-                <argument>--main-jar</argument>
-                <argument>${dist.main.jar}</argument>
-                <argument>--main-class</argument>
-                <argument>${dist.main.class}</argument>
-                <argument>--type</argument>
-                <argument>${dist.package.type}</argument>
-                <argument>--dest</argument>
-                <argument>${dist.output.dir}</argument>
-                <argument>--vendor</argument>
-                <argument>Wissensalt</argument>
-                <argument>--description</argument>
-                <argument>Unofficial community UI for Liquibase Open Source</argument>
-                <argument>--resource-dir</argument>
-                <argument>${dist.resource.dir}</argument>
-              </arguments>
+              <artifactItems>
+                <artifactItem>
+                  <groupId>io.github.liquibaseui</groupId>
+                  <artifactId>liquibase-ui-app</artifactId>
+                  <version>${project.version}</version>
+                  <type>jar</type>
+                  <destFileName>${dist.jar.name}</destFileName>
+                </artifactItem>
+              </artifactItems>
+              <outputDirectory>${dist.output.dir}</outputDirectory>
+              <overWriteSnapshots>true</overWriteSnapshots>
             </configuration>
           </execution>
         </executions>
       </plugin>
     </plugins>
   </build>
-
-  <profiles>
-    <profile>
-      <id>dist-windows-x64</id>
-      <properties>
-        <dist.package.type>msi</dist.package.type>
-        <dist.target.label>windows-x64</dist.target.label>
-      </properties>
-    </profile>
-    <profile>
-      <id>dist-macos-x64</id>
-      <properties>
-        <dist.package.type>dmg</dist.package.type>
-        <dist.target.label>macos-x64</dist.target.label>
-      </properties>
-    </profile>
-    <profile>
-      <id>dist-macos-arm64</id>
-      <properties>
-        <dist.package.type>dmg</dist.package.type>
-        <dist.target.label>macos-arm64</dist.target.label>
-      </properties>
-    </profile>
-    <profile>
-      <id>dist-linux-x64</id>
-      <properties>
-        <dist.package.type>deb</dist.package.type>
-        <dist.target.label>linux-x64</dist.target.label>
-      </properties>
-    </profile>
-  </profiles>
 </project>

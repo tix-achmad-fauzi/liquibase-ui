@@ -106,6 +106,47 @@ class PromotionGateServiceTest {
     assertThat(result.eligibleChangesets()).containsExactly(first.key(), second.key());
   }
 
+  @Test
+  void evaluate_whenPredecessorOnlyHasChangesetPending_blocksWithGap() {
+    NormalizedChangeset first = changeset("001", "8:1");
+
+    PromotionGateResult result = gateService.evaluate(
+        List.of(first),
+        List.of(pending("001", "8:1")),
+        List.of(),
+        false,
+        false,
+        null
+    );
+
+    assertThat(result.allowed()).as("pending on the predecessor is not deployed there").isFalse();
+    assertThat(result.blockingReason()).startsWith("GAP:");
+  }
+
+  @Test
+  void evaluate_whenTargetOnlyHasChangesetPending_keepsItEligible() {
+    NormalizedChangeset first = changeset("001", "8:1");
+
+    PromotionGateResult result = gateService.evaluate(
+        List.of(first),
+        List.of(),
+        List.of(pending("001", "8:1")),
+        true,
+        false,
+        null
+    );
+
+    assertThat(result.eligibleChangesets()).containsExactly(first.key());
+  }
+
+  private static DatabaseStateReader.ChangesetStatus pending(String id, String checksum) {
+    return new DatabaseStateReader.ChangesetStatus(
+        new ChangesetKey(Path.of("changelog.xml"), "demo", id),
+        new Checksum("LIQUIBASE", checksum),
+        io.github.liquibaseui.core.domain.changelog.ChangesetState.PENDING
+    );
+  }
+
   private static NormalizedChangeset changeset(String id, String checksum) {
     return new NormalizedChangeset(
         Integer.parseInt(id),

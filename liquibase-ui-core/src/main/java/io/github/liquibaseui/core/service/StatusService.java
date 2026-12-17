@@ -18,6 +18,15 @@ public class StatusService {
     return databaseStateReader.status(connectionId);
   }
 
+  /**
+   * Statuses read from {@code trackingTableName}, for example {@code DATABASECHANGELOG_DML} for the
+   * data fixes of a logical database.
+   */
+  public List<DatabaseStateReader.ChangesetStatus> status(ConnectionId connectionId, String trackingTableName) {
+    Objects.requireNonNull(trackingTableName, "trackingTableName is required");
+    return databaseStateReader.status(connectionId, trackingTableName);
+  }
+
   public List<DatabaseStateReader.HistoryEntry> history(ConnectionId connectionId, int limit) {
     return databaseStateReader.history(connectionId, limit);
   }

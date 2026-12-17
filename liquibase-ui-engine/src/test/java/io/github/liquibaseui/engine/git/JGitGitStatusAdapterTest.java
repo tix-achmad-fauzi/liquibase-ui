@@ -23,7 +23,7 @@ class JGitGitStatusAdapterTest {
     try (Git git = Git.init().setDirectory(projectRoot.toFile()).setInitialBranch("main").call()) {
       write(projectRoot.resolve("changelog/master.yaml"), "databaseChangeLog: []\n");
       git.add().addFilepattern(".").call();
-      git.commit().setMessage("initial commit").setAuthor("test", "test@example.com").call();
+      git.commit().setMessage("initial commit").setAuthor("test", "test@example.com").setSign(false).call();
     }
 
     assertThat(adapter.currentBranch(projectRoot)).contains("main");
@@ -36,7 +36,7 @@ class JGitGitStatusAdapterTest {
       write(projectRoot.resolve("changelog/master.yaml"), "databaseChangeLog: []\n");
       write(projectRoot.resolve("README.md"), "hello\n");
       git.add().addFilepattern(".").call();
-      git.commit().setMessage("initial commit").setAuthor("test", "test@example.com").call();
+      git.commit().setMessage("initial commit").setAuthor("test", "test@example.com").setSign(false).call();
 
       write(projectRoot.resolve("changelog/master.yaml"), "databaseChangeLog:\n  - include: 001.xml\n");
       write(projectRoot.resolve("changelog/001.xml"), "<databaseChangeLog/>\n");

@@ -15,11 +15,11 @@ public class ChangelogService {
     this.changelogInspector = Objects.requireNonNull(changelogInspector, "changelogInspector is required");
   }
 
-  public ChangelogInspector.ValidationResult validate(ConnectionId connectionId, Path changelogRoot) {
-    return changelogInspector.validate(connectionId, changelogRoot);
+  public ChangelogInspector.ValidationResult validate(ConnectionId connectionId, Path projectRoot, Path changelogFile) {
+    return changelogInspector.validate(connectionId, projectRoot, changelogFile);
   }
 
-  public List<NormalizedChangeset> list(ConnectionId connectionId, Path changelogRoot) {
-    return changelogInspector.inspect(connectionId, changelogRoot);
+  public List<NormalizedChangeset> list(ConnectionId connectionId, Path projectRoot, Path changelogFile) {
+    return changelogInspector.inspect(connectionId, projectRoot, changelogFile);
   }
 }

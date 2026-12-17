@@ -21,19 +21,33 @@ import liquibase.resource.ResourceAccessor;
 
 public class LiquibaseChangelogInspector implements ChangelogInspector {
 
+  /**
+   * Validates the root changelog of a logical database. Keys and paths follow
+   * {@link ChangelogPaths}: relative to the project root, as Liquibase records them.
+   */
   @Override
-  public ValidationResult validate(ConnectionId connectionId, Path changelogRoot) {
+  public ValidationResult validate(ConnectionId connectionId, Path projectRoot, Path changelogFile) {
+    String entryPoint = ChangelogPaths.relativeInside(projectRoot, changelogFile);
     try {
-      parseChangelog(changelogRoot);
+      parseChangelog(projectRoot, entryPoint);
       return new ValidationResult(true, "Changelog is valid");
     } catch (Exception exception) {
       return new ValidationResult(false, exception.getMessage());
     }
   }
 
+  /** Validates a standalone changelog file (generated output), rooted at its own folder. */
+  public ValidationResult validate(ConnectionId connectionId, Path changelogFile) {
+    Path absolute = changelogFile.toAbsolutePath().normalize();
+    if (absolute.getParent() == null) {
+      return new ValidationResult(false, "Changelog file must have a parent directory");
+    }
+    return validate(connectionId, absolute.getParent(), absolute.getFileName());
+  }
+
   @Override
-  public List<NormalizedChangeset> inspect(ConnectionId connectionId, Path changelogRoot) {
-    DatabaseChangeLog databaseChangeLog = parseChangelog(changelogRoot);
+  public List<NormalizedChangeset> inspect(ConnectionId connectionId, Path projectRoot, Path changelogFile) {
+    DatabaseChangeLog databaseChangeLog = parseChangelog(projectRoot, ChangelogPaths.relativeInside(projectRoot, changelogFile));
     List<ChangeSet> changeSets = databaseChangeLog.getChangeSets();
     List<NormalizedChangeset> normalized = new ArrayList<>(changeSets.size());
     int index = 0;
@@ -41,7 +55,7 @@ public class LiquibaseChangelogInspector implements ChangelogInspector {
       String rawChecksum = changeSet.generateCheckSum(liquibase.ChecksumVersion.latest()).toString();
       normalized.add(new NormalizedChangeset(
           index++,
-          new ChangesetKey(Path.of(changeSet.getFilePath()), changeSet.getAuthor(), changeSet.getId()),
+          key(changeSet),
           new Checksum("LIQUIBASE", rawChecksum),
           contexts(changeSet),
           labels(changeSet),
@@ -53,33 +67,32 @@ public class LiquibaseChangelogInspector implements ChangelogInspector {
     return List.copyOf(normalized);
   }
 
-  public List<ChangesetKey> findUnsafePromotionSemantics(ConnectionId connectionId, Path changelogRoot) {
-    DatabaseChangeLog databaseChangeLog = parseChangelog(changelogRoot);
+  public List<ChangesetKey> findUnsafePromotionSemantics(ConnectionId connectionId, Path projectRoot, Path changelogFile) {
+    DatabaseChangeLog databaseChangeLog = parseChangelog(projectRoot, ChangelogPaths.relativeInside(projectRoot, changelogFile));
     List<ChangesetKey> unsafe = new ArrayList<>();
     for (ChangeSet changeSet : databaseChangeLog.getChangeSets()) {
       if (changeSet.isAlwaysRun() || changeSet.isRunOnChange()) {
-        unsafe.add(new ChangesetKey(Path.of(changeSet.getFilePath()), changeSet.getAuthor(), changeSet.getId()));
+        unsafe.add(key(changeSet));
       }
     }
     return List.copyOf(unsafe);
   }
 
-  private static DatabaseChangeLog parseChangelog(Path changelogRoot) {
-    Path normalized = changelogRoot.toAbsolutePath().normalize();
-    Path parent = normalized.getParent();
-    if (parent == null) {
-      throw new IllegalArgumentException("Changelog root must have a parent directory");
-    }
+  /** Changeset key as the tracking table stores it: project-root-relative file, author, id. */
+  public static ChangesetKey key(ChangeSet changeSet) {
+    return new ChangesetKey(Path.of(DatabaseChangeLog.normalizePath(changeSet.getFilePath())), changeSet.getAuthor(),
+        changeSet.getId());
+  }
 
-    try (ResourceAccessor accessor = new DirectoryResourceAccessor(parent)) {
-      String entryPoint = normalized.getFileName().toString();
+  private static DatabaseChangeLog parseChangelog(Path projectRoot, String entryPoint) {
+    try (ResourceAccessor accessor = new DirectoryResourceAccessor(projectRoot.toAbsolutePath().normalize())) {
       return ChangeLogParserFactory.getInstance()
           .getParser(entryPoint, accessor)
           .parse(entryPoint, new ChangeLogParameters(), accessor);
     } catch (LiquibaseException exception) {
-      throw new IllegalArgumentException("Invalid changelog: " + changelogRoot, exception);
+      throw new IllegalArgumentException("Invalid changelog: " + entryPoint, exception);
     } catch (Exception exception) {
-      throw new IllegalStateException("Failed to inspect changelog: " + changelogRoot, exception);
+      throw new IllegalStateException("Failed to inspect changelog: " + entryPoint, exception);
     }
   }
 

@@ -45,7 +45,8 @@ public class UpdateSqlMigrationEngine implements MigrationEngine {
         plan.connectionId(),
         plan.type(),
         plan.trackingTableName(),
-        plan.lockTableName()
+        plan.lockTableName(),
+        plan.eligibleChangesetCount()
     );
   }
 
@@ -74,7 +75,8 @@ public class UpdateSqlMigrationEngine implements MigrationEngine {
           plan.type(),
           eligibleCount,
           plan.trackingTableName(),
-          plan.lockTableName()
+          plan.lockTableName(),
+          plan.rollbackTarget()
       );
       if (plan.type() == io.github.liquibaseui.core.domain.operation.OperationType.DDL_PROMOTION
           && eligibleCount > 0) {
@@ -102,6 +104,18 @@ public class UpdateSqlMigrationEngine implements MigrationEngine {
         String trackingTableName,
         String lockTableName
     ) throws Exception;
+
+    /** With the plan's rollback target ({@code null} for non-rollback types). */
+    default void execute(
+        ConnectionId connectionId,
+        io.github.liquibaseui.core.domain.operation.OperationType operationType,
+        int eligibleCount,
+        String trackingTableName,
+        String lockTableName,
+        io.github.liquibaseui.core.domain.operation.RollbackTarget rollbackTarget
+    ) throws Exception {
+      execute(connectionId, operationType, eligibleCount, trackingTableName, lockTableName);
+    }
   }
 
   @FunctionalInterface

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+  <!--
+    Master changelog. It has no changesets yet, so nothing is recorded in the tracking tables.
+    To start: add SQL to changesets/${exampleFile}, then uncomment the include below.
+
+    <include file="changesets/${exampleFile}" relativeToChangelogFile="true"/>
+  -->
+
+</databaseChangeLog>

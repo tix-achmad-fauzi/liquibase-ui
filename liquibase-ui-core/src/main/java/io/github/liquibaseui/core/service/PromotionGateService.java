@@ -135,7 +135,10 @@ public class PromotionGateService {
   private static Map<ChangesetKey, Checksum> toChecksumMap(List<DatabaseStateReader.ChangesetStatus> status) {
     Map<ChangesetKey, Checksum> byKey = new LinkedHashMap<>();
     for (DatabaseStateReader.ChangesetStatus item : status) {
-      byKey.put(item.key(), item.checksum());
+      // A PENDING entry is in the changelog but not applied: never evidence of deployment.
+      if (item.deployed()) {
+        byKey.put(item.key(), item.checksum());
+      }
     }
     return byKey;
   }

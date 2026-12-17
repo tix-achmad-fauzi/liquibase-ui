@@ -1,6 +1,6 @@
 package io.github.liquibaseui.core.port;
 
-import io.github.liquibaseui.core.port.SchemaToolsPort.JdbcConnection;
+import io.github.liquibaseui.core.domain.project.ConnectionId;
 import java.util.List;
 import java.util.Objects;
 
@@ -8,10 +8,11 @@ public interface DriftDetectionPort {
 
   DriftReport detect(DriftRequest request);
 
-  record DriftRequest(JdbcConnection expectedConnection, JdbcConnection actualConnection, String defaultSchemaName) {
+  /** Connections of the open project by id; the engine resolves them (no URL or password here). */
+  record DriftRequest(ConnectionId expectedConnectionId, ConnectionId actualConnectionId, String defaultSchemaName) {
     public DriftRequest {
-      Objects.requireNonNull(expectedConnection, "expectedConnection is required");
-      Objects.requireNonNull(actualConnection, "actualConnection is required");
+      Objects.requireNonNull(expectedConnectionId, "expectedConnectionId is required");
+      Objects.requireNonNull(actualConnectionId, "actualConnectionId is required");
     }
   }
 

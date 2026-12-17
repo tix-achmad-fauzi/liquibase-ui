@@ -49,7 +49,9 @@ public class OverviewService {
 
     Map<EnvironmentId, Map<ChangesetKey, DatabaseStateReader.ChangesetStatus>> statusByEnvByKey = new HashMap<>();
     for (Map.Entry<EnvironmentId, List<DatabaseStateReader.ChangesetStatus>> entry : liveStatusesByEnvironment.entrySet()) {
+      // Only applied changesets count as deployed; PENDING entries come from the changelog.
       statusByEnvByKey.put(entry.getKey(), entry.getValue().stream()
+          .filter(DatabaseStateReader.ChangesetStatus::deployed)
           .collect(Collectors.toMap(DatabaseStateReader.ChangesetStatus::key, value -> value, (a, b) -> b)));
     }
 
