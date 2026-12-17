@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -22,6 +23,7 @@ import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.radiobutton.RadioButtonGroup;
 import com.vaadin.flow.component.textfield.TextArea;
+import com.vaadin.flow.component.textfield.TextField;
 import io.github.liquibaseui.app.TestServerDirectories;
 import io.github.liquibaseui.app.bootstrap.LiquibaseUiApplication;
 import io.github.liquibaseui.app.session.ProjectSession;
@@ -215,6 +217,74 @@ class PromoteViewTest extends SpringBrowserlessTest {
   }
 
   @Test
+  void emptyTag_plansWithoutATag() {
+    navigate(PromoteView.class);
+
+    test(button("preview-run")).click();
+    test(button("preview-execute")).click();
+
+    assertThat(executedPlan().promotionTag()).isNull();
+  }
+
+  @Test
+  void validTag_reachesThePreviewAndTheExecutedPlan_thenIsCleared() {
+    navigate(PromoteView.class);
+    test(tagField()).setValue("release-1");
+
+    test(button("preview-run")).click();
+    test(button("preview-execute")).click();
+
+    ArgumentCaptor<OperationPlan> previewed = ArgumentCaptor.forClass(OperationPlan.class);
+    verify(migrationEngine).preview(previewed.capture());
+    assertThat(previewed.getValue().promotionTag()).isEqualTo("release-1");
+    assertThat(executedPlan().promotionTag()).isEqualTo("release-1");
+    assertThat(tagField().getValue()).isEmpty();
+  }
+
+  @Test
+  void invalidTag_marksTheField_andDisablesPreview() {
+    navigate(PromoteView.class);
+
+    test(tagField()).setValue("rel 1");
+
+    assertThat(tagField().isInvalid()).isTrue();
+    assertThat(button("preview-run").isEnabled()).isFalse();
+
+    test(tagField()).setValue("rel-1");
+
+    assertThat(tagField().isInvalid()).isFalse();
+    assertThat(button("preview-run").isEnabled()).isTrue();
+  }
+
+  @Test
+  void editingTheTagAfterAPreview_discardsThePlan() {
+    navigate(PromoteView.class);
+    test(button("preview-run")).click();
+    assertThat(button("preview-execute").isEnabled()).isTrue();
+
+    test(tagField()).setValue("release-2");
+
+    assertThat(button("preview-execute").isEnabled()).isFalse();
+    assertThat($(TextArea.class).withId("preview-sql").exists()
+        && !$(TextArea.class).id("preview-sql").getValue().isEmpty()).isFalse();
+  }
+
+  @Test
+  void editingTheTagWhileThePreviewRuns_discardsThatPlan() {
+    navigate(PromoteView.class);
+    TextField field = tagField();
+    doAnswer(invocation -> {
+      field.setValue("release-3");
+      return "CREATE TABLE shipments (id BIGINT);";
+    }).when(migrationEngine).preview(any());
+
+    test(button("preview-run")).click();
+
+    assertThat(button("preview-execute").isEnabled()).isFalse();
+    assertThat(button("preview-run").isEnabled()).isTrue();
+  }
+
+  @Test
   void blockedGate_disablesPromote_andOffersAnOverride() {
     navigate(PromoteView.class);
     test(targets()).selectItem("production");
@@ -399,6 +469,16 @@ class PromoteViewTest extends SpringBrowserlessTest {
   @SuppressWarnings("unchecked")
   private RadioButtonGroup<PromoteLoader.Target> targets() {
     return (RadioButtonGroup<PromoteLoader.Target>) $(RadioButtonGroup.class).id("promote-target");
+  }
+
+  private TextField tagField() {
+    return $(TextField.class).id("promote-tag");
+  }
+
+  private OperationPlan executedPlan() {
+    ArgumentCaptor<OperationPlan> executed = ArgumentCaptor.forClass(OperationPlan.class);
+    verify(migrationEngine).execute(executed.capture(), anyString());
+    return executed.getValue();
   }
 
   private Button button(String id) {

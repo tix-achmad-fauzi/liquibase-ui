@@ -89,7 +89,8 @@ public class LiquibaseStatusSuppliers {
             ran.getDateExecuted() == null ? null : ran.getDateExecuted().toInstant(),
             0L,
             key(ran),
-            checksum(ran.getLastCheckSum())
+            checksum(ran.getLastCheckSum()),
+            ran.getTag()
         ));
       }
       return List.copyOf(history);

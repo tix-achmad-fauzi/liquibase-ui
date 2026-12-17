@@ -11,6 +11,7 @@ import io.github.liquibaseui.core.port.DatabaseStateReader;
 import io.github.liquibaseui.core.port.DatabaseStateReader.ChangesetStatus;
 import io.github.liquibaseui.core.port.DatabaseStateReader.HistoryEntry;
 import java.nio.file.Path;
+import java.time.Instant;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
@@ -40,6 +41,39 @@ class StatusServiceTest {
 
     assertThat(service.applied(id)).containsExactly(DDL);
     assertThat(service.pending(id)).isEmpty();
+  }
+
+  @Test
+  void tags_whenHistoryIsTagged_returnsDistinctTagsNewestFirst() {
+    StatusService tagged = new StatusService(history(
+        entry(1, "release-1"), entry(4, "release-2"), entry(2, "liquibase-ui/x"), entry(3, "release-1")));
+
+    assertThat(tagged.tags(ConnectionId.random())).containsExactly("release-2", "release-1", "liquibase-ui/x");
+  }
+
+  @Test
+  void tags_whenTagIsNullOrBlank_skipsIt() {
+    StatusService tagged = new StatusService(history(entry(1, null), entry(2, " "), entry(3, "")));
+
+    assertThat(tagged.tags(ConnectionId.random())).isEmpty();
+  }
+
+  private static DatabaseStateReader history(HistoryEntry... entries) {
+    return new DatabaseStateReader() {
+      @Override
+      public List<ChangesetStatus> status(ConnectionId connectionId) {
+        return List.of();
+      }
+
+      @Override
+      public List<HistoryEntry> history(ConnectionId connectionId, int limit) {
+        return List.of(entries);
+      }
+    };
+  }
+
+  private static HistoryEntry entry(int second, String tag) {
+    return new HistoryEntry("dep-" + second, Instant.ofEpochSecond(second), 0L, DDL.key(), DDL.checksum(), tag);
   }
 
   private static ChangesetStatus status(String id, ChangesetState state) {

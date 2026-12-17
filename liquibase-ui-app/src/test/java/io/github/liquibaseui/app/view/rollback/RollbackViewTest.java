@@ -11,6 +11,9 @@ import static org.mockito.Mockito.when;
 
 import com.vaadin.browserless.SpringBrowserlessTest;
 import com.vaadin.flow.component.Component;
+import com.vaadin.flow.component.ComponentUtil;
+import com.vaadin.flow.component.combobox.ComboBox;
+import com.vaadin.flow.component.combobox.ComboBoxBase;
 import com.vaadin.flow.component.badge.Badge;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.card.Card;
@@ -24,7 +27,6 @@ import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.radiobutton.RadioButtonGroup;
 import com.vaadin.flow.component.textfield.IntegerField;
 import com.vaadin.flow.component.textfield.TextArea;
-import com.vaadin.flow.component.textfield.TextField;
 import io.github.liquibaseui.app.TestServerDirectories;
 import io.github.liquibaseui.app.bootstrap.LiquibaseUiApplication;
 import io.github.liquibaseui.app.session.ProjectSession;
@@ -53,11 +55,13 @@ import io.github.liquibaseui.core.domain.project.LogicalDatabase;
 import io.github.liquibaseui.core.domain.project.LogicalDatabaseId;
 import io.github.liquibaseui.core.domain.project.Project;
 import io.github.liquibaseui.core.domain.project.ProjectId;
+import io.github.liquibaseui.core.error.CoreException;
 import io.github.liquibaseui.core.error.ErrorCode;
 import io.github.liquibaseui.core.port.AuditRepository;
 import io.github.liquibaseui.core.port.AuditRepository.AuditEvent;
 import io.github.liquibaseui.core.port.DatabaseStateReader;
 import io.github.liquibaseui.core.port.DatabaseStateReader.ChangesetStatus;
+import io.github.liquibaseui.core.port.DatabaseStateReader.HistoryEntry;
 import io.github.liquibaseui.core.port.GitStatusPort;
 import io.github.liquibaseui.core.port.MigrationEngine;
 import io.github.liquibaseui.core.service.RollbackService.RollbackCandidate;
@@ -280,7 +284,7 @@ class RollbackViewTest extends SpringBrowserlessTest {
 
     test(method()).selectItem("By tag");
     assertThat(button("preview-run").isEnabled()).as("no tag entered").isFalse();
-    test($(TextField.class).id("rollback-tag")).setValue(" release-1 ");
+    type(" release-1 ");
 
     assertThat(states()).containsExactly("in-scope", "in-scope", "untouched");
     test(button("preview-run")).click();
@@ -293,6 +297,44 @@ class RollbackViewTest extends SpringBrowserlessTest {
     assertThat(states()).containsExactly("in-scope", "untouched", "untouched");
     test(button("preview-run")).click();
     assertThat($(TextArea.class).id("preview-sql").getValue()).isEqualTo("-- rollback-sql DATE:2026-12-01T08:30:00Z");
+  }
+
+  @Test
+  void tagSuggestions_followTheTargetNewestFirst_andKeepTheEnteredTag() {
+    tagged(dev, "release-1", "release-2");
+    tagged(prod, "prod-1");
+    when(rollbackAdapter.read(dev.id(), RollbackTarget.byTag("release-2")))
+        .thenReturn(List.of(candidate(THIRD, true, true)));
+    navigate(RollbackView.class);
+    test(method()).selectItem("By tag");
+
+    assertThat(test(tag()).getSuggestions()).containsExactly("release-2", "release-1");
+    test(tag()).selectItem("release-2");
+    assertThat(states()).containsExactly("in-scope", "untouched", "untouched");
+    test(button("preview-run")).click();
+    assertThat($(TextArea.class).id("preview-sql").getValue()).isEqualTo("-- rollback-sql TAG:release-2");
+
+    test(targets()).selectItem("orders@prod");
+
+    assertThat(test(tag()).getSuggestions()).containsExactly("prod-1");
+    assertThat(tag().getValue()).isEqualTo("release-2");
+  }
+
+  @Test
+  void tagReadFailure_leavesNoSuggestionsAndNoNotification_andATypedTagStillWorks() {
+    when(databaseStateReader.history(dev.id(), Integer.MAX_VALUE))
+        .thenThrow(new CoreException(ErrorCode.HOST_UNREACHABLE, "down"));
+    when(rollbackAdapter.read(dev.id(), RollbackTarget.byTag("release-1")))
+        .thenReturn(List.of(candidate(THIRD, true, true)));
+    navigate(RollbackView.class);
+    test(method()).selectItem("By tag");
+
+    assertThat(test(tag()).getSuggestions()).isEmpty();
+    assertThat($(Notification.class).all()).isEmpty();
+    type("release-1");
+
+    assertThat(states()).containsExactly("in-scope", "untouched", "untouched");
+    assertThat(button("preview-run").isEnabled()).isTrue();
   }
 
   @Test
@@ -350,6 +392,24 @@ class RollbackViewTest extends SpringBrowserlessTest {
   @SuppressWarnings("unchecked")
   private RadioButtonGroup<RollbackTarget.Selector> method() {
     return (RadioButtonGroup<RollbackTarget.Selector>) $(RadioButtonGroup.class).id("rollback-method");
+  }
+
+  @SuppressWarnings("unchecked")
+  private ComboBox<String> tag() {
+    return (ComboBox<String>) $(ComboBox.class).id("rollback-tag");
+  }
+
+  /** What the browser sends when the user types a value that is not a suggestion. */
+  private void type(String value) {
+    ComponentUtil.fireEvent(tag(), new ComboBoxBase.CustomValueSetEvent<>(tag(), true, value));
+  }
+
+  /** Stubs one tagged history entry per tag, oldest first. */
+  private void tagged(DatabaseConnection connection, String... tags) {
+    when(databaseStateReader.history(connection.id(), Integer.MAX_VALUE)).thenReturn(IntStream.range(0, tags.length)
+        .mapToObj(index -> new HistoryEntry("dep-" + index, Instant.ofEpochSecond(index), 0L, FIRST,
+            checksum(FIRST.id()), tags[index]))
+        .toList());
   }
 
   private IntegerField count() {

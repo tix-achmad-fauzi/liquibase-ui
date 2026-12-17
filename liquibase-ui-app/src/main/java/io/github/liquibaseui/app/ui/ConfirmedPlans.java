@@ -29,7 +29,8 @@ final class ConfirmedPlans {
         previewed.lockTableName(),
         reason,
         previewed.eligibleChangesetCount(),
-        previewed.rollbackTarget()
+        previewed.rollbackTarget(),
+        previewed.promotionTag()
     );
   }
 }

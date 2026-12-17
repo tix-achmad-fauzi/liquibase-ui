@@ -2,6 +2,7 @@ package io.github.liquibaseui.engine.liquibase.execution;
 
 import io.github.liquibaseui.core.domain.operation.ExecutionResult;
 import io.github.liquibaseui.core.domain.operation.OperationPlan;
+import io.github.liquibaseui.core.domain.operation.OperationType;
 import io.github.liquibaseui.core.domain.project.ConnectionId;
 import io.github.liquibaseui.core.error.CoreException;
 import io.github.liquibaseui.core.error.ErrorCode;
@@ -15,18 +16,33 @@ public class UpdateSqlMigrationEngine implements MigrationEngine {
   private final PreviewSqlGenerator previewSqlGenerator;
   private final UpdateExecutor updateExecutor;
   private final TagWriter tagWriter;
+  private final TagChecker tagChecker;
   private final ClockPort clockPort;
 
   public UpdateSqlMigrationEngine(
       PreviewSqlGenerator previewSqlGenerator,
       UpdateExecutor updateExecutor,
       TagWriter tagWriter,
+      TagChecker tagChecker,
       ClockPort clockPort
   ) {
     this.previewSqlGenerator = Objects.requireNonNull(previewSqlGenerator, "previewSqlGenerator is required");
     this.updateExecutor = Objects.requireNonNull(updateExecutor, "updateExecutor is required");
     this.tagWriter = Objects.requireNonNull(tagWriter, "tagWriter is required");
+    this.tagChecker = Objects.requireNonNull(tagChecker, "tagChecker is required");
     this.clockPort = Objects.requireNonNull(clockPort, "clockPort is required");
+  }
+
+  /** Without a tag checker: a plan carrying a user tag is refused, never written unchecked. */
+  public UpdateSqlMigrationEngine(
+      PreviewSqlGenerator previewSqlGenerator,
+      UpdateExecutor updateExecutor,
+      TagWriter tagWriter,
+      ClockPort clockPort
+  ) {
+    this(previewSqlGenerator, updateExecutor, tagWriter, (connectionId, tagName) -> {
+      throw new CoreException(ErrorCode.VALIDATION_FAILED, "Promotion tags are not supported here");
+    }, clockPort);
   }
 
   public UpdateSqlMigrationEngine(
@@ -41,13 +57,19 @@ public class UpdateSqlMigrationEngine implements MigrationEngine {
   @Override
   public String preview(OperationPlan plan) {
     Objects.requireNonNull(plan, "plan is required");
-    return previewSqlGenerator.generateUpdateSql(
+    requireNewTag(plan);
+    String sql = previewSqlGenerator.generateUpdateSql(
         plan.connectionId(),
         plan.type(),
         plan.trackingTableName(),
         plan.lockTableName(),
         plan.eligibleChangesetCount()
     );
+    if (plan.promotionTag() == null) {
+      return sql;
+    }
+    return sql.stripTrailing()
+        + "\n-- liquibase-ui: tag \"" + plan.promotionTag() + "\" will be applied after the update\n";
   }
 
   @Override
@@ -64,11 +86,11 @@ public class UpdateSqlMigrationEngine implements MigrationEngine {
     }
 
     int eligibleCount = plan.eligibleChangesetCount();
-    if (plan.type() == io.github.liquibaseui.core.domain.operation.OperationType.DDL_PROMOTION
-        && eligibleCount == 0) {
+    if (plan.type() == OperationType.DDL_PROMOTION && eligibleCount == 0) {
       return new ExecutionResult(plan.id(), true, "No eligible changesets to promote", clockPort.now());
     }
 
+    requireNewTag(plan);
     try {
       updateExecutor.execute(
           plan.connectionId(),
@@ -78,15 +100,35 @@ public class UpdateSqlMigrationEngine implements MigrationEngine {
           plan.lockTableName(),
           plan.rollbackTarget()
       );
-      if (plan.type() == io.github.liquibaseui.core.domain.operation.OperationType.DDL_PROMOTION
-          && eligibleCount > 0) {
-        tagWriter.write(plan.connectionId(), runtimeTag(plan));
+      String message = "Liquibase update completed";
+      if (plan.type() == OperationType.DDL_PROMOTION) {
+        String tag = plan.promotionTag() != null ? plan.promotionTag() : runtimeTag(plan);
+        tagWriter.write(plan.connectionId(), tag);
+        message += "; tagged " + tag;
       }
-      return new ExecutionResult(plan.id(), true, "Liquibase update completed", clockPort.now());
+      return new ExecutionResult(plan.id(), true, message, clockPort.now());
     } catch (CoreException exception) {
       throw exception;
     } catch (Exception exception) {
       throw new CoreException(ErrorCode.UNEXPECTED_ENGINE_ERROR, "Liquibase update failed", exception);
+    }
+  }
+
+  /** A user tag must not exist on the target yet; checked at preview and again before the update. */
+  private void requireNewTag(OperationPlan plan) {
+    if (plan.promotionTag() == null) {
+      return;
+    }
+    boolean exists;
+    try {
+      exists = tagChecker.exists(plan.connectionId(), plan.promotionTag());
+    } catch (CoreException exception) {
+      throw exception;
+    } catch (Exception exception) {
+      throw new CoreException(ErrorCode.UNEXPECTED_ENGINE_ERROR, "Liquibase tag-exists failed", exception);
+    }
+    if (exists) {
+      throw new CoreException(ErrorCode.TAG_EXISTS, "Tag already exists on the target: " + plan.promotionTag());
     }
   }
 
@@ -116,6 +158,11 @@ public class UpdateSqlMigrationEngine implements MigrationEngine {
     ) throws Exception {
       execute(connectionId, operationType, eligibleCount, trackingTableName, lockTableName);
     }
+  }
+
+  @FunctionalInterface
+  public interface TagChecker {
+    boolean exists(ConnectionId connectionId, String tagName) throws Exception;
   }
 
   @FunctionalInterface

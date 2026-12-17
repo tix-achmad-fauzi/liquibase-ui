@@ -15,6 +15,7 @@ Versioned product and technical specifications for implementation milestones.
 | [v7](./v7/) | v7        | Vaadin 25 shared server (replaces JavaFX), auth, RBAC    | FR-V7-01–FR-V7-17                 |
 | [v8](./v8/) | v8        | UI alignment with the Claude design (PLAN only)          | AC-V8-1–AC-V8-8                   |
 | [v9](./v9/) | v9        | Rollback SQL per changeset (planned, not started)        | FR-V9-01–FR-V9-05                 |
+| [v12](./v12/) | v12     | Authoring redirect, delete pending changesets, named tags (PLAN only) | AC1–AC17 |
 
 Each directory contains **`PRD.md`**, **`TECH.md`**, and (from v3 onward) **`PLAN.md`**. Later
 versions **build on** earlier ones and include an **Inherited** section with cross-cutting

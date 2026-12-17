@@ -1,14 +1,17 @@
 package io.github.liquibaseui.app.view.rollback;
 
 import com.vaadin.flow.component.Composite;
+import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.datetimepicker.DateTimePicker;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.textfield.IntegerField;
-import com.vaadin.flow.component.textfield.TextField;
+import io.github.liquibaseui.app.ui.BackgroundTasks;
 import io.github.liquibaseui.app.ui.SegmentedToggle;
 import io.github.liquibaseui.core.domain.operation.RollbackTarget;
 import io.github.liquibaseui.core.domain.operation.RollbackTarget.Selector;
+import io.github.liquibaseui.core.domain.project.ConnectionId;
+import io.github.liquibaseui.core.service.StatusService;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
@@ -16,19 +19,25 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Rollback method (By count, By tag, By date) and its value. The date is entered and read as UTC,
  * the zone of {@link RollbackTarget#dateUtc()}, and labelled so. An incomplete value yields no
- * target.
+ * target. The tag is picked from the suggestions or typed freely.
  */
 class RollbackTargetInput extends Composite<Div> {
 
+  private static final Logger LOG = LoggerFactory.getLogger(RollbackTargetInput.class);
+
   private final SegmentedToggle<Selector> method;
   private final IntegerField count = new IntegerField();
-  private final TextField tag = new TextField();
+  private final ComboBox<String> tag = new ComboBox<>();
   private final DateTimePicker date = new DateTimePicker();
   private final Runnable onChange;
+  private boolean replacingSuggestions;
+  private BackgroundTasks.Handle loadingTags = BackgroundTasks.Handle.NONE;
 
   RollbackTargetInput(Runnable onChange) {
     this.onChange = Objects.requireNonNull(onChange, "onChange is required");
@@ -44,12 +53,19 @@ class RollbackTargetInput extends Composite<Div> {
     count.setValue(1);
     tag.setId("rollback-tag");
     tag.setLabel(getTranslation("rollback.tag"));
+    tag.setHelperText(getTranslation("rollback.tag.helper"));
+    tag.setAllowCustomValue(true);
+    tag.addCustomValueSetListener(event -> tag.setValue(event.getDetail()));
     date.setId("rollback-date");
     date.setLabel(getTranslation("rollback.date"));
     date.setHelperText(getTranslation("rollback.date.helper"));
     method.addValueChangeListener(event -> changed());
     count.addValueChangeListener(event -> changed());
-    tag.addValueChangeListener(event -> changed());
+    tag.addValueChangeListener(event -> {
+      if (!replacingSuggestions) {
+        changed();
+      }
+    });
     date.addValueChangeListener(event -> changed());
     Span label = new Span(getTranslation("rollback.method"));
     label.addClassName("lbui-eyebrow");
@@ -72,6 +88,37 @@ class RollbackTargetInput extends Composite<Div> {
           .map(RollbackTarget::byTag);
       case DATE -> Optional.ofNullable(date.getValue()).map(RollbackTargetInput::utc).map(RollbackTarget::byDate);
     };
+  }
+
+  /**
+   * Replaces the suggestions with the connection's tags, cancelling an older read. Suggestions are a
+   * convenience: a failed read leaves the list empty and a tag can still be typed.
+   */
+  void loadTagSuggestions(BackgroundTasks backgroundTasks, StatusService statusService, ConnectionId connectionId) {
+    loadingTags.cancel();
+    setTagSuggestions(List.of());
+    loadingTags = backgroundTasks.run(this, () -> readTags(statusService, connectionId), this::setTagSuggestions);
+  }
+
+  private static List<String> readTags(StatusService statusService, ConnectionId connectionId) {
+    try {
+      return statusService.tags(connectionId);
+    } catch (RuntimeException exception) {
+      LOG.warn("Could not read the tags of connection {}: {}", connectionId.value(), exception.getClass().getName());
+      return List.of();
+    }
+  }
+
+  /** Offers {@code tags} in the given order; the entered tag stays, listed or not. */
+  void setTagSuggestions(List<String> tags) {
+    String entered = tag.getValue();
+    replacingSuggestions = true;
+    try {
+      tag.setItems(tags);
+      tag.setValue(entered);
+    } finally {
+      replacingSuggestions = false;
+    }
   }
 
   private static Instant utc(LocalDateTime value) {

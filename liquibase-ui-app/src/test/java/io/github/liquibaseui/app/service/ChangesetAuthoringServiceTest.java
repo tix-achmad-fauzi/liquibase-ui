@@ -33,6 +33,7 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import java.util.function.UnaryOperator;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -49,7 +50,7 @@ class ChangesetAuthoringServiceTest {
   private static final Clock CLOCK = Clock.fixed(Instant.parse("2026-12-16T07:30:00Z"), ZoneOffset.UTC);
 
   private final ChangesetAuthoringService service =
-      new ChangesetAuthoringService(CLOCK, new ChangesetIdGenerator(ZoneId.of("Asia/Jakarta")));
+      new ChangesetAuthoringService(CLOCK, new MasterChangelogLocks(), new ChangesetIdGenerator(ZoneId.of("Asia/Jakarta")));
 
   @ParameterizedTest
   @EnumSource(AuthoringFormat.class)
@@ -448,7 +449,7 @@ class ChangesetAuthoringServiceTest {
     Path master = tempDir.resolve(DDL_MASTER);
     Files.writeString(master, changesetYaml("fixed-id"));
     String before = Files.readString(master);
-    ChangesetAuthoringService clashing = new ChangesetAuthoringService(CLOCK, new ChangesetIdGenerator() {
+    ChangesetAuthoringService clashing = new ChangesetAuthoringService(CLOCK, new MasterChangelogLocks(), new ChangesetIdGenerator() {
       @Override
       String id(Instant now, long sequence, String slug) {
         return "fixed-id";
@@ -510,12 +511,27 @@ class ChangesetAuthoringServiceTest {
     assertFalse(Files.exists(tempDir.resolve("ddl/changesets")));
   }
 
+  /** A master editor whose {@code withInclude} returns the given edit; it never removes. */
+  private static MasterChangelogEditor appending(UnaryOperator<String> edit) {
+    return new MasterChangelogEditor() {
+      @Override
+      public String withInclude(String masterText, String relativeFile) {
+        return edit.apply(masterText);
+      }
+
+      @Override
+      public String withoutInclude(String masterText, String relativeFile) {
+        throw new UnsupportedOperationException();
+      }
+    };
+  }
+
   @Test
   void generateAndValidate_whenEditedMasterIsInvalid_restoresMasterAndRemovesTheFile() throws Exception {
     scaffold();
     byte[] before = Files.readAllBytes(tempDir.resolve(DDL_MASTER));
-    ChangesetAuthoringService broken = new ChangesetAuthoringService(CLOCK,
-        new ChangesetIdGenerator(ZoneId.of("Asia/Jakarta")), master -> (text, file) -> "databaseChangeLog: [unclosed");
+    ChangesetAuthoringService broken = new ChangesetAuthoringService(CLOCK, new MasterChangelogLocks(),
+        new ChangesetIdGenerator(ZoneId.of("Asia/Jakarta")), master -> appending(text -> "databaseChangeLog: [unclosed"));
 
     CoreException failure = assertThrows(CoreException.class, () -> broken.generateAndValidate(
         streamRequest(ChangelogStream.DDL, null, AuthoringFormat.YAML, null)));
@@ -530,8 +546,8 @@ class ChangesetAuthoringServiceTest {
       throws Exception {
     scaffold();
     byte[] before = Files.readAllBytes(tempDir.resolve(DDL_MASTER));
-    ChangesetAuthoringService forgetful = new ChangesetAuthoringService(CLOCK,
-        new ChangesetIdGenerator(ZoneId.of("Asia/Jakarta")), master -> (text, file) -> text + "# no include\n");
+    ChangesetAuthoringService forgetful = new ChangesetAuthoringService(CLOCK, new MasterChangelogLocks(),
+        new ChangesetIdGenerator(ZoneId.of("Asia/Jakarta")), master -> appending(text -> text + "# no include\n"));
 
     CoreException failure = assertThrows(CoreException.class, () -> forgetful.generateAndValidate(
         streamRequest(ChangelogStream.DDL, null, AuthoringFormat.YAML, null)));

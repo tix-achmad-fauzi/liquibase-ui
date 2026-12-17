@@ -51,7 +51,8 @@ class LiquibaseDatabaseStateReaderTest {
                 now,
                 1250L,
                 new ChangesetKey(Path.of("a.yaml"), "demo", "1"),
-                new Checksum("LIQUIBASE", "8:aaa")
+                new Checksum("LIQUIBASE", "8:aaa"),
+                "release-1"
             )
         )
     );
@@ -60,6 +61,7 @@ class LiquibaseDatabaseStateReaderTest {
     assertThat(entry.deploymentId()).isEqualTo("deploy-1");
     assertThat(entry.executedAt()).isEqualTo(now);
     assertThat(entry.executionMillis()).isEqualTo(1250L);
+    assertThat(entry.tag()).isEqualTo("release-1");
   }
 
   @Test

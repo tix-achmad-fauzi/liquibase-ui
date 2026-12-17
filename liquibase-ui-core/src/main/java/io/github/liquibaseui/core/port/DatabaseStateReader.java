@@ -33,12 +33,19 @@ public interface DatabaseStateReader {
     }
   }
 
+  /** One applied changeset. {@code tag} is null when the changeset carries no tag. */
   record HistoryEntry(
       String deploymentId,
       Instant executedAt,
       long executionMillis,
       ChangesetKey key,
-      Checksum checksum
+      Checksum checksum,
+      String tag
   ) {
+
+    public HistoryEntry(String deploymentId, Instant executedAt, long executionMillis, ChangesetKey key,
+        Checksum checksum) {
+      this(deploymentId, executedAt, executionMillis, key, checksum, null);
+    }
   }
 }

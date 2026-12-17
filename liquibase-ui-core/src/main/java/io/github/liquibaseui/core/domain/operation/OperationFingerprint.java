@@ -37,6 +37,19 @@ public record OperationFingerprint(String value) {
       Instant createdAt,
       RollbackTarget rollbackTarget
   ) {
+    return fromCore(operationId, connectionId, type, previewSql, createdAt, rollbackTarget, null);
+  }
+
+  /** Also includes the promotion tag, so changing the tag makes a previewed plan stale. */
+  public static OperationFingerprint fromCore(
+      OperationId operationId,
+      ConnectionId connectionId,
+      OperationType type,
+      String previewSql,
+      Instant createdAt,
+      RollbackTarget rollbackTarget,
+      String promotionTag
+  ) {
     Objects.requireNonNull(operationId, "operationId is required");
     Objects.requireNonNull(connectionId, "connectionId is required");
     Objects.requireNonNull(type, "type is required");
@@ -49,7 +62,8 @@ public record OperationFingerprint(String value) {
         type.name(),
         previewSql.trim(),
         createdAt.toString()
-    ) + (rollbackTarget == null ? "" : "|" + rollbackTarget.canonical());
+    ) + (rollbackTarget == null ? "" : "|" + rollbackTarget.canonical())
+        + (promotionTag == null ? "" : "|TAG:" + promotionTag);
     return new OperationFingerprint(sha256(payload));
   }
 

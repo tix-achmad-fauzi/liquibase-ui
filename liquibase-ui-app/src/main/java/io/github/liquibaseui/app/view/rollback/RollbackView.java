@@ -49,6 +49,7 @@ public class RollbackView extends VerticalLayout implements HasDynamicTitle {
   private final ProjectSession projectSession;
   private final BackgroundTasks backgroundTasks;
   private final EnvironmentService environmentService;
+  private final StatusService statusService;
   private final RollbackScopeLoader loader;
   private final Paragraph emptyState = new Paragraph();
   private final SegmentedToggle<DatabaseConnection> targets =
@@ -77,6 +78,7 @@ public class RollbackView extends VerticalLayout implements HasDynamicTitle {
     this.projectSession = projectSession;
     this.backgroundTasks = backgroundTasks;
     this.environmentService = environmentService;
+    this.statusService = statusService;
     this.loader = new RollbackScopeLoader(statusService, rollbackService);
     this.panel = new PreviewExecutePanel(backgroundTasks, executionService, dirtyTreeConfirmationService);
     setId("screen-rollback");
@@ -141,6 +143,7 @@ public class RollbackView extends VerticalLayout implements HasDynamicTitle {
     projectSession.selectConnection(target.id());
     panel.setTarget(root.get(), target, RollbackTargets.isProtected(project, target));
     reload();
+    targetInput.loadTagSuggestions(backgroundTasks, statusService, target.id());
   }
 
   /**

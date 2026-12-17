@@ -22,8 +22,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.Function;
 import java.util.regex.Pattern;
 import org.slf4j.Logger;
@@ -54,22 +52,22 @@ public class ChangesetAuthoringService {
   private final Clock clock;
   private final ChangesetIdGenerator idGenerator;
   private final Function<Path, MasterChangelogEditor> masterEditors;
-  /** One lock per master real path (single server node, docs/v11/PLAN.md Assumption 11). */
-  private final ConcurrentHashMap<Path, ReentrantLock> masterLocks = new ConcurrentHashMap<>();
+  private final MasterChangelogLocks masterLocks;
 
   /** Ids are stamped with the hour of {@code clock}, rendered in the server's time zone. */
   @Autowired
-  public ChangesetAuthoringService(Clock clock) {
-    this(clock, new ChangesetIdGenerator());
+  public ChangesetAuthoringService(Clock clock, MasterChangelogLocks masterLocks) {
+    this(clock, masterLocks, new ChangesetIdGenerator());
   }
 
-  ChangesetAuthoringService(Clock clock, ChangesetIdGenerator idGenerator) {
-    this(clock, idGenerator, MasterChangelogEditor::forMaster);
+  ChangesetAuthoringService(Clock clock, MasterChangelogLocks masterLocks, ChangesetIdGenerator idGenerator) {
+    this(clock, masterLocks, idGenerator, MasterChangelogEditor::forMaster);
   }
 
-  ChangesetAuthoringService(Clock clock, ChangesetIdGenerator idGenerator,
+  ChangesetAuthoringService(Clock clock, MasterChangelogLocks masterLocks, ChangesetIdGenerator idGenerator,
       Function<Path, MasterChangelogEditor> masterEditors) {
     this.clock = Objects.requireNonNull(clock, "clock is required");
+    this.masterLocks = Objects.requireNonNull(masterLocks, "masterLocks is required");
     this.idGenerator = Objects.requireNonNull(idGenerator, "idGenerator is required");
     this.masterEditors = Objects.requireNonNull(masterEditors, "masterEditors is required");
   }
@@ -214,13 +212,7 @@ public class ChangesetAuthoringService {
     }
     // Before any write: an unsupported master format is refused up front.
     MasterChangelogEditor editor = masterEditors.apply(master);
-    ReentrantLock lock = masterLocks.computeIfAbsent(master, key -> new ReentrantLock());
-    lock.lock();
-    try {
-      return generateLocked(request, slug, root, master, editor);
-    } finally {
-      lock.unlock();
-    }
+    return masterLocks.withLock(master, () -> generateLocked(request, slug, root, master, editor));
   }
 
   /** The critical section of {@link #generateAndValidate(StreamAuthoringRequest)}. */

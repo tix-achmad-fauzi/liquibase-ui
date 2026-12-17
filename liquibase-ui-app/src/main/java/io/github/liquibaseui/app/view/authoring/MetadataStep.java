@@ -193,16 +193,7 @@ final class MetadataStep extends VerticalLayout {
     return name.isEmpty() ? name : TargetPaths.fileName(name, metadata.format());
   }
 
-  /** Empties what belongs to the changeset just written; format, stream and author usually stay the same. */
-  void clearForNext() {
-    fileNameEdited = false;
-    titleUnusable = false;
-    comment.clear();
-    title.clear();
-    setChangesetId("");
-  }
-
-  /** Asks again for the id preview, for example after a changeset was written. */
+  /** Asks again for the id preview. */
   void refreshPreview() {
     String typed = title.getValue().trim();
     if (!isAvailable() || typed.isEmpty()) {

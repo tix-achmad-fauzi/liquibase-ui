@@ -37,5 +37,9 @@ public enum ErrorCode {
   // v11: changeset authoring into a stream's master changelog (docs/v11/PLAN.md)
   CHANGELOG_MASTER_UNSUPPORTED,
   CHANGELOG_STREAM_UNAVAILABLE,
-  CHANGESET_ID_EXISTS
+  CHANGESET_ID_EXISTS,
+  // v12: promotion tags and pending changeset deletion (docs/v12/PLAN.md)
+  TAG_EXISTS,
+  CHANGESET_NOT_PENDING,
+  CHANGESET_NOT_DELETABLE
 }

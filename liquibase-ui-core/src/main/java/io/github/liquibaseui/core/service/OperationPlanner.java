@@ -6,6 +6,8 @@ import io.github.liquibaseui.core.domain.operation.OperationPlan;
 import io.github.liquibaseui.core.domain.operation.OperationType;
 import io.github.liquibaseui.core.domain.operation.RollbackTarget;
 import io.github.liquibaseui.core.domain.project.ConnectionId;
+import io.github.liquibaseui.core.error.CoreException;
+import io.github.liquibaseui.core.error.ErrorCode;
 import io.github.liquibaseui.core.port.ClockPort;
 import io.github.liquibaseui.core.port.MigrationEngine;
 import java.time.Instant;
@@ -64,10 +66,24 @@ public class OperationPlanner {
    * {@code ExecutionService} validates it and the audit records it.
    */
   public OperationPlan planPromotion(ConnectionId connectionId, int eligibleCount, String overrideReason) {
+    return planPromotion(connectionId, eligibleCount, overrideReason, null);
+  }
+
+  /**
+   * As {@link #planPromotion(ConnectionId, int, String)}, writing {@code tag} after the update in place
+   * of the automatic tag. A {@code null} or blank tag keeps the automatic one.
+   *
+   * @throws CoreException with {@link ErrorCode#VALIDATION_FAILED} when the tag is not valid
+   */
+  public OperationPlan planPromotion(ConnectionId connectionId, int eligibleCount, String overrideReason,
+      String tag) {
     if (eligibleCount < 0) {
       throw new IllegalArgumentException("eligibleCount must be >= 0");
     }
-    return previewedCountPlan(connectionId, OperationType.DDL_PROMOTION, eligibleCount, overrideReason);
+    if (!OperationPlan.isValidPromotionTag(tag)) {
+      throw new CoreException(ErrorCode.VALIDATION_FAILED, "Invalid promotion tag");
+    }
+    return previewedCountPlan(connectionId, OperationType.DDL_PROMOTION, eligibleCount, overrideReason, tag);
   }
 
   /**
@@ -80,15 +96,16 @@ public class OperationPlanner {
     if (count < 1) {
       throw new IllegalArgumentException("count must be >= 1");
     }
-    return previewedCountPlan(connectionId, OperationType.DML_UPDATE, count, null);
+    return previewedCountPlan(connectionId, OperationType.DML_UPDATE, count, null, null);
   }
 
   /** A plan whose SQL the engine generates for {@code count} changesets; fingerprinted over that SQL. */
   private OperationPlan previewedCountPlan(ConnectionId connectionId, OperationType type, int count,
-      String overrideReason) {
+      String overrideReason, String tag) {
     Objects.requireNonNull(connectionId, "connectionId is required");
     OperationPlan provisional = createPlan(connectionId, type, "-- generating preview --", clockPort.now())
-        .withEligibleChangesetCount(count);
+        .withEligibleChangesetCount(count)
+        .withPromotionTag(tag);
     String generatedPreview = migrationEngine.preview(provisional);
     return new OperationPlan(
         provisional.id(),
@@ -102,14 +119,18 @@ public class OperationPlanner {
             provisional.connectionId(),
             provisional.type(),
             generatedPreview,
-            provisional.createdAt()
+            provisional.createdAt(),
+            null,
+            provisional.promotionTag()
         ).value(),
         false,
         false,
         provisional.trackingTableName(),
         provisional.lockTableName(),
         overrideReason,
-        count
+        count,
+        null,
+        provisional.promotionTag()
     );
   }
 

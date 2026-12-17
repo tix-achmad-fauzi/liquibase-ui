@@ -18,6 +18,8 @@ import io.github.liquibaseui.app.service.ChangelogStream;
 import io.github.liquibaseui.app.service.ChangesetAuthoringService.AuthoringFormat;
 import io.github.liquibaseui.app.session.ProjectSession;
 import io.github.liquibaseui.app.ui.BackgroundTasks;
+import io.github.liquibaseui.app.view.changelogs.ChangelogsView;
+import io.github.liquibaseui.app.view.overview.OverviewView;
 import io.github.liquibaseui.core.domain.project.Environment;
 import io.github.liquibaseui.core.domain.project.EnvironmentId;
 import io.github.liquibaseui.core.domain.project.EnvironmentRank;
@@ -152,20 +154,8 @@ class AuthoringViewTest extends SpringBrowserlessTest {
         .contains("id=\"" + id + "\"", "author=\"olivia\"", "ADD COLUMN region", "<rollback>", "DROP COLUMN region");
     assertThat(Files.readString(root.resolve("ddl/db.changelog-master.yaml")))
         .contains("changesets/" + id + ".xml");
-    assertThat($(Badge.class).id("authoring-result").getText()).isEqualTo("Valid changelog");
-    assertThat($(Paragraph.class).id("authoring-result-text").getText())
-        .isEqualTo("Written to ddl/changesets/" + id + ".xml as changeset " + id
-            + ", and added to ddl/db.changelog-master.yaml.");
-    assertThat($(TextArea.class).withId("authoring-sql").exists()).as("back on step 1").isFalse();
-    assertThat(field("authoring-title").getValue()).as("back on step 1, ready for the next").isEmpty();
-    assertThat(field("authoring-comment").getValue()).isEmpty();
-    assertThat(field("authoring-file-name").getValue()).isEmpty();
-    assertThat(field("authoring-changeset-id").getValue()).isEmpty();
-    test(field("authoring-title")).setValue("Next one");
-    test(field("authoring-comment")).setValue("next");
-    click("authoring-next");
-    assertThat($(TextArea.class).id("authoring-sql").getValue()).as("sql cleared").isEmpty();
-    assertThat($(TextArea.class).id("authoring-rollback-sql").getValue()).as("rollback cleared").isEmpty();
+    assertRedirected(OverviewView.class, "Written to ddl/changesets/" + id + ".xml as changeset " + id
+        + ", and added to ddl/db.changelog-master.yaml.");
   }
 
   @Test
@@ -177,7 +167,7 @@ class AuthoringViewTest extends SpringBrowserlessTest {
     test($(TextArea.class).id("authoring-sql")).setValue("SELECT 1;");
     click("authoring-generate");
 
-    assertThat($(Badge.class).id("authoring-result").getText()).isEqualTo("Valid changelog");
+    assertThat(getCurrentView()).isInstanceOf(OverviewView.class);
     try (var files = Files.list(root.resolve("ddl/changesets"))) {
       assertThat(Files.readString(files.findFirst().orElseThrow())).doesNotContain("rollback");
     }
@@ -198,6 +188,9 @@ class AuthoringViewTest extends SpringBrowserlessTest {
     String file = Files.list(root.resolve("dml/changesets")).findFirst().orElseThrow().getFileName().toString();
     assertThat(file).matches(ID_PATTERN + "\\.xml");
     assertThat(root.resolve("ddl/changesets")).doesNotExist();
+    String id = file.substring(0, file.length() - ".xml".length());
+    assertRedirected(ChangelogsView.class, "Written to dml/changesets/" + file + " as changeset " + id
+        + ", and added to dml/db.changelog-master.yaml.");
   }
 
   @Test
@@ -323,7 +316,9 @@ class AuthoringViewTest extends SpringBrowserlessTest {
     test($(TextArea.class).id("authoring-sql")).setValue("SELECT '\u0001';");
     click("authoring-generate");
 
+    assertThat(getCurrentView()).isInstanceOf(AuthoringView.class);
     assertThat($(Badge.class).id("authoring-result").getText()).isEqualTo("Invalid changelog");
+    assertThat($(Notification.class).all()).isEmpty();
     assertThat(Files.readString(root.resolve("ddl/db.changelog-master.yaml"))).isEqualTo(EMPTY_MASTER);
     assertThat(root.resolve("ddl/changesets")).isEmptyDirectory();
     assertThat($(TextArea.class).id("authoring-sql").getValue()).isNotEmpty();
@@ -349,6 +344,11 @@ class AuthoringViewTest extends SpringBrowserlessTest {
 
     assertThat(view.getPageTitle()).isEqualTo("Changeset authoring · liquibase-ui");
     assertThat(view.getElement().getOuterHTML()).doesNotContain("!authoring");
+  }
+
+  private void assertRedirected(Class<?> view, String message) {
+    assertThat(getCurrentView()).isInstanceOf(view);
+    assertThat(test($(Notification.class).last()).getText()).isEqualTo(message);
   }
 
   private void assertFileNameRejected(String name, String message) {

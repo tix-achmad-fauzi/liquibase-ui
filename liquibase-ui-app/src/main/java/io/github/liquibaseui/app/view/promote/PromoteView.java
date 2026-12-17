@@ -30,6 +30,7 @@ import io.github.liquibaseui.core.service.StatusService;
 import jakarta.annotation.security.PermitAll;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 /**
@@ -37,7 +38,8 @@ import java.util.Optional;
  * its predecessor row by row, then preview and execute the promotion of the promotable changesets
  * through the shared {@link PreviewExecutePanel}. A gap or checksum drift can be overridden only
  * with a reason (audited); target drift and an unreadable predecessor cannot. The approval policy
- * judges each previewed plan; while it withholds approval, Promote stays disabled.
+ * judges each previewed plan; while it withholds approval, Promote stays disabled. An optional tag
+ * replaces the automatic one; editing it discards the previewed plan.
  *
  * <p>The gate is evaluated off the UI thread on each visit, target change, override change and
  * after an execution. Every role may promote (FR-V7-03).
@@ -57,7 +59,9 @@ public class PromoteView extends VerticalLayout implements HasDynamicTitle {
   private final TargetBar targetBar = new TargetBar();
   private final PrefixCard prefix = new PrefixCard(this::openOverride, this::removeOverride);
   private final GateList gateList = new GateList(this::openOverride);
+  private final PromotionTagField tag = new PromotionTagField(this::applyTag);
   private final PreviewExecutePanel panel;
+  private Model shown;
   private Project project;
   private LogicalDatabase logicalDatabase;
   private Optional<String> overrideReason = Optional.empty();
@@ -97,7 +101,7 @@ public class PromoteView extends VerticalLayout implements HasDynamicTitle {
     panel.setOnPreviewed(this::judgeApproval);
     panel.setOnExecuted(this::executed);
     showContent(false);
-    add(emptyState, targetBar, prefix, gateList, panel);
+    add(emptyState, targetBar, prefix, gateList, tag, panel);
   }
 
   @Override
@@ -150,19 +154,36 @@ public class PromoteView extends VerticalLayout implements HasDynamicTitle {
     }
     prefix.show(model);
     gateList.show(model.rows(), model.overridable());
-    int promotable = model.promotableCount();
-    ConnectionId connectionId = model.target().connection().id();
-    String reason = model.overrideReason().orElse(null);
+    shown = model;
     panel.setTarget(root, model.target().connection(), model.target().environment().protectedEnvironment());
-    panel.setPlanner(() -> operationPlanner.planPromotion(connectionId, promotable, reason));
-    panel.setApprovalGranted(true);
-    panel.setExecuteText(getTranslation("promote.execute", promotable));
-    panel.setPreviewAllowed(promotable > 0);
+    panel.setExecuteText(getTranslation("promote.execute", model.promotableCount()));
     showContent(true);
+    applyTag();
+  }
+
+  /** Gives the panel a planner for the shown gate and the current tag; discards any previewed plan. */
+  private void applyTag() {
+    if (shown == null) {
+      return;
+    }
+    int promotable = shown.promotableCount();
+    ConnectionId connectionId = shown.target().connection().id();
+    String reason = shown.overrideReason().orElse(null);
+    String promotionTag = tag.promotionTag();
+    boolean valid = tag.check();
+    panel.setPlanner(() -> operationPlanner.planPromotion(connectionId, promotable, reason, promotionTag));
+    panel.setApprovalGranted(true);
+    prefix.showApproval(true);
+    panel.setPreviewAllowed(valid && promotable > 0);
   }
 
   /** The approval policy judges the previewed plan; a withheld approval keeps Promote disabled. */
   private void judgeApproval(OperationPlan plan) {
+    if (!Objects.equals(plan.promotionTag(), tag.promotionTag())) {
+      // The tag was edited while the preview was running: that plan must not be executed.
+      applyTag();
+      return;
+    }
     boolean approved = approvalPolicy.evaluate(plan).approved();
     prefix.showApproval(approved);
     panel.setApprovalGranted(approved);
@@ -175,6 +196,9 @@ public class PromoteView extends VerticalLayout implements HasDynamicTitle {
     notification.addThemeVariants(result.success() ? NotificationVariant.SUCCESS : NotificationVariant.ERROR);
     notification.open();
     overrideReason = Optional.empty();
+    if (result.success()) {
+      tag.clear();
+    }
     reload();
   }
 
@@ -208,5 +232,6 @@ public class PromoteView extends VerticalLayout implements HasDynamicTitle {
     prefix.setVisible(visible);
     panel.setVisible(visible);
     gateList.setVisible(visible);
+    tag.showFor(visible && shown != null ? shown.target() : null);
   }
 }

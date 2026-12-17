@@ -244,6 +244,7 @@ public class CoreServiceConfiguration {
         new LiquibasePreviewSqlGenerator(liquibaseCommandRunner),
         liquibaseUpdateExecutor,
         liquibaseUpdateExecutor,
+        liquibaseUpdateExecutor,
         clockPort
     );
   }
@@ -334,8 +335,9 @@ public class CoreServiceConfiguration {
   }
 
   @Bean
-  public AuditService auditService(AuditRepository auditRepository) {
-    return new AuditService(auditRepository);
+  public AuditService auditService(AuditRepository auditRepository, ClockPort clockPort,
+      OsUserProvider osUserProvider) {
+    return new AuditService(auditRepository, clockPort, osUserProvider);
   }
 
   @Bean

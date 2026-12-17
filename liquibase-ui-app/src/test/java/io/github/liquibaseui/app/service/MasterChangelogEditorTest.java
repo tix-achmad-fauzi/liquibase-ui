@@ -286,6 +286,135 @@ class MasterChangelogEditorTest {
     assertUnsupported(() -> xml.withInclude(master, FILE_B));
   }
 
+  // --- withoutInclude: XML ---
+
+  private static final String XML_A = "<include file=\"changesets/a.xml\" relativeToChangelogFile=\"true\"/>";
+
+  @Test
+  void withoutInclude_whenXmlIncludeOnItsOwnLine_removesTheLine() {
+    String added = xml.withInclude(XML_SCAFFOLD, FILE_B);
+
+    assertEquals(XML_SCAFFOLD, xml.withoutInclude(added, FILE_B));
+  }
+
+  @Test
+  void withoutInclude_whenXmlIncludeSharesALine_removesOnlyTheElement() {
+    String master = "<databaseChangeLog><changeSet id=\"1\" author=\"a\"/>" + XML_A + "</databaseChangeLog>\n";
+
+    assertEquals("<databaseChangeLog><changeSet id=\"1\" author=\"a\"/></databaseChangeLog>\n",
+        xml.withoutInclude(master, "changesets/a.xml"));
+  }
+
+  @Test
+  void withoutInclude_whenXmlUsesCrlf_keepsCrlf() {
+    String master = XML_SCAFFOLD.replace("\n", "\r\n");
+
+    assertEquals(master, xml.withoutInclude(xml.withInclude(master, FILE_B), FILE_B));
+  }
+
+  @Test
+  void withoutInclude_whenXmlIncludeSpansLinesWithSingleQuotes_removesIt() {
+    String master = """
+        <databaseChangeLog>
+            <include
+                relativeToChangelogFile='true'
+                file='changesets/a.xml' />
+        </databaseChangeLog>
+        """;
+
+    assertEquals("<databaseChangeLog>\n</databaseChangeLog>\n", xml.withoutInclude(master, "changesets/a.xml"));
+  }
+
+  @Test
+  void withoutInclude_whenXmlFileWasEscaped_matchesTheRawName() {
+    String file = "changesets/a&b\"c<d>.xml";
+
+    assertEquals(XML_SCAFFOLD, xml.withoutInclude(xml.withInclude(XML_SCAFFOLD, file), file));
+  }
+
+  @Test
+  void withoutInclude_whenXmlSameIncludeAlsoInComment_keepsTheComment() {
+    String master = "<databaseChangeLog>\n  <!-- " + XML_A + " -->\n  " + XML_A + "\n</databaseChangeLog>\n";
+
+    assertEquals("<databaseChangeLog>\n  <!-- " + XML_A + " -->\n</databaseChangeLog>\n",
+        xml.withoutInclude(master, "changesets/a.xml"));
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {
+      "<databaseChangeLog/>",
+      "<databaseChangeLog>\n<!-- <include file=\"changesets/a.xml\"/> -->\n</databaseChangeLog>\n",
+      "<databaseChangeLog>\n<include file=\"changesets/a.xml\"/>\n<include file=\"changesets/a.xml\"/>\n</databaseChangeLog>\n",
+      "<databaseChangeLog>\n<includeAll path=\"changesets\"/>\n</databaseChangeLog>\n",
+      "<databaseChangeLog>\n<include file=\"changesets/a.xml\"></include>\n</databaseChangeLog>\n",
+      "<databaseChangeLog>\n<include file=\"other/changesets/a.xml\"/>\n</databaseChangeLog>\n"
+  })
+  void withoutInclude_whenXmlHasNoSingleMatch_throwsUnsupported(String master) {
+    assertUnsupported(() -> xml.withoutInclude(master, "changesets/a.xml"));
+  }
+
+  // --- withoutInclude: YAML ---
+
+  @ParameterizedTest
+  @ValueSource(strings = {"\n", "\r\n"})
+  void withoutInclude_whenYamlAfterWithInclude_returnsOriginalText(String separator) {
+    String scaffold = YAML_SCAFFOLD.replace("\n", separator);
+    String one = yaml.withInclude(scaffold, FILE_A);
+    String two = yaml.withInclude(one, FILE_B);
+
+    assertEquals(one, yaml.withoutInclude(two, FILE_B));
+    assertEquals(scaffold, yaml.withoutInclude(one, FILE_A));
+  }
+
+  @ParameterizedTest
+  @ValueSource(ints = {0, 2, 4})
+  void withoutInclude_whenYamlFirstOfTwo_keepsCommentsAndTheOtherEntry(int indent) {
+    String pad = " ".repeat(indent);
+    String second = pad + "- include:\n" + pad + "    file: changesets/b.yaml\n";
+    String master = "databaseChangeLog:\n"
+        + pad + "- include: # first\n"
+        + pad + "    relativeToChangelogFile: true\n"
+        + "\n"
+        + pad + "    file: 'changesets/a.yaml'  # a\n"
+        + "# about b\n"
+        + second;
+
+    assertEquals("databaseChangeLog:\n# about b\n" + second, yaml.withoutInclude(master, "changesets/a.yaml"));
+  }
+
+  @Test
+  void withoutInclude_whenYamlLastItemRemoved_writesEmptyListAndKeepsComments() {
+    String master = """
+        databaseChangeLog: # main
+          # keep me
+          - include:
+              file: "changesets/a.yaml"
+        """;
+
+    assertEquals("databaseChangeLog: [] # main\n  # keep me\n", yaml.withoutInclude(master, "changesets/a.yaml"));
+  }
+
+  @Test
+  void withoutInclude_whenFileNeededQuoting_matchesTheRawName() {
+    String file = "changesets/a b: \"x\".yaml";
+
+    assertEquals(YAML_SCAFFOLD, yaml.withoutInclude(yaml.withInclude(YAML_SCAFFOLD, file), file));
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {
+      "databaseChangeLog: []\n",
+      "databaseChangeLog:\n  - include:\n      file: changesets/b.yaml\n",
+      "databaseChangeLog:\n  - include:\n      file: changesets/a.yaml\n  - include:\n      file: changesets/a.yaml\n",
+      "databaseChangeLog:\n  - include: {file: changesets/a.yaml}\n",
+      "databaseChangeLog:\n  - includeAll:\n      path: changesets\n",
+      "databaseChangeLog:\n  # - include:\n  #     file: changesets/a.yaml\n  - changeSet:\n      id: 1\n",
+      "databaseChangeLog:\n  - include:\n      file: changesets/a.yaml\nother: 1\n"
+  })
+  void withoutInclude_whenYamlHasNoSingleMatch_throwsUnsupported(String master) {
+    assertUnsupported(() -> yaml.withoutInclude(master, "changesets/a.yaml"));
+  }
+
   // --- arguments ---
 
   @Test

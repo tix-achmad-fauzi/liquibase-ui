@@ -11,6 +11,8 @@ import io.github.liquibaseui.core.error.CoreException;
 import io.github.liquibaseui.core.error.ErrorCode;
 import io.github.liquibaseui.core.port.ClockPort;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.Test;
@@ -146,6 +148,82 @@ class UpdateSqlMigrationEngineTest {
     assertThat(callCount.get()).isEqualTo(1);
     assertThat(trackingTable.get()).isEqualTo("DATABASECHANGELOG_DML");
     assertThat(lockTable.get()).isEqualTo("DATABASECHANGELOGLOCK_DML");
+  }
+
+  @Test
+  void preview_whenTagIsNew_appendsTheTagComment() {
+    UpdateSqlMigrationEngine engine = taggingEngine(new ArrayList<>(), new ArrayList<>(), false);
+
+    assertThat(engine.preview(promotion("release-1")))
+        .isEqualTo("SELECT 1;\n-- liquibase-ui: tag \"release-1\" will be applied after the update\n");
+    assertThat(engine.preview(promotion(null))).isEqualTo("SELECT 1;");
+  }
+
+  @Test
+  void previewAndExecute_whenTagExists_throwTagExistsWithoutUpdating() {
+    List<String> updates = new ArrayList<>();
+    List<String> tags = new ArrayList<>();
+    UpdateSqlMigrationEngine engine = taggingEngine(updates, tags, true);
+
+    assertThatThrownBy(() -> engine.preview(promotion("release-1")))
+        .isInstanceOf(CoreException.class).extracting("code").isEqualTo(ErrorCode.TAG_EXISTS);
+    assertThatThrownBy(() -> engine.execute(promotion("release-1")))
+        .isInstanceOf(CoreException.class).extracting("code").isEqualTo(ErrorCode.TAG_EXISTS);
+    assertThat(updates).isEmpty();
+    assertThat(tags).isEmpty();
+  }
+
+  @Test
+  void execute_whenPromotionHasTag_writesItAndReportsIt() {
+    List<String> tags = new ArrayList<>();
+
+    var result = taggingEngine(new ArrayList<>(), tags, false).execute(promotion("release-1"));
+
+    assertThat(tags).containsExactly("release-1");
+    assertThat(result.message()).isEqualTo("Liquibase update completed; tagged release-1");
+  }
+
+  @Test
+  void execute_whenPromotionHasNoTag_writesTheAutomaticTag() {
+    List<String> tags = new ArrayList<>();
+    OperationPlan plan = promotion(null);
+
+    var result = taggingEngine(new ArrayList<>(), tags, true).execute(plan);
+
+    assertThat(tags).singleElement().asString()
+        .startsWith("liquibase-ui/" + plan.connectionId().value() + "/");
+    assertThat(result.message()).isEqualTo("Liquibase update completed; tagged " + tags.getFirst());
+  }
+
+  @Test
+  void preview_whenNoTagCheckerWired_refusesATaggedPlan() {
+    UpdateSqlMigrationEngine engine = new UpdateSqlMigrationEngine(
+        id -> "SELECT 1;",
+        (connectionId, operationType, eligibleCount, trackingTableName, lockTableName) -> {
+        },
+        () -> Instant.parse("2026-08-30T13:00:00Z")
+    );
+
+    assertThatThrownBy(() -> engine.preview(promotion("release-1")))
+        .isInstanceOf(CoreException.class).extracting("code").isEqualTo(ErrorCode.VALIDATION_FAILED);
+  }
+
+  private static UpdateSqlMigrationEngine taggingEngine(List<String> updates, List<String> tags, boolean tagExists) {
+    return new UpdateSqlMigrationEngine(
+        id -> "SELECT 1;",
+        (connectionId, operationType, eligibleCount, trackingTableName, lockTableName) ->
+            updates.add(trackingTableName),
+        (connectionId, tagName) -> tags.add(tagName),
+        (connectionId, tagName) -> tagExists,
+        () -> Instant.parse("2026-08-30T13:00:00Z")
+    );
+  }
+
+  private static OperationPlan promotion(String tag) {
+    return new OperationPlan(OperationId.random(), ConnectionId.random(), OperationType.DDL_PROMOTION,
+        "SELECT 1;", Instant.parse("2026-08-30T12:50:00Z"))
+        .withEligibleChangesetCount(1)
+        .withPromotionTag(tag);
   }
 
   private static OperationPlan plan(ClockPort clockPort) {

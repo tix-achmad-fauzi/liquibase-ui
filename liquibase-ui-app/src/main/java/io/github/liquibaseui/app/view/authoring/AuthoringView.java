@@ -1,8 +1,6 @@
 package io.github.liquibaseui.app.view.authoring;
 
 import com.vaadin.flow.component.AttachEvent;
-import com.vaadin.flow.component.badge.Badge;
-import com.vaadin.flow.component.badge.BadgeVariant;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.html.Paragraph;
@@ -28,7 +26,10 @@ import io.github.liquibaseui.core.error.ErrorCode;
 import jakarta.annotation.security.PermitAll;
 import java.nio.file.Path;
 
-/** Changeset authoring (FR-18, docs/v11): metadata, then SQL; writes and wires one changeset, touches no database. */
+/**
+ * Changeset authoring (FR-18, docs/v11): metadata, then SQL; writes and wires one changeset, touches no database.
+ * After a successful Generate it leaves for the page that lists the changeset's stream (docs/v12).
+ */
 @Route(value = "authoring", layout = MainLayout.class)
 @PermitAll
 public class AuthoringView extends VerticalLayout implements HasDynamicTitle {
@@ -36,8 +37,7 @@ public class AuthoringView extends VerticalLayout implements HasDynamicTitle {
   private final ProjectSession projectSession;
   private final BackgroundTasks backgroundTasks;
   private final ChangesetAuthoringService authoringService;
-  private final Badge resultBadge = new Badge();
-  private final Paragraph resultText = new Paragraph();
+  private final AuthoringResult result = new AuthoringResult();
   private final MetadataStep metadataStep;
   private final Panel metadataPanel = new Panel();
   private final Panel sqlStep = new Panel();
@@ -62,8 +62,6 @@ public class AuthoringView extends VerticalLayout implements HasDynamicTitle {
     this.backgroundTasks = backgroundTasks;
     this.authoringService = authoringService;
     setId("screen-authoring");
-    resultBadge.setId("authoring-result");
-    resultText.setId("authoring-result-text");
     metadataStep = new MetadataStep(authenticationContext.getPrincipalName().orElse(""), (stream, title) -> previewLoader.request(stream, title));
     previewLoader = new IdPreviewLoader(this, projectSession, backgroundTasks, authoringService, metadataStep::showPreview);
     configureSqlStep();
@@ -73,8 +71,7 @@ public class AuthoringView extends VerticalLayout implements HasDynamicTitle {
     addClassName("lbui-page");
     setPadding(false);
     setSpacing(false);
-    add(resultBadge, resultText, metadataPanel, sqlStep, new HorizontalLayout(back, next, generate));
-    hideResult();
+    add(result, metadataPanel, sqlStep, new HorizontalLayout(back, next, generate));
     showStep(false);
   }
 
@@ -121,7 +118,7 @@ public class AuthoringView extends VerticalLayout implements HasDynamicTitle {
   }
 
   private void checkMetadata() {
-    hideResult();
+    result.setVisible(false);
     Path root = projectSession.root().orElse(null);
     LogicalDatabase database = projectSession.selectedLogicalDatabase().orElse(null);
     refreshTarget();
@@ -155,7 +152,7 @@ public class AuthoringView extends VerticalLayout implements HasDynamicTitle {
   }
 
   private void generate() {
-    hideResult();
+    result.setVisible(false);
     Path root = projectSession.root().orElse(null);
     if (sql.getValue().trim().isEmpty()) {
       sql.setInvalid(true);
@@ -171,14 +168,10 @@ public class AuthoringView extends VerticalLayout implements HasDynamicTitle {
     backgroundTasks.run(this, () -> write(request), generated -> {
       setRunning(false);
       if (generated == null) {
-        showResult(false, plannedFile);
+        result.showInvalid(plannedFile);
         return;
       }
-      showResult(true, displayPath(root, generated.file()), generated.changesetId(), displayPath(root, generated.master()));
-      metadataStep.clearForNext();
-      sql.clear();
-      rollbackSql.clear();
-      showMetadataStep();
+      result.leave(root, request.stream(), generated);
     }, () -> setRunning(false));
   }
 
@@ -215,10 +208,6 @@ public class AuthoringView extends VerticalLayout implements HasDynamicTitle {
     return metadata.stream().master(target).map(master -> master.toString().replace('\\', '/')).orElse("");
   }
 
-  private static String displayPath(Path root, Path file) {
-    return (file.startsWith(root) ? root.relativize(file) : file.getFileName()).toString().replace('\\', '/');
-  }
-
   private void showStep(boolean sqlVisible) {
     metadataPanel.setVisible(!sqlVisible);
     next.setVisible(!sqlVisible);
@@ -227,20 +216,6 @@ public class AuthoringView extends VerticalLayout implements HasDynamicTitle {
     generate.setVisible(sqlVisible);
   }
 
-  private void showResult(boolean valid, String... args) {
-    String key = valid ? "authoring.result.valid" : "authoring.result.invalid";
-    resultBadge.setText(getTranslation(key));
-    resultBadge.removeThemeVariants(BadgeVariant.SUCCESS, BadgeVariant.ERROR);
-    resultBadge.addThemeVariants(valid ? BadgeVariant.SUCCESS : BadgeVariant.ERROR);
-    resultText.setText(getTranslation(key + "Text", (Object[]) args));
-    resultBadge.setVisible(true);
-    resultText.setVisible(true);
-  }
-
-  private void hideResult() {
-    resultBadge.setVisible(false);
-    resultText.setVisible(false);
-  }
   private void setRunning(boolean running) {
     back.setEnabled(!running);
     generate.setEnabled(!running);

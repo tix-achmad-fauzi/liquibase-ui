@@ -9,6 +9,8 @@ import io.github.liquibaseui.core.domain.operation.OperationFingerprint;
 import io.github.liquibaseui.core.domain.operation.OperationType;
 import io.github.liquibaseui.core.domain.operation.RollbackTarget;
 import io.github.liquibaseui.core.domain.project.ConnectionId;
+import io.github.liquibaseui.core.error.CoreException;
+import io.github.liquibaseui.core.error.ErrorCode;
 import io.github.liquibaseui.core.port.ClockPort;
 import io.github.liquibaseui.core.port.MigrationEngine;
 import java.time.Instant;
@@ -80,6 +82,66 @@ class OperationPlannerTest {
         .isInstanceOf(IllegalArgumentException.class);
     assertThatThrownBy(() -> planner.planPromotion(null, 1, null))
         .isInstanceOf(NullPointerException.class);
+  }
+
+  @Test
+  void planPromotion_whenTagSet_carriesItIntoThePreviewAndTheFingerprint() {
+    List<OperationPlan> previewed = new ArrayList<>();
+    MigrationEngine engine = new NoopMigrationEngine() {
+      @Override
+      public String preview(OperationPlan plan) {
+        previewed.add(plan);
+        return "CREATE TABLE shipments (id BIGINT);";
+      }
+    };
+    OperationPlanner planner = new OperationPlanner(engine, fixedClock());
+    ConnectionId connectionId = ConnectionId.random();
+
+    OperationPlan plan = planner.planPromotion(connectionId, 1, null, "  release/1.0_rc-1  ");
+
+    assertThat(previewed).singleElement()
+        .satisfies(provisional -> assertThat(provisional.promotionTag()).isEqualTo("release/1.0_rc-1"));
+    assertThat(plan.promotionTag()).isEqualTo("release/1.0_rc-1");
+    assertThat(plan.withEligibleChangesetCount(2).promotionTag()).isEqualTo("release/1.0_rc-1");
+    assertThat(plan.fingerprint())
+        .isEqualTo(tagFingerprint(plan, "release/1.0_rc-1"))
+        .isNotEqualTo(tagFingerprint(plan, "release-2"))
+        .isNotEqualTo(tagFingerprint(plan, null));
+  }
+
+  @Test
+  void planPromotion_whenTagNullOrBlank_keepsTheUntaggedFingerprint() {
+    OperationPlanner planner = new OperationPlanner(new PreviewEngine(), fixedClock());
+
+    for (String tag : new String[] {null, "", "   "}) {
+      OperationPlan plan = planner.planPromotion(ConnectionId.random(), 1, null, tag);
+
+      assertThat(plan.promotionTag()).isNull();
+      assertThat(plan.fingerprint()).isEqualTo(OperationFingerprint.fromCore(
+          plan.id(), plan.connectionId(), plan.type(), plan.previewSql(), plan.createdAt()).value());
+    }
+  }
+
+  @Test
+  void planPromotion_whenTagInvalid_throwsValidationErrorBeforePreview() {
+    OperationPlanner planner = new OperationPlanner(new NoopMigrationEngine() {
+      @Override
+      public String preview(OperationPlan plan) {
+        throw new AssertionError("preview must not run");
+      }
+    }, fixedClock());
+
+    for (String tag : new String[] {"rel 1", "-release", ".release", "tag|x", "a".repeat(101)}) {
+      assertThatThrownBy(() -> planner.planPromotion(ConnectionId.random(), 1, null, tag))
+          .isInstanceOfSatisfying(CoreException.class,
+              exception -> assertThat(exception.getCode()).isEqualTo(ErrorCode.VALIDATION_FAILED));
+    }
+    assertThat(OperationPlan.isValidPromotionTag("a".repeat(100))).isTrue();
+  }
+
+  private static String tagFingerprint(OperationPlan plan, String tag) {
+    return OperationFingerprint.fromCore(plan.id(), plan.connectionId(), plan.type(), plan.previewSql(),
+        plan.createdAt(), null, tag).value();
   }
 
   @Test

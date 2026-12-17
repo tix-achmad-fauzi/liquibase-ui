@@ -26,6 +26,22 @@ class OperationPlanTest {
   }
 
   @Test
+  void withPromotionTag_whenPlanIsNotAPromotion_throwsError() {
+    OperationPlan plan = new OperationPlan(
+        OperationId.random(),
+        ConnectionId.random(),
+        OperationType.DDL_UPDATE,
+        "SELECT 1;",
+        Instant.parse("2026-08-30T12:00:00Z")
+    );
+
+    assertThatThrownBy(() -> plan.withPromotionTag("release-1"))
+        .isInstanceOf(IllegalArgumentException.class)
+        .hasMessageContaining("only allowed for DDL_PROMOTION");
+    assertThat(plan.withPromotionTag("  ").promotionTag()).isNull();
+  }
+
+  @Test
   void canonicalConstructor_whenExpireAtIsNotAfterCreatedAt_throwsError() {
     Instant now = Instant.parse("2026-08-30T12:00:00Z");
 

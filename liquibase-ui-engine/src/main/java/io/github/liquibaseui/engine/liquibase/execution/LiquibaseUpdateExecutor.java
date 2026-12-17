@@ -13,9 +13,11 @@ import liquibase.command.core.RollbackCommandStep;
 import liquibase.command.core.RollbackCountCommandStep;
 import liquibase.command.core.RollbackToDateCommandStep;
 import liquibase.command.core.TagCommandStep;
+import liquibase.command.core.TagExistsCommandStep;
 import liquibase.command.core.UpdateCommandStep;
 import liquibase.command.core.UpdateCountCommandStep;
 import liquibase.command.core.helpers.DbUrlConnectionArgumentsCommandStep;
+import liquibase.snapshot.SnapshotGeneratorFactory;
 
 /**
  * Executes planned operations with Liquibase as the executor (docs/v7/TECH.md §9.3):
@@ -24,7 +26,7 @@ import liquibase.command.core.helpers.DbUrlConnectionArgumentsCommandStep;
  *   <li>{@code UPDATE}, {@code DDL_UPDATE}: {@code update}</li>
  *   <li>{@code DML_UPDATE}: {@code update-count} for a selected count (the next pending data fixes),
  *       {@code update} for count 0 (every pending data fix)</li>
- *   <li>{@code DDL_PROMOTION}: {@code update-count} for the eligible count, then a tag</li>
+ *   <li>{@code DDL_PROMOTION}: {@code update-count} for the eligible count, then the plan's tag or the automatic one</li>
  *   <li>{@code ROLLBACK_TAG/COUNT/DATE}: {@code rollback}, {@code rollback-count},
  *       {@code rollback-to-date} with the plan's {@link RollbackTarget}</li>
  * </ul>
@@ -32,7 +34,8 @@ import liquibase.command.core.helpers.DbUrlConnectionArgumentsCommandStep;
  * <p>{@code RELEASE_LOCK} is not an update: it is delegated to the {@link LockService.LockReleaser}
  * (the Liquibase lock adapter), and refused when none is configured.
  */
-public class LiquibaseUpdateExecutor implements UpdateSqlMigrationEngine.UpdateExecutor, UpdateSqlMigrationEngine.TagWriter {
+public class LiquibaseUpdateExecutor implements UpdateSqlMigrationEngine.UpdateExecutor,
+    UpdateSqlMigrationEngine.TagWriter, UpdateSqlMigrationEngine.TagChecker {
 
   private final LiquibaseCommandRunner runner;
   private final LockService.LockReleaser lockReleaser;
@@ -111,6 +114,26 @@ public class LiquibaseUpdateExecutor implements UpdateSqlMigrationEngine.UpdateE
           .addArgumentValue(TagCommandStep.TAG_ARG, tagName)
           .execute();
       return null;
+    });
+  }
+
+  /**
+   * Liquibase {@code tag-exists} against {@code DATABASECHANGELOG}. The command creates a missing
+   * tracking table, and this check runs during preview, so without the table it is not run at all.
+   */
+  @Override
+  public boolean exists(ConnectionId connectionId, String tagName) {
+    Objects.requireNonNull(tagName, "tagName is required");
+    OperationType type = OperationType.DDL_PROMOTION;
+    return runner.run(connectionId, type, type.trackingTable(), type.lockTable(), operation -> {
+      if (!SnapshotGeneratorFactory.getInstance().hasDatabaseChangeLogTable(operation.database())) {
+        return false;
+      }
+      return Boolean.TRUE.equals(new CommandScope(TagExistsCommandStep.COMMAND_NAME)
+          .addArgumentValue(DbUrlConnectionArgumentsCommandStep.DATABASE_ARG, operation.database())
+          .addArgumentValue(TagExistsCommandStep.TAG_ARG, tagName)
+          .execute()
+          .getResult(TagExistsCommandStep.TAG_EXISTS_RESULT));
     });
   }
 
