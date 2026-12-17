@@ -11,13 +11,18 @@ If this file and AGENTS.md conflict on product behavior, **AGENTS.md wins**.
 
 ## 1. Product in one paragraph
 
-Desktop Liquibase GUI (Java 25, JavaFX 25, Spring Boot 4 with `WebApplicationType.NONE`, Liquibase
-OSS 4.x). Maven modules: `liquibase-ui-core` (ports/use-cases), `liquibase-ui-engine` (
-Liquibase/JDBC/classloaders), `liquibase-ui-store` (YAML/vault/H2 audit), `liquibase-ui-app` (
-JavaFX), `liquibase-ui-dist` (packaging, later). Specs live in `docs/vN/`. **v2 is the active
-implementation**; v1 is the foundation.
+Liquibase GUI run as a **shared multi-user server**: Java 25, **Vaadin Flow 25.3.7** (Aura theme),
+**Spring Boot 4.1.x servlet app** (embedded Tomcat, Spring Security form login, roles `ADMIN` /
+`OPERATOR`), Liquibase OSS 4.x. Maven modules: `liquibase-ui-core` (ports/use-cases),
+`liquibase-ui-engine` (Liquibase/JDBC/classloaders/runtime), `liquibase-ui-store`
+(YAML/vault/H2 audit/H2 users), `liquibase-ui-cli` (headless), `liquibase-ui-app` (Vaadin UI,
+security, wiring), `liquibase-ui-dist` (executable JAR assembly). Specs live in `docs/vN/`. **v7 is
+the active implementation** (JavaFX → Vaadin; [ADR-028](./docs/adr/ADR-028.md),
+[ADR-029](./docs/adr/ADR-029.md)); v1–v6 are implemented.
 
-This is **not** a Spring Web / REST project. Do not add HTTP endpoints.
+This is **not** a REST project. The HTTP surface is the Vaadin app plus `/actuator/health` only.
+Until v7 PLAN Task 4 lands, the legacy JavaFX shell is still in `liquibase-ui-app`; do not extend
+it.
 
 ---
 
@@ -26,78 +31,75 @@ This is **not** a Spring Web / REST project. Do not add HTTP endpoints.
 ```text
 .cursor/
 ├── rules/
-│   └── javafx-skills.mdc          # always-on: load JavaFX skills before UI code
-├── skills/                        # canonical skill bodies for Cursor
-│   ├── index.json                 # JavaFX skill catalog
-│   ├── javafx-*/SKILL.md
+│   └── javafx-skills.mdc          # legacy always-on JavaFX rule (applies to legacy code only)
+├── skills/                        # Cursor skill bodies
+│   ├── index.json                 # legacy JavaFX skill catalog
+│   ├── javafx-*/SKILL.md          # legacy (history only)
 │   ├── spring-boot/
 │   ├── code-quality/
 │   ├── design-patterns/
 │   ├── jacoco/
-│   ├── data-providers/
 │   └── graphify/
 └── commands/                      # slash commands (vibe + git + tests)
 ```
 
-A parallel copy of skills/commands lives under `.claude/` for Claude Code. **Prefer `.cursor/` paths
-while running in Cursor.** Do not fork skill content between the two trees in a one-off edit; keep
-them aligned.
+The **Vaadin skills exist only under `.claude/skills/`** today (not yet mirrored into
+`.cursor/skills/`). In Cursor, read them from `.claude/skills/<name>/SKILL.md`. For the other
+skills, prefer `.cursor/` paths. Do not fork skill content between the two trees in a one-off edit;
+keep them aligned.
 
-Always-on Cursor rule: `.cursor/rules/javafx-skills.mdc` — for any JavaFX task, read
-`.cursor/skills/index.json`, then the matching `javafx-*` SKILL.md files, then verify APIs against
-OpenJFX Javadoc.
+`.cursor/rules/javafx-skills.mdc` predates v7. Follow it only when reading legacy JavaFX code (via
+`git show 25bd274:<path>`); it does not apply to new Vaadin work.
 
 ---
 
 ## 3. Skill loading protocol
 
-**Do not generate JavaFX, Spring, coverage, or review output until the relevant skills are read.**
+**Do not generate Vaadin, Spring, coverage, or review output until the relevant skills are read.**
 Announcing a skill without reading it is not enough.
 
 ### Always consider
 
-| Task                                                        | Skill path under `.cursor/skills/`                                                     |
+| Task                                                        | Skill path                                                                             |
 |-------------------------------------------------------------|----------------------------------------------------------------------------------------|
-| JavaFX UI, FXML, CSS, stage, bindings, FX thread, packaging | `index.json` → matching `javafx-*/SKILL.md`                                            |
-| Spring `@Component`, config, bootstrap                      | `spring-boot/SKILL.md` (skip web/JPA/REST chapters)                                    |
-| Code review / refactor                                      | `code-quality/SKILL.md`                                                                |
-| New extensibility (Strategy, Factory, …)                    | `design-patterns/SKILL.md`                                                             |
-| JaCoCo / 100% branch coverage / unit-test commands          | `jacoco/SKILL.md`                                                                      |
-| Architecture / “how does X connect to Y”                    | `graphify/SKILL.md` — if `graphify-out/graph.json` exists, **query before rebuilding** |
+| Vaadin UI (see catalog below)                               | `.claude/skills/<vaadin-skill>/SKILL.md`                                               |
+| Spring beans, config, bootstrap                             | `.cursor/skills/spring-boot/SKILL.md` (skip REST/JPA/OpenAPI chapters)                 |
+| Code review / refactor                                      | `.cursor/skills/code-quality/SKILL.md`                                                 |
+| New extensibility (Strategy, Factory, …)                    | `.cursor/skills/design-patterns/SKILL.md`                                              |
+| JaCoCo / 100% branch coverage / unit-test commands          | `.cursor/skills/jacoco/SKILL.md`                                                       |
+| Architecture / “how does X connect to Y”                    | `.cursor/skills/graphify/SKILL.md` — if `graphify-out/graph.json` exists, **query before rebuilding** |
 
-### JavaFX catalog (from `index.json`)
+### Vaadin catalog (under `.claude/skills/`)
 
 Load by trigger, not all at once:
 
-| Skill                                    | Use when                               |
-|------------------------------------------|----------------------------------------|
-| `javafx-application-lifecycle`           | startup, primary stage, shutdown       |
-| `javafx-architecture-frameworks`         | MVVM vs controllers, DI, shell         |
-| `javafx-concurrency-services`            | `Task` / `Service`, FX thread          |
-| `javafx-desktop-shell-integration`       | workbench, tabs, persisted layout      |
-| `javafx-devtools-inspection-debugging`   | CSS/scene debugging                    |
-| `javafx-ecosystem-controls-productivity` | third-party controls                   |
-| `javafx-file-workflows-search`           | FileChooser, import/export             |
-| `javafx-forms-validation-preferences`    | forms, validation, preferences         |
-| `javafx-fxml-controls-css`               | FXML, controller wiring, CSS           |
-| `javafx-localization-runtime-language`   | ResourceBundle, locale                 |
-| `javafx-properties-bindings`             | observables, bindings                  |
-| `javafx-testing-packaging-distribution`  | TestFX, jlink, jpackage                |
-| `javafx-theming-icons-styling`           | themes, icons, stylesheet architecture |
-| `javafx-ui-layout-navigation`            | panes, navigation, dialogs             |
+| Skill                       | Use when                                                  |
+|-----------------------------|-----------------------------------------------------------|
+| `views-and-navigation`      | `@Route`, `AppLayout`, `SideNav`, navigation, parameters  |
+| `vaadin-layouts`            | `HorizontalLayout` / `VerticalLayout`, sizing, alignment  |
+| `reusable-components`       | splitting views, `Composite`, shared components           |
+| `responsive-layouts`        | narrow screens, breakpoints                               |
+| `data-providers`            | `Grid`, lazy loading, sorting, filtering                  |
+| `forms-and-validation`      | `Binder`, validators, converters                          |
+| `signals`                   | reactive UI state                                         |
+| `i18n-localization`         | `I18NProvider`, `getTranslation`                          |
+| `theming`                   | Aura setup, color scheme, tokens                          |
+| `vaadin-aura-design-system` | Aura variants and `--aura-*` properties                   |
+| `security`                  | `VaadinSecurityConfigurer`, login view, roles, logout     |
+| `ui-unit-testing`           | browserless UI unit tests                                 |
 
-Baseline in the catalog is Java 17+ / JavaFX 21+. This repository uses **Java 25 / JavaFX 25** —
-same APIs; do not invent methods.
+This repository uses **Vaadin 25.3.7 (Flow only) / Java 25**. Verify APIs against the official
+Vaadin 25 docs; do not invent methods or mix in Hilla/React, Swing or JavaFX patterns.
 
-Generic Spring Boot skill content about REST, Spring Security filter chains, and JPA repositories *
-*does not apply** unless a future spec explicitly adds a server mode (it has not).
+Generic Spring Boot and security skill content about REST, JPA repositories, OpenAPI and OAuth2
+**does not apply**. Spring Security is used for form login and two roles only (ADR-029).
 
 ---
 
 ## 4. Slash commands
 
 Commands are defined in `.cursor/commands/`. Skill lists inside those files that say
-`.cursor/skills/...` are correct for Cursor.
+`.cursor/skills/...` are correct for Cursor, except Vaadin skills, which live in `.claude/skills/`.
 
 ### Spec / vibe loop
 
@@ -111,13 +113,15 @@ Commands are defined in `.cursor/commands/`. Skill lists inside those files that
 | `/vibe-review`          | Review vs AGENTS.md + code-quality skill (`diff` / `all` / `module:` / `file:`) |
 | `/vibe-lessons-learned` | Capture lessons into the spec directory                                         |
 
-Always pass a spec directory: `/vibe-plan docs/v2`, never the repo root.
+Always pass a spec directory: `/vibe-plan docs/v7`, never the repo root.
 
 `/vibe-build` already requires following AGENTS.md. Extra Cursor constraints:
 
 - Only modify files listed in the current task’s **Files** field.
 - After verify, update `PLAN.md` checkboxes.
 - Wait for user confirmation before the next task unless they invoked `/vibe-build-all`.
+- The command's "load JavaFX skills" step applies only to legacy JavaFX code; for v7 UI tasks load
+  the Vaadin skills from §3.
 
 ### Tests
 
@@ -127,9 +131,9 @@ Always pass a spec directory: `/vibe-plan docs/v2`, never the repo root.
 | `/fix-unit-test`       | Repair tests / close coverage gaps            |
 | `/generate-test-cases` | Write `TEST-CASES.md` from PRD + source class |
 
-Ignore command skill bullets that refer to Vaadin, BootUI, Resend, Xendit, or OpenTelemetry — those
-are leftover templates and **are not part of this repo**. For UI tests, use
-`javafx-testing-packaging-distribution` instead.
+For Vaadin views and components use `ui-unit-testing` (browserless). Ignore command skill bullets
+that refer to BootUI, Resend, Xendit, OpenTelemetry, Redis, JPA or TestBench — those are leftover
+templates and **are not part of this repo**.
 
 ### Git
 
@@ -145,36 +149,39 @@ Do not commit unless the user asked. Do not `--no-verify` unless they asked.
 
 ## 5. Cursor-specific workflow
 
-1. **Identify spec directory** (`docs/v2` unless the user names another).
+1. **Identify spec directory** (`docs/v7` unless the user names another).
 2. **Read** `PRD.md`, `TECH.md`, `PLAN.md` for that version when implementing features.
-3. **Load skills** per section 3 (especially JavaFX `index.json` for anything under
-   `liquibase-ui-app`).
-4. **Respect module boundaries** in AGENTS.md §3. `core` stays free of JavaFX/Spring/Liquibase/H2.
-5. **Safety:** no `drop-all`, no direct `DATABASECHANGELOG` writes, no secrets in YAML, no HTTP
-   server, preview before execute, I/O off the FX thread. Full list: AGENTS.md §4.
+3. **Load skills** per section 3 (Vaadin skills for anything under `liquibase-ui-app` UI).
+4. **Respect module boundaries** in AGENTS.md §3. `core` stays free of Vaadin/Spring/Spring
+   Security/JavaFX/Liquibase/H2; `engine`, `store`, `cli` stay free of Vaadin and Spring Security.
+5. **Safety:** no `drop-all`, no direct `DATABASECHANGELOG` writes, no secrets in YAML, logs or the
+   browser, no REST endpoints, preview before execute, slow I/O off Vaadin request threads,
+   server-side role checks. Full list: AGENTS.md §4.
 6. **Verify** with `./mvnw test` (or the module `-pl` the task names). Testcontainers tests need
    Docker.
 7. **PLAN.md** is the checklist; keep it honest.
 
-### JavaFX work in this repo
+### Vaadin work in this repo
 
-- Controllers: Spring `@Component`, constructor injection, `@FXML` fields.
-- State: `ProjectStateViewModel` and JavaFX properties/bindings — load `javafx-properties-bindings`.
-- Layout/navigation: `NavigationShell` — load `javafx-ui-layout-navigation` and
-  `javafx-desktop-shell-integration` when changing the shell.
-- Background work: application `ExecutorService` + `Platform.runLater` — load
-  `javafx-concurrency-services`. Do not block the FX thread with Liquibase or JDBC.
-- Strings: `src/main/resources/i18n/messages_en.properties` — load
-  `javafx-localization-runtime-language`.
-- Styles: `src/main/resources/css/app.css` — load `javafx-theming-icons-styling` and
-  `javafx-fxml-controls-css`.
-- Mockup-faithful screens: `docs/v3` + `docs/mockups/` when that milestone is active.
+- Views: `@Route` classes named `*View` in `app.view.<screen>`, inside the single `MainLayout`
+  (`AppLayout`); destinations registered in `NavigationRegistry`. Load `views-and-navigation`.
+- Access: `@RolesAllowed("ADMIN")` or `@PermitAll`, plus server-side checks for ADMIN-only actions.
+  Load `security`.
+- Per-user state: `@VaadinSessionScope` beans (`ProjectSession`).
+- Background work: `BackgroundTasks` on the bounded executor, results via `UI.access` with `@Push`.
+  Never block a request thread with Liquibase, JDBC or Git.
+- Grids: load `data-providers`; forms: `forms-and-validation`.
+- Strings: `src/main/resources/i18n/messages_en.properties` via `MessagesI18nProvider` — load
+  `i18n-localization`.
+- Styles: Aura + `src/main/resources/META-INF/resources/styles/liquibase-ui.css` tokens — load `theming` and
+  `vaadin-aura-design-system`.
+- Mockup-faithful screens: `docs/mockups/` + `docs/v7`.
 
 ### Browser verification
 
-This is a **JavaFX desktop app**, not a web app. Do not use browser tools to “verify UI”. Verify
-with tests, TestFX when present, or by describing how to launch `liquibase-ui-app`. Say what you
-could not click through.
+Verify with browserless UI unit tests and `@SpringBootTest`. A runtime smoke check is
+`java -jar …` plus `curl -sI http://127.0.0.1:8080/login`. Use browser tools only when the user
+asks, and say what you could not click through.
 
 ---
 
@@ -205,11 +212,13 @@ structured.
 
 ## 8. Do not
 
-- Do not follow REST/JPA examples from `spring-boot` skills in production code.
-- Do not invent JavaFX APIs.
+- Do not follow REST/JPA/OpenAPI/OAuth2 examples from `spring-boot` or `security` skills in
+  production code.
+- Do not invent Vaadin APIs.
+- Do not extend the legacy JavaFX code.
 - Do not edit `.claude/**` and `.cursor/**` out of sync for the same skill unless the user asked for
   a one-sided change.
-- Do not start v3 mockup retrofits or v4 jpackage work during a v2 PLAN task.
+- Do not touch `liquibase-ui-dist` outside a PLAN task that lists it.
 - Do not expand `/vibe-build` into unrelated refactors.
 
 For invariants, testing, commit policy, and package map, see [AGENTS.md](./AGENTS.md).

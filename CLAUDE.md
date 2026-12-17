@@ -15,12 +15,18 @@ If this file and AGENTS.md conflict on product behavior, **AGENTS.md wins**.
 
 ## 1. Product in one paragraph
 
-Desktop Liquibase GUI: Java 25, JavaFX 25, Spring Boot 4 (`WebApplicationType.NONE`), Liquibase OSS
-4.x. Modules: `liquibase-ui-core`, `liquibase-ui-engine`, `liquibase-ui-store`, `liquibase-ui-app`,
-`liquibase-ui-dist`. Versioned specs in `docs/vN/`. **v2 is the active implementation**; v1 is
-largely in place; v3+ is planned.
+Liquibase GUI run as a **shared multi-user server**: Java 25, **Vaadin Flow 25.3.7** (Aura theme),
+**Spring Boot 4.1.x servlet app** (embedded Tomcat, Spring Security form login, roles `ADMIN` /
+`OPERATOR`), Liquibase OSS 4.x. Modules: `liquibase-ui-core`, `liquibase-ui-engine`,
+`liquibase-ui-store`, `liquibase-ui-cli`, `liquibase-ui-app`, `liquibase-ui-dist`. Versioned specs in
+`docs/vN/`. **v7 is the active implementation** (JavaFX → Vaadin, see
+[ADR-028](./docs/adr/ADR-028.md) / [ADR-029](./docs/adr/ADR-029.md)); v1–v6 are implemented.
 
-Not a web service. Do not add Spring MVC, REST, or Actuator.
+The HTTP surface is the Vaadin app plus `/actuator/health` only. Do not add REST, Spring MVC
+controllers, OpenAPI, or other Actuator endpoints.
+
+Until v7 PLAN Task 4 lands, `liquibase-ui-app` still contains the legacy JavaFX shell; do not
+extend it.
 
 ---
 
@@ -28,22 +34,21 @@ Not a web service. Do not add Spring MVC, REST, or Actuator.
 
 ```text
 .claude/
-├── CLAUDE.md                      # short always-apply: graphify + JavaFX catalog
+├── CLAUDE.md                      # short always-apply: graphify + Vaadin skills
 ├── mcp.json
 ├── skills/                        # canonical skill bodies for Claude Code
-│   ├── index.json
-│   ├── javafx-*/
-│   ├── spring-boot/
-│   ├── code-quality/
-│   ├── design-patterns/
-│   ├── jacoco/
-│   ├── data-providers/
-│   └── graphify/
+│   ├── views-and-navigation/, vaadin-layouts/, reusable-components/, responsive-layouts/
+│   ├── data-providers/, forms-and-validation/, signals/, i18n-localization/
+│   ├── theming/, vaadin-aura-design-system/, security/, ui-unit-testing/
+│   ├── spring-boot/, code-quality/, design-patterns/, jacoco/, graphify/
+│   ├── index.json + javafx-*/     # legacy JavaFX catalog (history only)
+│   └── …                          # unrelated template skills (ignore, see §3)
 └── commands/                      # slash commands (mirrors .cursor/commands)
 ```
 
-Cursor has a parallel tree under `.cursor/`. **While running as Claude Code, load `.claude/skills`
-and `.claude/commands`.** Do not copy a skill into only one tree during a routine change.
+Cursor has a parallel tree under `.cursor/`, but the Vaadin skills currently exist **only** under
+`.claude/skills/`. **While running as Claude Code, load `.claude/skills` and `.claude/commands`.**
+Do not copy a skill into only one tree during a routine change.
 
 ---
 
@@ -52,35 +57,39 @@ and `.claude/commands`.** Do not copy a skill into only one tree during a routin
 When the user types `/graphify`, read `.claude/skills/graphify/SKILL.md` **before doing anything
 else**.
 
-When the task involves JavaFX (UI, FXML, CSS, scenes, stages, bindings, controls, FX-thread
-concurrency, packaging, desktop shell):
+When the task involves the Vaadin UI (views, routes, `AppLayout`, components, grids, forms,
+bindings, push/`UI.access`, theme, i18n, login/roles, UI tests):
 
-1. Read `.claude/skills/index.json`.
-2. Read every matching `javafx-*` SKILL.md under `.claude/skills/`.
-3. Verify concrete APIs against official OpenJFX Javadoc (Java 17+ / JavaFX 21+ patterns; this repo
-   uses JavaFX 25).
-4. Do not invent JavaFX APIs or mix in Swing/Android/React patterns.
+1. Read every matching Vaadin SKILL.md from the map below under `.claude/skills/`.
+2. Verify concrete APIs against the official Vaadin 25 documentation and Javadoc (this repo uses
+   Vaadin 25.3.7, Flow only).
+3. Do not invent Vaadin APIs or mix in Hilla/React, Swing or JavaFX patterns.
 
 ### Skill map
 
-| When                                    | Path under `.claude/skills/`                                             |
-|-----------------------------------------|--------------------------------------------------------------------------|
-| `/graphify` or codebase graph questions | `graphify/SKILL.md`                                                      |
-| JavaFX                                  | `index.json` then matching `javafx-*/SKILL.md`                           |
-| Spring beans / bootstrap                | `spring-boot/SKILL.md` — **ignore REST, JPA, and web security chapters** |
-| Review / refactor                       | `code-quality/SKILL.md`                                                  |
-| New factories/strategies                | `design-patterns/SKILL.md`                                               |
-| Coverage / unit-test commands           | `jacoco/SKILL.md`                                                        |
+| When                                    | Path under `.claude/skills/`                                                               |
+|-----------------------------------------|--------------------------------------------------------------------------------------------|
+| `/graphify` or codebase graph questions | `graphify/SKILL.md`                                                                        |
+| Views, routes, shell, navigation        | `views-and-navigation`, `vaadin-layouts`, `reusable-components`, `responsive-layouts`      |
+| Grids, lazy data                        | `data-providers`                                                                           |
+| Forms, `Binder`, validation             | `forms-and-validation`                                                                     |
+| Reactive state                          | `signals`                                                                                  |
+| i18n / `I18NProvider`                   | `i18n-localization`                                                                        |
+| Aura theme, tokens, dark mode           | `theming`, `vaadin-aura-design-system`                                                     |
+| Login, roles, `VaadinSecurityConfigurer`| `security` — form login only, **ignore OAuth2/OIDC chapters**                              |
+| Vaadin UI tests                         | `ui-unit-testing` (browserless)                                                            |
+| Spring beans / bootstrap                | `spring-boot/SKILL.md` — **ignore REST, JPA and OpenAPI chapters**                         |
+| Review / refactor                       | `code-quality/SKILL.md`                                                                    |
+| New factories/strategies                | `design-patterns/SKILL.md`                                                                 |
+| Coverage / unit-test commands           | `jacoco/SKILL.md`                                                                          |
 
-### JavaFX skills (catalog)
+**Not applicable here (ignore):** `boot-ui`, `resend`, `opentelemetry-spring-boot-starter`,
+`spring-data-redis`, `jpa-patterns`, `postgresql-pg-trgm`, `testbench-testing`,
+`client-side-views`, `third-party-components`, `apache-echarts`, `pickr`, `frontend-design`,
+`vaadin-design-system` (Lumo), `ponytail/*`.
 
-`javafx-application-lifecycle`, `javafx-architecture-frameworks`, `javafx-concurrency-services`,
-`javafx-desktop-shell-integration`, `javafx-devtools-inspection-debugging`,
-`javafx-ecosystem-controls-productivity`, `javafx-file-workflows-search`,
-`javafx-forms-validation-preferences`, `javafx-fxml-controls-css`,
-`javafx-localization-runtime-language`, `javafx-properties-bindings`,
-`javafx-testing-packaging-distribution`, `javafx-theming-icons-styling`,
-`javafx-ui-layout-navigation`.
+**Legacy JavaFX skills** (`index.json`, `javafx-*`): load only to understand removed JavaFX code
+read via `git show 25bd274:<path>`. Never for new work.
 
 ---
 
@@ -134,7 +143,8 @@ template — **translate those paths to `.claude/skills/`** when loading.
 
 `/vibe-build` must follow AGENTS.md: one task, only listed files, verify, mark PLAN checkbox, stop
 for confirmation (unless `/vibe-build-all`). If PRD, TECH, and PLAN disagree, stop and ask. TECH
-wins for implementation defaults; flag PRD mismatches.
+wins for implementation defaults; flag PRD mismatches. The command's "load JavaFX skills" step
+applies only to legacy JavaFX code; for v7 UI tasks load the Vaadin skills from §3.
 
 ### Tests
 
@@ -143,9 +153,8 @@ wins for implementation defaults; flag PRD mismatches.
 /fix-unit-test {Source.java} {Test.java}
 ```
 
-Load jacoco + spring-boot testing references. Ignore leftover template skills (Vaadin, BootUI,
-Resend, Xendit, OpenTelemetry) — they are not in this repository. For JavaFX classes, load
-`javafx-testing-packaging-distribution`.
+Load jacoco + spring-boot testing references. For Vaadin views and components, also load
+`ui-unit-testing` (browserless). Ignore template skills listed as not applicable in §3.
 
 ### Git
 
@@ -162,28 +171,37 @@ use `/commit-no-compile`.
 
 ## 6. Implementation rules (Claude-specific emphasis)
 
-Claude Code tends to over-apply web Spring patterns and to edit extra files. Counter that:
+Claude Code tends to over-apply generic web Spring patterns and to edit extra files. Counter that:
 
-1. **Desktop DI only.** `LiquibaseUiFxApplication` boots Spring with
-   `.web(WebApplicationType.NONE).headless(false)`. No `@RestController`.
+1. **Vaadin server, not a web API.** `LiquibaseUiApplication` is a servlet Spring Boot app whose
+   only job is serving the Vaadin UI. No `@RestController`, `@Controller`, MVC handlers, OpenAPI,
+   JPA, or extra Actuator endpoints (health only).
 2. **Ports and adapters.** New Liquibase behavior belongs in `engine` behind a `core` port. New
-   persistence belongs in `store`. New screens belong in `app` and call core services only.
+   persistence belongs in `store` (plain JDBC/H2, no Spring Data). New screens belong in
+   `app.view.<screen>` and call core services only; wiring of engine/store adapters lives in
+   `app.config`.
 3. **Typed errors.** Throw `CoreException(ErrorCode, message)` (with cause when wrapping). Map
-   engine failures through existing classifiers.
-4. **FX thread.** JDBC and Liquibase stay off the application thread. Use the injected
-   `ExecutorService` and `Platform.runLater` / JavaFX `Task`.
-5. **i18n.** Add keys to `liquibase-ui-app/src/main/resources/i18n/messages_en.properties`; do not
-   hardcode new user-facing English in FXML.
-6. **PLAN.md discipline.** Do not mark tasks done without the stated Verify step. Do not implement
-   v3/v4 files during a v2 task.
-7. **Spec directory.** Default active milestone is `docs/v2` unless the user or command names
+   engine failures through existing classifiers. Views show `error.<CODE>` i18n messages, never raw
+   exception text.
+4. **Threads.** JDBC, Liquibase and Git work never runs on a Vaadin request/UI thread. Use
+   `BackgroundTasks` (bounded executor with security-context propagation) and update components
+   only in `UI.access` with `@Push`.
+5. **Security.** `@RolesAllowed("ADMIN")` / `@PermitAll` on views, server-side role checks inside
+   ADMIN-only actions, secrets never sent to the browser, passwords only as Argon2id hashes.
+6. **i18n.** Add keys to `liquibase-ui-app/src/main/resources/i18n/messages_en.properties` and read
+   them with `getTranslation`; no hardcoded user-facing English in Java.
+7. **Theme.** Colors only through the Aura/`--lbui-*` token stylesheet in
+   `liquibase-ui-app/src/main/resources/META-INF/resources/styles/`.
+8. **PLAN.md discipline.** Do not mark tasks done without the stated Verify step. Do not implement
+   later-task files early.
+9. **Spec directory.** Default active milestone is `docs/v7` unless the user or command names
    another.
-8. **PRD vs TECH.** TECH is implementation authority; tell the user when they diverge.
+10. **PRD vs TECH.** TECH is implementation authority; tell the user when they diverge.
 
 Hard safety (full list in AGENTS.md §4): no `drop-all`; no direct writes to Liquibase tracking
-tables; no secrets in `liquibase-ui.yaml` or logs; mandatory preview; Liquibase remains the
-executor; isolated drivers use `Driver.connect()` not `DriverManager`; mutating operations take
-`ConnectionOperationLock`.
+tables; no secrets in `liquibase-ui.yaml`, logs or the browser; mandatory preview; Liquibase remains
+the executor; isolated drivers use `Driver.connect()` not `DriverManager`; mutating operations take
+`ConnectionOperationLock`; projects confined to the workspace root; no in-app driver upload.
 
 ---
 
@@ -191,21 +209,25 @@ executor; isolated drivers use `Driver.connect()` not `DriverManager`; mutating 
 
 ```text
 io.github.liquibaseui.core
-  domain/{project,changelog,operation,overview}
+  domain/{project,changelog,operation,overview,user}
   port, service, error, security
 
 io.github.liquibaseui.engine
-  liquibase/{changelog,execution,preview,status}
-  artifact, jdbc, error
+  liquibase/{changelog,execution,preview,status,locks,tools}
+  runtime, artifact, jdbc, mongodb, tunnel, git, error
 
 io.github.liquibaseui.store
-  project, vault, audit
+  project, vault, audit, user, preferences
+
+io.github.liquibaseui.cli
 
 io.github.liquibaseui.app
-  bootstrap, config, navigation, view, viewmodel
+  bootstrap, config, security, i18n, navigation, layout, session, ui, presentation, service,
+  view/<screen>
 ```
 
-Resources: `liquibase-ui-app/src/main/resources/fxml/`, `css/app.css`, `i18n/`.
+Resources: `liquibase-ui-app/src/main/resources/{application.yaml,logback-spring.xml,i18n/}`,
+styles in `liquibase-ui-app/src/main/resources/META-INF/resources/styles/`.
 
 ---
 
@@ -215,14 +237,20 @@ Resources: `liquibase-ui-app/src/main/resources/fxml/`, `css/app.css`, `i18n/`.
 ./mvnw -DskipTests validate
 ./mvnw test
 ./mvnw -pl liquibase-ui-core test
+./mvnw -pl liquibase-ui-app -am test
 ./mvnw clean package
 ```
+
+**Running or editing the app:** read [liquibase-ui-app/AGENTS.md](./liquibase-ui-app/AGENTS.md)
+first. It uses the Vaadin dev loop (`liquibase-ui-app/.vaadin/vaadin-dev status|start|apply`)
+instead of `spring-boot:run`. MCP servers (`vaadin`, `playwright`) are in the root `.mcp.json`.
 
 Use the Maven Wrapper. Java 25. Engine Testcontainers tests need Docker. Do not add a `timeout` flag
 to Maven.
 
-This is not a browser app: do not use web-browser verification. Prefer `./mvnw test` and, for UI,
-TestFX when the spec requires it.
+Verify UI with **browserless UI unit tests** and `@SpringBootTest`, not with a browser. A runtime
+smoke check is `java -jar …` plus `curl -sI http://127.0.0.1:8080/login`. Use browser tools only
+when the user asks.
 
 ---
 
@@ -231,7 +259,7 @@ TestFX when the spec requires it.
 - For “where is X?” / architecture questions with an existing graph: **graphify query**, not a
   speculative full-repo read.
 - For broad codebase exploration without a graph, a focused grep/glob on `liquibase-ui-core` ports
-  and `docs/vN/TECH.md` beats reading every controller.
+  and `docs/vN/TECH.md` beats reading every view.
 - Do not dispatch read-only explore subagents to write graphify chunk files; graphify semantic
   extraction requires a general-purpose agent that can write.
 
@@ -239,10 +267,11 @@ TestFX when the spec requires it.
 
 ## 10. Do not
 
-- Do not follow REST/OpenAPI examples from the Spring Boot skill.
+- Do not follow REST/OpenAPI/JPA/OAuth2 examples from the Spring Boot or security skills.
 - Do not ask the user for graphify API keys.
 - Do not rebuild graphify on every question when `graphify-out/graph.json` exists.
-- Do not implement `liquibase-ui-dist` packaging before v4.
+- Do not touch `liquibase-ui-dist` outside a PLAN task that lists it; no native installers.
+- Do not extend the legacy JavaFX code.
 - Do not edit other `docs/vN` trees except for accurate cross-links.
 - Do not commit unless asked.
 

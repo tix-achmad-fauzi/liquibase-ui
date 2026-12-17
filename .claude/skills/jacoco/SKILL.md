@@ -221,9 +221,9 @@ public String toString() { ... }
 The XML report at `target/site/jacoco/jacoco.xml` is machine-readable. Structure:
 
 ```xml
-<report name="autoshop">
-  <package name="com/imobil/autoshop/service">
-    <class name="com/imobil/autoshop/service/RepairJobService"
+<report name="farinix">
+  <package name="com/imobil/farinix/service">
+    <class name="com/imobil/farinix/service/RepairJobService"
            sourcefilename="RepairJobService.java">
       <method name="transitionStatus" desc="..." line="45">
         <counter type="INSTRUCTION" missed="0" covered="42"/>

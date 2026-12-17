@@ -7,3 +7,9 @@
 /liquibase-ui-dist/target/
 /liquibase-ui-cli/target/
 /docs/mockups/
+
+# Vaadin build output (prepare-frontend / build-frontend)
+liquibase-ui-app/src/main/frontend/generated/
+
+# Playwright MCP scratch output
+/.playwright-mcp/
