@@ -1,64 +1,67 @@
 package io.github.liquibaseui.app.service;
 
 import io.github.liquibaseui.core.port.GitStatusPort;
-import io.github.liquibaseui.engine.git.JGitGitStatusAdapter;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Objects;
-import java.util.Optional;
-import javafx.scene.control.Alert;
-import javafx.scene.control.ButtonType;
 import org.springframework.stereotype.Component;
 
+/**
+ * Asks for confirmation before execution when the project's Git working tree is dirty (AC19).
+ *
+ * <p>Two steps, because reading Git status is blocking I/O and the confirmation is a dialog:
+ * <ol>
+ *   <li>{@link #inspect(Path)} reads the status of the session's project root. Call it from a
+ *       {@code BackgroundTasks} lambda, never on the UI thread.</li>
+ *   <li>{@link #confirmBeforeExecute} runs on the UI thread: a clean tree proceeds at once; a
+ *       dirty tree asks the {@link ConfirmationPrompt} and proceeds only on confirmation.</li>
+ * </ol>
+ *
+ * <p>The project root always comes from the caller ({@code ProjectSession}), never from
+ * {@code user.dir} (docs/v7/TECH.md §10). The scope is the whole project folder, the same scope as
+ * the sidebar's uncommitted badge.
+ */
 @Component
 public class DirtyTreeConfirmationService {
 
   private final GitStatusPort gitStatusPort;
-  private final ConfirmationPrompt confirmationPrompt;
 
-  public DirtyTreeConfirmationService() {
-    this(new JGitGitStatusAdapter(), DirtyTreeConfirmationService::showDirtyTreeDialog);
-  }
-
-  public DirtyTreeConfirmationService(GitStatusPort gitStatusPort, ConfirmationPrompt confirmationPrompt) {
+  public DirtyTreeConfirmationService(GitStatusPort gitStatusPort) {
     this.gitStatusPort = Objects.requireNonNull(gitStatusPort, "gitStatusPort is required");
-    this.confirmationPrompt = Objects.requireNonNull(confirmationPrompt, "confirmationPrompt is required");
   }
 
-  public boolean confirmBeforeExecute() {
-    Path projectRoot = Path.of(System.getProperty("user.dir", ".")).toAbsolutePath().normalize();
-    List<Path> scopedPaths = resolveDefaultScopedPaths(projectRoot);
-    GitStatusPort.GitStatus status = gitStatusPort.status(projectRoot, scopedPaths);
+  /** Reads the Git status of {@code projectRoot}. Blocking: run it off the UI thread. */
+  public GitStatusPort.GitStatus inspect(Path projectRoot) {
+    Objects.requireNonNull(projectRoot, "projectRoot is required");
+    return gitStatusPort.status(projectRoot, List.of(projectRoot));
+  }
+
+  /**
+   * Runs {@code proceed} when the tree is clean; otherwise asks {@code prompt} and runs
+   * {@code proceed} on confirmation or {@code cancelled} on cancellation.
+   */
+  public void confirmBeforeExecute(
+      GitStatusPort.GitStatus status,
+      ConfirmationPrompt prompt,
+      Runnable proceed,
+      Runnable cancelled
+  ) {
+    Objects.requireNonNull(status, "status is required");
+    Objects.requireNonNull(prompt, "prompt is required");
+    Objects.requireNonNull(proceed, "proceed is required");
+    Objects.requireNonNull(cancelled, "cancelled is required");
     if (!status.dirty()) {
-      return true;
+      proceed.run();
+      return;
     }
-    return confirmationPrompt.confirm(status.uncommittedCount());
+    prompt.ask(status.uncommittedCount(), proceed, cancelled);
   }
 
-  private static List<Path> resolveDefaultScopedPaths(Path projectRoot) {
-    Path dbRoot = projectRoot.resolve("db");
-    if (Files.isDirectory(dbRoot)) {
-      return List.of(dbRoot);
-    }
-    return List.of();
-  }
-
-  private static boolean showDirtyTreeDialog(int uncommittedCount) {
-    Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
-    alert.setTitle("Uncommitted changes detected");
-    alert.setHeaderText("Working tree has uncommitted changes");
-    alert.setContentText(
-        "Execution uses on-disk files that may differ from the last commit ("
-            + uncommittedCount
-            + " uncommitted). Continue anyway?"
-    );
-    Optional<ButtonType> result = alert.showAndWait();
-    return result.isPresent() && result.get() == ButtonType.OK;
-  }
-
+  /** Asks the user whether to execute despite uncommitted changes; answers through a callback. */
   @FunctionalInterface
   public interface ConfirmationPrompt {
-    boolean confirm(int uncommittedCount);
+
+    /** Calls exactly one of {@code onConfirm} or {@code onCancel} once the user has answered. */
+    void ask(int uncommittedCount, Runnable onConfirm, Runnable onCancel);
   }
 }

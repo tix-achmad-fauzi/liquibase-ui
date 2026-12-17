@@ -1,10 +1,8 @@
 package io.github.liquibaseui.app.service;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import io.github.liquibaseui.app.navigation.NavigationStructure.Destination;
 import io.github.liquibaseui.core.domain.project.ArtifactId;
 import io.github.liquibaseui.core.port.ArtifactRegistry;
 import java.nio.file.Path;
@@ -15,23 +13,19 @@ import org.junit.jupiter.api.Test;
 class StartupStateServiceTest {
 
   @Test
-  void destination_whenNoProjectOpen_defaultsToFirstLaunch() {
+  void hasDriversAvailable_beforeFirstScan_isFalse() {
     StartupStateService service = new StartupStateService(new InMemoryArtifactRegistry(List.of()), Path.of("."));
 
-    service.setDriversAvailable(true);
-
-    assertEquals(Destination.FIRST_LAUNCH, service.currentDestination());
-    assertFalse(service.projectOpenProperty().get());
+    assertFalse(service.hasDriversAvailable());
   }
 
   @Test
-  void destination_whenProjectOpened_routesToOverview() {
+  void refreshDrivers_whenNoDriversExist_marksUnavailable() {
     StartupStateService service = new StartupStateService(new InMemoryArtifactRegistry(List.of()), Path.of("."));
 
-    service.markProjectOpened();
+    service.refreshDrivers();
 
-    assertEquals(Destination.OVERVIEW, service.currentDestination());
-    assertTrue(service.projectOpenProperty().get());
+    assertFalse(service.hasDriversAvailable());
   }
 
   @Test
@@ -52,7 +46,7 @@ class StartupStateServiceTest {
 
     service.refreshDrivers();
 
-    assertTrue(service.driversAvailableProperty().get());
+    assertTrue(service.hasDriversAvailable());
   }
 
   private static final class InMemoryArtifactRegistry implements ArtifactRegistry {

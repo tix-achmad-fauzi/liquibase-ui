@@ -1,74 +1,83 @@
 package io.github.liquibaseui.app.service;
 
-import io.github.liquibaseui.store.preferences.UiPreferencesStore;
-import java.util.List;
+import com.vaadin.flow.component.UI;
+import com.vaadin.flow.component.page.ColorScheme;
+import com.vaadin.flow.server.ServiceInitEvent;
+import com.vaadin.flow.server.VaadinServiceInitListener;
+import io.github.liquibaseui.core.domain.user.UserAccount;
+import io.github.liquibaseui.core.service.UserAccountService;
+import java.util.Locale;
 import java.util.Objects;
-import javafx.scene.Scene;
+import java.util.Optional;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 
+/**
+ * Per-user light/dark theme (docs/v7/TECH.md §11.1, AC21): a thin service over
+ * {@link UserAccountService#changeTheme}. The choice lives on the user record, so it follows the
+ * user across sessions and browsers.
+ *
+ * <p>It is applied through the Aura color scheme of the page ({@link com.vaadin.flow.component.page.Page#setColorScheme}):
+ * on every new UI of a signed-in user (a {@link VaadinServiceInitListener}; a login reloads the page,
+ * so this covers "on login") and when the user changes it in Settings. Without a signed-in user, or
+ * for an unknown one, the app shell's light default stays.
+ */
 @Component
-public class ThemeService {
+public class ThemeService implements VaadinServiceInitListener {
 
-  private static final String APP_STYLESHEET = resource("/css/app.css");
-  private static final String LIGHT_STYLESHEET = resource("/css/theme-light.css");
-  private static final String DARK_STYLESHEET = resource("/css/theme-dark.css");
+  private final UserAccountService userAccountService;
 
-  private final UiPreferencesStore preferencesStore;
-  private Theme activeTheme;
-
-  public ThemeService() {
-    this(new UiPreferencesStore());
+  public ThemeService(UserAccountService userAccountService) {
+    this.userAccountService = Objects.requireNonNull(userAccountService, "userAccountService is required");
   }
 
-  public ThemeService(UiPreferencesStore preferencesStore) {
-    this.preferencesStore = Objects.requireNonNull(preferencesStore, "preferencesStore is required");
-    this.activeTheme = Theme.fromId(preferencesStore.loadTheme().orElse(Theme.LIGHT.id));
+  @Override
+  public void serviceInit(ServiceInitEvent event) {
+    event.getSource().addUIInitListener(init -> currentUsername()
+        .map(this::themeOf)
+        .ifPresent(theme -> apply(init.getUI(), theme)));
   }
 
-  public Theme activeTheme() {
-    return activeTheme;
+  /** The user's stored theme; light for an unknown user. */
+  public Theme themeOf(String username) {
+    return userAccountService.findByUsername(username)
+        .map(account -> Theme.fromId(account.themeId()))
+        .orElse(Theme.LIGHT);
   }
 
-  public void applyInitialTheme(Scene scene) {
-    applyTheme(scene, activeTheme, false);
-  }
-
-  public void applyTheme(Scene scene, Theme theme) {
-    applyTheme(scene, theme, true);
-  }
-
-  private void applyTheme(Scene scene, Theme theme, boolean persistPreference) {
-    Objects.requireNonNull(scene, "scene is required");
+  /** Stores {@code theme} on the user's record. */
+  public Theme changeTheme(String username, Theme theme) {
     Objects.requireNonNull(theme, "theme is required");
-
-    List<String> stylesheets = scene.getStylesheets();
-    if (!stylesheets.contains(APP_STYLESHEET)) {
-      stylesheets.add(APP_STYLESHEET);
-    }
-    stylesheets.remove(LIGHT_STYLESHEET);
-    stylesheets.remove(DARK_STYLESHEET);
-    stylesheets.add(theme.stylesheet);
-    activeTheme = theme;
-    if (persistPreference) {
-      preferencesStore.saveTheme(theme.id);
-    }
+    UserAccount account = userAccountService.findByUsername(username)
+        .orElseThrow(() -> new IllegalArgumentException("Unknown user"));
+    return Theme.fromId(userAccountService.changeTheme(account.id(), theme.id()).themeId());
   }
 
-  private static String resource(String path) {
-    return Objects.requireNonNull(ThemeService.class.getResource(path), "Missing stylesheet: " + path)
-        .toExternalForm();
+  /** Switches {@code ui}'s Aura color scheme. */
+  public static void apply(UI ui, Theme theme) {
+    Objects.requireNonNull(ui, "ui is required");
+    ui.getPage().setColorScheme(theme == Theme.DARK ? ColorScheme.Value.DARK : ColorScheme.Value.LIGHT);
+  }
+
+  private static Optional<String> currentUsername() {
+    Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+    if (authentication == null || authentication instanceof AnonymousAuthenticationToken
+        || !authentication.isAuthenticated() || authentication.getName() == null) {
+      return Optional.empty();
+    }
+    return Optional.of(authentication.getName());
   }
 
   public enum Theme {
-    LIGHT("light", LIGHT_STYLESHEET),
-    DARK("dark", DARK_STYLESHEET);
+    LIGHT(UserAccount.THEME_LIGHT),
+    DARK(UserAccount.THEME_DARK);
 
     private final String id;
-    private final String stylesheet;
 
-    Theme(String id, String stylesheet) {
+    Theme(String id) {
       this.id = id;
-      this.stylesheet = stylesheet;
     }
 
     public String id() {
@@ -76,11 +85,7 @@ public class ThemeService {
     }
 
     public static Theme fromId(String id) {
-      if (id == null) {
-        return LIGHT;
-      }
-      String normalized = id.trim().toLowerCase();
-      if ("dark".equals(normalized)) {
+      if (id != null && DARK.id.equals(id.trim().toLowerCase(Locale.ROOT))) {
         return DARK;
       }
       return LIGHT;

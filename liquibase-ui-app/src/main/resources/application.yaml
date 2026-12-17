@@ -1,0 +1,49 @@
+# liquibase-ui server defaults (docs/v7/TECH.md §3.1). Override with --key=value, env vars
+# (e.g. LIQUIBASE_UI_WORKSPACE_ROOT) or an external application.yaml.
+server:
+  address: 127.0.0.1
+  port: 8080
+  forward-headers-strategy: native
+  servlet:
+    session:
+      timeout: 30m
+      cookie:
+        http-only: true
+        same-site: lax
+        secure: false          # set true when served through the TLS reverse proxy
+
+spring:
+  application:
+    name: liquibase-ui
+  main:
+    banner-mode: off
+
+vaadin:
+  launch-browser: false
+
+management:
+  endpoints:
+    access:
+      default: none
+    web:
+      discovery:
+        enabled: false         # no /actuator index page; only /actuator/health answers
+      exposure:
+        include: health
+  endpoint:
+    health:
+      access: read-only
+      show-details: never
+
+liquibase-ui:
+  data-dir: ${user.home}/.liquibase-ui
+  workspace-root: ${user.home}/liquibase-ui-workspace
+  vault-idle-timeout: 15m
+  executor:
+    threads: 8
+    queue-capacity: 64
+  login:
+    delay-after-failures: 3
+    max-delay: 60s
+    lock-after-failures: 10
+    last-admin-lock-duration: 15m
