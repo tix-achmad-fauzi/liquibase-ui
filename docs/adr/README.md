@@ -27,6 +27,12 @@ implementation proceeds.
 - [ADR-026](./ADR-026.md) — FR-26 approval workflow policy hook.
 - [ADR-027](./ADR-027.md) — FR-27 plugin change-type SPI contract.
 
+## Accepted for v7 (Vaadin shared server)
+
+- [ADR-028](./ADR-028.md) — Vaadin shared-server runtime replaces the JavaFX desktop shell.
+- [ADR-029](./ADR-029.md) — Authentication, two-role RBAC, server-unlocked shared vault, workspace
+  root.
+
 ## Format
 
 Use numbered files: `0001-promotion-boundary.md`, `0002-driver-classloader.md`, etc. Each ADR

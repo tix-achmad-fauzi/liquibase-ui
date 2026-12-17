@@ -12,6 +12,9 @@ Versioned product and technical specifications for implementation milestones.
 | [v4](./v4/) | M4        | First launch (mockup 10), packaging, public v1 ship      | FR-15, FR-UI-04–05                |
 | [v5](./v5/) | Post-v1   | P1 nice-to-haves (git badges, dark theme, …)             | FR-16–FR-22                       |
 | [v6](./v6/) | Future    | P2 architecture constraints                              | FR-23–FR-27                       |
+| [v7](./v7/) | v7        | Vaadin 25 shared server (replaces JavaFX), auth, RBAC    | FR-V7-01–FR-V7-17                 |
+| [v8](./v8/) | v8        | UI alignment with the Claude design (PLAN only)          | AC-V8-1–AC-V8-8                   |
+| [v9](./v9/) | v9        | Rollback SQL per changeset (planned, not started)        | FR-V9-01–FR-V9-05                 |
 
 Each directory contains **`PRD.md`**, **`TECH.md`**, and (from v3 onward) **`PLAN.md`**. Later
 versions **build on** earlier ones and include an **Inherited** section with cross-cutting
@@ -40,10 +43,12 @@ design review.
 
 ## Current implementation target
 
-**[docs/v4](./v4/)** — First launch (mockup 10), packaging, and public v1 ship.
+**[docs/v7](./v7/)**: JavaFX → Vaadin 25.3.7 shared multi-user server (Spring Boot 4.1, Java 25),
+with authentication, ADMIN/OPERATOR roles, a server-unlocked shared vault and screens wired to live
+core services. See [ADR-028](./adr/ADR-028.md) and [ADR-029](./adr/ADR-029.md).
 
-v1/v2 domain logic and v3 shell retrofit provide the baseline; v4 adds distribution,
-accessibility/performance release gates, and OSS release artifacts.
+v1–v6 provide the domain logic, safety rules and IA. v4's jpackage packaging is withdrawn in favour
+of an executable JAR.
 
 ## Build and test (current scaffold)
 
