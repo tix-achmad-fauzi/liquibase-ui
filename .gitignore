@@ -6,7 +6,6 @@
 /liquibase-ui-app/target/
 /liquibase-ui-dist/target/
 /liquibase-ui-cli/target/
-/docs/mockups/
 
 # Vaadin build output (prepare-frontend / build-frontend)
 liquibase-ui-app/src/main/frontend/generated/
@@ -16,3 +15,4 @@ liquibase-ui-app/src/main/frontend/generated/
 
 # macOS Finder metadata
 .DS_Store
+/target/
