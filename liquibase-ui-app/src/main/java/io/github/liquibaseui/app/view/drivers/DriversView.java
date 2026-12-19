@@ -5,7 +5,6 @@ import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Span;
-import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.notification.NotificationVariant;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
@@ -21,6 +20,7 @@ import io.github.liquibaseui.app.session.ProjectSession;
 import io.github.liquibaseui.app.ui.BackgroundTasks;
 import io.github.liquibaseui.app.ui.Banner;
 import io.github.liquibaseui.app.ui.CodeBlock;
+import io.github.liquibaseui.app.ui.Toasts;
 import io.github.liquibaseui.core.domain.user.Role;
 import io.github.liquibaseui.core.error.ErrorCode;
 import io.github.liquibaseui.core.port.ArtifactRegistry;
@@ -40,7 +40,6 @@ import java.util.List;
 @RolesAllowed(SecurityRoles.ADMIN)
 public class DriversView extends VerticalLayout implements HasDynamicTitle {
 
-  static final int NOTIFICATION_DURATION_MS = 3000;
 
   private final BackgroundTasks backgroundTasks;
   private final AuthenticationContext authenticationContext;
@@ -150,8 +149,6 @@ public class DriversView extends VerticalLayout implements HasDynamicTitle {
   }
 
   private void notify(String key, NotificationVariant variant) {
-    Notification notification = new Notification(getTranslation(key), NOTIFICATION_DURATION_MS);
-    notification.addThemeVariants(variant);
-    notification.open();
+    Toasts.show(getTranslation(key), variant);
   }
 }

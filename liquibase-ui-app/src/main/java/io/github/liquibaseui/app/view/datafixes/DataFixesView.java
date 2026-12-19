@@ -4,7 +4,6 @@ import com.vaadin.flow.component.AttachEvent;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
-import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.notification.NotificationVariant;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.router.HasDynamicTitle;
@@ -15,6 +14,7 @@ import io.github.liquibaseui.app.service.DirtyTreeConfirmationService;
 import io.github.liquibaseui.app.session.ProjectSession;
 import io.github.liquibaseui.app.ui.BackgroundTasks;
 import io.github.liquibaseui.app.ui.PreviewExecutePanel;
+import io.github.liquibaseui.app.ui.Toasts;
 import io.github.liquibaseui.core.domain.operation.ExecutionResult;
 import io.github.liquibaseui.core.domain.project.ConnectionId;
 import io.github.liquibaseui.core.domain.project.DatabaseConnection;
@@ -41,7 +41,6 @@ import java.util.Optional;
 @PermitAll
 public class DataFixesView extends VerticalLayout implements HasDynamicTitle {
 
-  static final int NOTIFICATION_DURATION_MS = 5000;
 
   private final ProjectSession projectSession;
   private final BackgroundTasks backgroundTasks;
@@ -75,7 +74,7 @@ public class DataFixesView extends VerticalLayout implements HasDynamicTitle {
     this.environmentService = environmentService;
     this.panel = new PreviewExecutePanel(backgroundTasks, executionService, dirtyTreeConfirmationService);
     setId("screen-data-fixes");
-    addClassName("lbui-page");
+    addClassNames("lbui-page", "lbui-page--narrow");
     setPadding(false);
     setSpacing(false);
     emptyState.setId("datafixes-empty");
@@ -161,11 +160,9 @@ public class DataFixesView extends VerticalLayout implements HasDynamicTitle {
   }
 
   private void executed(ExecutionResult result) {
-    Notification notification = new Notification(getTranslation(
-        result.success() ? "preview.result.success" : "preview.result.failed",
-        result.operationId().value().toString()), NOTIFICATION_DURATION_MS);
-    notification.addThemeVariants(result.success() ? NotificationVariant.SUCCESS : NotificationVariant.ERROR);
-    notification.open();
+    Toasts.show(getTranslation(result.success() ? "preview.result.success" : "preview.result.failed",
+        result.operationId().value().toString()),
+        result.success() ? NotificationVariant.SUCCESS : NotificationVariant.ERROR);
     reload();
   }
 

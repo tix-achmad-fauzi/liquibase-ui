@@ -12,7 +12,6 @@ import com.vaadin.browserless.SpringBrowserlessTest;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.html.H1;
-import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.textfield.PasswordField;
 import com.vaadin.flow.component.textfield.TextField;
 import io.github.liquibaseui.app.TestServerDirectories;
@@ -64,6 +63,10 @@ class SetupViewTest extends SpringBrowserlessTest {
     assertThat($(PasswordField.class).id("setup-confirm-password").getLabel()).isEqualTo("Confirm password");
     assertThat($(Button.class).id("setup-submit").getText()).isEqualTo("Create administrator");
     assertThat(view.getPageTitle()).isEqualTo("First-time setup · liquibase-ui");
+    assertThat($(com.vaadin.flow.component.html.Image.class, $(io.github.liquibaseui.app.ui.BrandLogo.class).id("auth-logo")).all())
+        .extracting(com.vaadin.flow.component.html.Image::getSrc)
+        .containsExactly(io.github.liquibaseui.app.ui.BrandLogo.MARK, io.github.liquibaseui.app.ui.BrandLogo.MARK_DARK);
+    assertThat(view.getClassNames()).contains("lbui-auth-page");
   }
 
   @Test
@@ -107,7 +110,7 @@ class SetupViewTest extends SpringBrowserlessTest {
     assertThat(password.getValue()).isEmpty();
     assertThat(confirm.getValue()).isEmpty();
     assertThat(getCurrentView()).isInstanceOf(LoginView.class);
-    assertThat($(Paragraph.class).id("login-setup-complete").isVisible()).isTrue();
+    assertThat($(io.github.liquibaseui.app.ui.Banner.class).id("login-setup-complete").isVisible()).isTrue();
   }
 
   @Test

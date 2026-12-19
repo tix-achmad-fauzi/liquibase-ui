@@ -2,9 +2,9 @@ package io.github.liquibaseui.app.view.locks;
 
 import com.vaadin.flow.component.AttachEvent;
 import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.button.ButtonVariant;
+import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Paragraph;
-import com.vaadin.flow.component.icon.VaadinIcon;
-import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.notification.NotificationVariant;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.router.HasDynamicTitle;
@@ -13,6 +13,7 @@ import io.github.liquibaseui.app.layout.MainLayout;
 import io.github.liquibaseui.app.navigation.NavigationRegistry;
 import io.github.liquibaseui.app.session.ProjectSession;
 import io.github.liquibaseui.app.ui.BackgroundTasks;
+import io.github.liquibaseui.app.ui.Toasts;
 import io.github.liquibaseui.app.view.locks.LockLoader.Row;
 import io.github.liquibaseui.app.view.locks.LockLoader.Target;
 import io.github.liquibaseui.core.domain.operation.ExecutionResult;
@@ -43,7 +44,6 @@ import java.util.List;
 @PermitAll
 public class LocksView extends VerticalLayout implements HasDynamicTitle {
 
-  static final int NOTIFICATION_DURATION_MS = 5000;
   static final String CONNECTION_COLUMN = "connection";
   static final String STATE_COLUMN = "state";
   static final String LOCKED_BY_COLUMN = "lockedBy";
@@ -84,7 +84,7 @@ public class LocksView extends VerticalLayout implements HasDynamicTitle {
     this.clockPort = clockPort;
     this.loader = new LockLoader(lockService);
     setId("screen-locks");
-    addClassName("lbui-page");
+    addClassNames("lbui-page", "lbui-page--narrow");
     setPadding(false);
     setSpacing(false);
     emptyState.setId("locks-empty");
@@ -93,10 +93,12 @@ public class LocksView extends VerticalLayout implements HasDynamicTitle {
     summary.addClassName("lbui-text-secondary");
     refresh.setId("locks-refresh");
     refresh.setText(getTranslation("locks.refresh"));
-    refresh.setIcon(VaadinIcon.REFRESH.create());
+    refresh.addThemeVariants(ButtonVariant.SMALL);
     refresh.addClickListener(event -> reload());
     showContent(false);
-    add(emptyState, summary, refresh, table);
+    Div bar = new Div(summary, refresh);
+    bar.addClassName("lbui-locks-bar");
+    add(emptyState, bar, table);
   }
 
   @Override
@@ -178,11 +180,9 @@ public class LocksView extends VerticalLayout implements HasDynamicTitle {
   }
 
   private void released(DatabaseConnection connection, ExecutionResult result) {
-    Notification notification = new Notification(getTranslation(
-        result.success() ? "locks.released" : "locks.releaseFailed",
-        connection.name(), result.operationId().value().toString()), NOTIFICATION_DURATION_MS);
-    notification.addThemeVariants(result.success() ? NotificationVariant.SUCCESS : NotificationVariant.ERROR);
-    notification.open();
+    Toasts.show(getTranslation(result.success() ? "locks.released" : "locks.releaseFailed",
+        connection.name(), result.operationId().value().toString()),
+        result.success() ? NotificationVariant.SUCCESS : NotificationVariant.ERROR);
     reload();
   }
 

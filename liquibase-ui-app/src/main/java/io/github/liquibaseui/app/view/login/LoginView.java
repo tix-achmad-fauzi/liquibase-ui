@@ -1,8 +1,6 @@
 package io.github.liquibaseui.app.view.login;
 
 import com.vaadin.flow.component.html.Div;
-import com.vaadin.flow.component.html.Paragraph;
-import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.login.LoginForm;
 import com.vaadin.flow.component.login.LoginI18n;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
@@ -13,6 +11,7 @@ import com.vaadin.flow.router.Route;
 import com.vaadin.flow.server.auth.AnonymousAllowed;
 import com.vaadin.flow.spring.security.AuthenticationContext;
 import io.github.liquibaseui.app.security.FirstAdminSetupGuard;
+import io.github.liquibaseui.app.ui.Banner;
 import io.github.liquibaseui.app.ui.BrandLogo;
 import io.github.liquibaseui.app.view.setup.SetupView;
 import java.util.List;
@@ -34,7 +33,7 @@ public class LoginView extends VerticalLayout implements BeforeEnterObserver, Ha
   private final transient FirstAdminSetupGuard setupGuard;
   private final transient AuthenticationContext authenticationContext;
   private final LoginForm form = new LoginForm();
-  private final Paragraph setupComplete = new Paragraph();
+  private final Banner setupComplete = new Banner(Banner.Kind.SUCCESS, getTranslation("login.setupComplete"));
 
   public LoginView(FirstAdminSetupGuard setupGuard, AuthenticationContext authenticationContext) {
     this.setupGuard = setupGuard;
@@ -46,18 +45,13 @@ public class LoginView extends VerticalLayout implements BeforeEnterObserver, Ha
     form.setForgotPasswordButtonVisible(false);
 
     setupComplete.setId("login-setup-complete");
-    setupComplete.setText(getTranslation("login.setupComplete"));
     setupComplete.setVisible(false);
 
     setSizeFull();
     setAlignItems(Alignment.CENTER);
     setJustifyContentMode(JustifyContentMode.CENTER);
-    BrandLogo brand = new BrandLogo();
-    brand.setId("auth-logo");
-    brand.addClassName("lbui-auth-brand");
-    Span subtitle = new Span(getTranslation("shell.subtitle"));
-    subtitle.addClassName("lbui-text-secondary");
-    Div card = new Div(brand, subtitle, setupComplete, form);
+    addClassName("lbui-auth-page");
+    Div card = new Div(BrandLogo.authRow(getTranslation("shell.brand"), getTranslation("shell.subtitle")), setupComplete, form);
     card.addClassName("lbui-auth-card");
     add(card);
   }

@@ -1,6 +1,5 @@
 package io.github.liquibaseui.app.view.overview;
 
-import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.Composite;
 import com.vaadin.flow.component.card.Card;
 import com.vaadin.flow.component.html.Div;
@@ -20,7 +19,7 @@ import java.time.format.FormatStyle;
 import java.util.List;
 
 /**
- * One card per environment above the matrix (mockup 1): name, rank, protected flag, the connection
+ * One card per environment above the matrix (mockup 1): name with its rank pill, protected pill at the right, the connection
  * used, how many changesets the database has applied and when it last deployed. An environment that
  * could not be read shows UNAVAILABLE with the translated reason instead.
  */
@@ -50,9 +49,14 @@ class EnvironmentCards extends Composite<HorizontalLayout> {
     Card card = new Card();
     card.setId("environment-card-" + name);
     card.addClassName("lbui-env-card");
-    card.setTitle(name);
+    Span title = new Span(name);
     Pill rank = new Pill(getTranslation("overview.card.rank", status.environment().rank().value()));
-    card.setHeaderSuffix(status.environment().protectedEnvironment() ? protectedBadge(rank) : rank);
+    Div heading = new Div(title, rank);
+    heading.addClassName("lbui-env-title");
+    card.setTitle(heading);
+    if (status.environment().protectedEnvironment()) {
+      card.setHeaderSuffix(new Pill(getTranslation("overview.card.protected"), Pill.Kind.ERROR));
+    }
     Paragraph connection = new Paragraph(status.connection()
         .map(DatabaseConnection::name)
         .orElseGet(() -> getTranslation("overview.card.noConnection")));
@@ -82,13 +86,6 @@ class EnvironmentCards extends Composite<HorizontalLayout> {
       card.add(new StatusChip(StatusChip.Kind.UNAVAILABLE), reason);
     }
     return card;
-  }
-
-  private Component protectedBadge(Pill rank) {
-    Pill protectedPill = new Pill(getTranslation("overview.card.protected"), Pill.Kind.ERROR);
-    Div pills = new Div(rank, protectedPill);
-    pills.addClassName("lbui-pill-row");
-    return pills;
   }
 
   /** Server time zone: the browser's zone is not known on the server without an extra round trip. */

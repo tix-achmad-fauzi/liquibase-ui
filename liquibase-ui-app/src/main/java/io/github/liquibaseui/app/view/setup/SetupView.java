@@ -71,15 +71,14 @@ public class SetupView extends VerticalLayout implements BeforeEnterObserver, Ha
     submit.addClickListener(click -> createFirstAdmin());
 
     FormLayout form = new FormLayout(username, password, confirmPassword);
-    form.setMaxWidth("28rem");
+    form.setMaxWidth("100%");
 
     setSizeFull();
     setAlignItems(Alignment.CENTER);
     setJustifyContentMode(JustifyContentMode.CENTER);
-    BrandLogo brand = new BrandLogo();
-    brand.setId("auth-logo");
-    brand.addClassName("lbui-auth-brand");
-    Div card = new Div(brand, title, description, form, formError, submit);
+    addClassName("lbui-auth-page");
+    Div card = new Div(BrandLogo.authRow(getTranslation("shell.brand"), getTranslation("shell.subtitle")),
+        title, description, form, formError, submit);
     card.addClassName("lbui-auth-card");
     add(card);
   }

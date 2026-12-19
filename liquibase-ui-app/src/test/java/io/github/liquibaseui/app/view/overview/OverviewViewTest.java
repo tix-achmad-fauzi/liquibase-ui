@@ -12,6 +12,7 @@ import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.card.Card;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.grid.GridTester;
+import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.notification.Notification;
@@ -20,6 +21,7 @@ import io.github.liquibaseui.app.bootstrap.LiquibaseUiApplication;
 import io.github.liquibaseui.app.presentation.MatrixRowView;
 import io.github.liquibaseui.app.session.ProjectSession;
 import io.github.liquibaseui.app.ui.BackgroundTasks;
+import io.github.liquibaseui.app.ui.Pill;
 import io.github.liquibaseui.app.ui.StatusChip;
 import io.github.liquibaseui.app.ui.StatusChip.Kind;
 import io.github.liquibaseui.core.domain.changelog.ChangesetKey;
@@ -194,16 +196,46 @@ class OverviewViewTest extends SpringBrowserlessTest {
 
     view.showDetail(firstRow, "staging");
 
-    assertThat($(Card.class).id("cell-detail").getTitleAsText()).isEqualTo("001-create-orders");
-    assertThat($(Paragraph.class).id("cell-detail-row").getText()).contains("deployment dep-001");
-    assertThat($(Paragraph.class).id("cell-detail-checksum").getText())
-        .isEqualTo("Checksum in the database: 9:edited · in the changelog: 9:c-001-create-orders");
+    assertThat($(Span.class).id("cell-detail-id").getText()).isEqualTo("001-create-orders");
+    assertThat($(Span.class).id("cell-detail-environment").getText()).isEqualTo("Environment: staging");
+    assertThat($(Paragraph.class).id("cell-detail-origin").getText()).contains("a.novak");
+    assertThat($(Div.class).id("cell-detail-row").getElement().getTextRecursively()).contains("DATABASECHANGELOG row");
+    assertThat(detailRow("cell-detail-executed")).startsWith("Executed").doesNotContain("—");
+    assertThat(detailRow("cell-detail-deployment")).isEqualTo("Deployment dep-001");
+    assertThat(detailRow("cell-detail-checksum")).isEqualTo("Checksum in the database 9:edited");
+    assertThat(detailRow("cell-detail-checksum-changelog")).isEqualTo("Checksum in the changelog 9:c-001-create-orders");
 
     test($(com.vaadin.flow.component.button.Button.class).id("cell-detail-close")).click();
     assertThat($(Card.class).withId("cell-detail").exists()).as("closed: no visible detail").isFalse();
 
     view.showDetail(matrix().getRow(3), "test");
     assertThat($(Paragraph.class).id("cell-detail-row").getText()).isEqualTo("No DATABASECHANGELOG row in this environment.");
+    assertThat($(Div.class).withId("cell-detail-executed").exists()).as("no table without a row").isFalse();
+
+    view.showDetail(matrix().getRow(0), "production");
+    assertThat($(Paragraph.class).id("cell-detail-row").getText())
+        .isEqualTo("This environment could not be read, so its DATABASECHANGELOG row is unknown.");
+  }
+
+  private String detailRow(String id) {
+    return $(Div.class).id(id).getElement().getChildren()
+        .map(child -> child.getText()).collect(Collectors.joining(" "));
+  }
+
+  @Test
+  void environmentCard_putsTheRankAfterTheName_andTheProtectedPillAloneAtTheRight() {
+    navigate(OverviewView.class);
+
+    Card production = $(Card.class).id("environment-card-production");
+    assertThat(production.getTitle().getChildren().map(child -> child.getElement().getTextRecursively()))
+        .containsExactly("production", "rank 4");
+    assertThat(production.getHeaderSuffix()).isInstanceOf(Pill.class);
+    assertThat(((Pill) production.getHeaderSuffix()).getText()).isEqualTo("Protected");
+
+    Card dev = $(Card.class).id("environment-card-dev");
+    assertThat(dev.getTitle().getChildren().map(child -> child.getElement().getTextRecursively()))
+        .containsExactly("dev", "rank 1");
+    assertThat(dev.getHeaderSuffix()).as("unprotected: nothing at the right").isNull();
   }
 
   @Test
@@ -238,6 +270,7 @@ class OverviewViewTest extends SpringBrowserlessTest {
 
     assertThat(view.getElement().getOuterHTML()).doesNotContain("!overview").doesNotContain("!chip");
     assertThat($(Card.class).id("environment-card-production").getElement().getOuterHTML()).contains("Protected");
+    assertThat($(Card.class).id("environment-card-dev").getElement().getOuterHTML()).doesNotContain("Protected");
     assertThat(view.getPageTitle()).isEqualTo("Overview · liquibase-ui");
   }
 

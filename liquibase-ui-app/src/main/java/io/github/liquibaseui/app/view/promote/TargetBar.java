@@ -11,7 +11,7 @@ import java.util.Optional;
 
 /**
  * The "Promote into" selector of Promote DDL (mockup 3): a segmented toggle of target environments,
- * the "Gate source" caption, and the protected-environment banner for the selected target.
+ * the "Gate source" caption; "Promote into" is a sentence-case caption (G2), and the protected-environment banner for the selected target.
  */
 class TargetBar extends Composite<Div> {
 
@@ -26,7 +26,7 @@ class TargetBar extends Composite<Div> {
     gateSource.setId("promote-gate-source");
     gateSource.addClassName("lbui-text-secondary");
     Span label = new Span(getTranslation("promote.target"));
-    label.addClassName("lbui-eyebrow");
+    label.addClassName("lbui-caption");
     Div row = new Div(label, targets, gateSource);
     row.addClassName("lbui-target-bar");
     protectedSlot.setId("promote-protected");

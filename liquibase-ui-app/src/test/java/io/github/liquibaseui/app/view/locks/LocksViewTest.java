@@ -276,4 +276,23 @@ class LocksViewTest extends SpringBrowserlessTest {
         new ConnectionEndpoint(environment.name() + "-db", 5432, "orders", null), "orders_app", CredentialId.random(),
         new ArtifactId("sha", "local:file:pg.jar"));
   }
+
+  @Test
+  void summaryAndRefresh_shareOneRow_andRefreshIsASmallSecondaryButtonWithoutIcon() {
+    navigate(LocksView.class);
+
+    Button refresh = $(Button.class).id("locks-refresh");
+    assertThat(refresh.getParent().orElseThrow()).isSameAs($(Paragraph.class).id("locks-summary").getParent().orElseThrow());
+    assertThat(refresh.getParent().orElseThrow().getElement().getClassList()).contains("lbui-locks-bar");
+    assertThat(refresh.getThemeNames()).contains("small").doesNotContain("primary", "tertiary");
+    assertThat(refresh.getIcon()).isNull();
+  }
+
+  @Test
+  void page_carriesItsDesignWidthClass() {
+    navigate(LocksView.class);
+
+    assertThat(getCurrentView().getElement().getClassList()).contains("lbui-page", "lbui-page--narrow")
+        .doesNotContain("lbui-page--wide");
+  }
 }

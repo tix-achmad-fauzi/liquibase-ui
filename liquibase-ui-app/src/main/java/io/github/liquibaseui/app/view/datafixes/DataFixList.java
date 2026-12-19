@@ -5,8 +5,6 @@ import com.vaadin.flow.component.checkbox.Checkbox;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Span;
-import com.vaadin.flow.component.orderedlayout.FlexComponent;
-import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.data.renderer.ComponentRenderer;
 import io.github.liquibaseui.app.ui.Panel;
 import io.github.liquibaseui.app.ui.StatusChip;
@@ -35,7 +33,8 @@ class DataFixList extends Composite<Panel> {
     Panel card = getContent();
     card.setId("datafixes-list");
     grid.setId("datafixes-grid");
-    grid.addClassName("lbui-table");
+    grid.addClassNames("lbui-table", "lbui-table--headless");
+    grid.setAriaLabel(getTranslation("datafixes.changeset"));
     grid.setAllRowsVisible(true);
     grid.setEmptyStateText(getTranslation("datafixes.empty"));
     grid.addColumn(new ComponentRenderer<>(this::row)).setKey(ROW_COLUMN)
@@ -66,16 +65,13 @@ class DataFixList extends Composite<Panel> {
     });
     Span id = new Span(row.changeset().key().id());
     id.addClassName("lbui-mono");
-    HorizontalLayout heading = new HorizontalLayout(select, id);
-    heading.setPadding(false);
-    heading.setWidthFull();
-    heading.setAlignItems(FlexComponent.Alignment.BASELINE);
-    heading.addToEnd(chip(row));
     Span meta = new Span(getTranslation("datafixes.meta", slashed(row.changeset().key().path()),
         row.changeset().key().author(), contexts(row)));
     meta.addClassName("lbui-text-tertiary");
-    Div container = new Div(heading, new Div(meta));
-    container.addClassName("lbui-changeset-cell");
+    Div main = new Div(id, new Div(meta));
+    main.addClassName("lbui-fix-main");
+    Div container = new Div(select, main, chip(row));
+    container.addClassName("lbui-fix-row");
     container.getElement().setAttribute("data-state", rowState(row));
     return container;
   }

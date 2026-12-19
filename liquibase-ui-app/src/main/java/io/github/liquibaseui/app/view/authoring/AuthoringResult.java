@@ -6,10 +6,10 @@ import com.vaadin.flow.component.badge.Badge;
 import com.vaadin.flow.component.badge.BadgeVariant;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Paragraph;
-import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.notification.NotificationVariant;
 import io.github.liquibaseui.app.service.ChangelogStream;
 import io.github.liquibaseui.app.service.ChangesetAuthoringService.GeneratedChangeset;
+import io.github.liquibaseui.app.ui.Toasts;
 import io.github.liquibaseui.app.view.changelogs.ChangelogsView;
 import io.github.liquibaseui.app.view.overview.OverviewView;
 import java.nio.file.Path;
@@ -20,7 +20,6 @@ import java.nio.file.Path;
  */
 class AuthoringResult extends Composite<Div> {
 
-  private static final int NOTIFICATION_DURATION_MS = 5000;
 
   private final Paragraph text = new Paragraph();
 
@@ -41,11 +40,9 @@ class AuthoringResult extends Composite<Div> {
 
   /** The notification belongs to the UI, so it stays open on the page navigated to. */
   void leave(Path root, ChangelogStream stream, GeneratedChangeset generated) {
-    Notification notification = new Notification(getTranslation("authoring.result.notification",
+    Toasts.show(getTranslation("authoring.result.notification",
         displayPath(root, generated.file()), generated.changesetId(), displayPath(root, generated.master())),
-        NOTIFICATION_DURATION_MS);
-    notification.addThemeVariants(NotificationVariant.SUCCESS);
-    notification.open();
+        NotificationVariant.SUCCESS);
     // Overview shows DDL changesets only.
     Class<? extends Component> page = stream == ChangelogStream.DDL ? OverviewView.class : ChangelogsView.class;
     getUI().ifPresent(ui -> ui.navigate(page));

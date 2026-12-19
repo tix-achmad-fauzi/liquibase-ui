@@ -12,26 +12,26 @@ import static org.mockito.Mockito.when;
 import com.vaadin.browserless.SpringBrowserlessTest;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.ComponentUtil;
-import com.vaadin.flow.component.combobox.ComboBox;
-import com.vaadin.flow.component.combobox.ComboBoxBase;
-import com.vaadin.flow.component.badge.Badge;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.card.Card;
-import io.github.liquibaseui.app.ui.Banner;
+import com.vaadin.flow.component.combobox.ComboBox;
+import com.vaadin.flow.component.combobox.ComboBoxBase;
 import com.vaadin.flow.component.datetimepicker.DateTimePicker;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.grid.GridTester;
 import com.vaadin.flow.component.html.Paragraph;
+import com.vaadin.flow.component.html.Pre;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.radiobutton.RadioButtonGroup;
 import com.vaadin.flow.component.textfield.IntegerField;
-import com.vaadin.flow.component.textfield.TextArea;
 import io.github.liquibaseui.app.TestServerDirectories;
 import io.github.liquibaseui.app.bootstrap.LiquibaseUiApplication;
 import io.github.liquibaseui.app.session.ProjectSession;
 import io.github.liquibaseui.app.ui.BackgroundTasks;
+import io.github.liquibaseui.app.ui.Banner;
 import io.github.liquibaseui.app.ui.CodeBlock;
+import io.github.liquibaseui.app.ui.Pill;
 import io.github.liquibaseui.app.ui.TypedConfirmationField;
 import io.github.liquibaseui.app.view.rollback.RollbackScopeLoader.Row;
 import io.github.liquibaseui.core.domain.changelog.ChangesetKey;
@@ -57,11 +57,11 @@ import io.github.liquibaseui.core.domain.project.Project;
 import io.github.liquibaseui.core.domain.project.ProjectId;
 import io.github.liquibaseui.core.error.CoreException;
 import io.github.liquibaseui.core.error.ErrorCode;
-import io.github.liquibaseui.core.port.AuditRepository;
 import io.github.liquibaseui.core.port.AuditRepository.AuditEvent;
-import io.github.liquibaseui.core.port.DatabaseStateReader;
+import io.github.liquibaseui.core.port.AuditRepository;
 import io.github.liquibaseui.core.port.DatabaseStateReader.ChangesetStatus;
 import io.github.liquibaseui.core.port.DatabaseStateReader.HistoryEntry;
+import io.github.liquibaseui.core.port.DatabaseStateReader;
 import io.github.liquibaseui.core.port.GitStatusPort;
 import io.github.liquibaseui.core.port.MigrationEngine;
 import io.github.liquibaseui.core.service.RollbackService.RollbackCandidate;
@@ -206,7 +206,7 @@ class RollbackViewTest extends SpringBrowserlessTest {
     assertThat($(Banner.class).id("rollback-blocked").isVisible()).isTrue();
     assertThat(button("preview-run").isEnabled()).isFalse();
     assertThat(button("preview-execute").isEnabled()).isFalse();
-    assertThat($(TextArea.class).id("preview-sql").getValue()).as("stale preview cleared").isEmpty();
+    assertThat($(Pre.class).withId("preview-sql").exists()).as("stale preview cleared").isFalse();
     verify(rollbackAdapter, never()).generate(dev.id(), RollbackTarget.byCount(3));
   }
 
@@ -258,7 +258,7 @@ class RollbackViewTest extends SpringBrowserlessTest {
     navigate(RollbackView.class);
 
     test(button("preview-run")).click();
-    assertThat($(TextArea.class).id("preview-sql").getValue()).isEqualTo("-- rollback-sql COUNT:1");
+    assertThat($(Pre.class).id("preview-sql").getText()).isEqualTo("-- rollback-sql COUNT:1");
     test(button("preview-execute")).click();
 
     ArgumentCaptor<OperationPlan> executed = ArgumentCaptor.forClass(OperationPlan.class);
@@ -288,7 +288,7 @@ class RollbackViewTest extends SpringBrowserlessTest {
 
     assertThat(states()).containsExactly("in-scope", "in-scope", "untouched");
     test(button("preview-run")).click();
-    assertThat($(TextArea.class).id("preview-sql").getValue()).isEqualTo("-- rollback-sql TAG:release-1");
+    assertThat($(Pre.class).id("preview-sql").getText()).isEqualTo("-- rollback-sql TAG:release-1");
 
     test(method()).selectItem("By date");
     assertThat($(DateTimePicker.class).id("rollback-date").getHelperText()).isEqualTo("Date and time in UTC");
@@ -296,7 +296,7 @@ class RollbackViewTest extends SpringBrowserlessTest {
 
     assertThat(states()).containsExactly("in-scope", "untouched", "untouched");
     test(button("preview-run")).click();
-    assertThat($(TextArea.class).id("preview-sql").getValue()).isEqualTo("-- rollback-sql DATE:2026-12-01T08:30:00Z");
+    assertThat($(Pre.class).id("preview-sql").getText()).isEqualTo("-- rollback-sql DATE:2026-12-01T08:30:00Z");
   }
 
   @Test
@@ -312,7 +312,7 @@ class RollbackViewTest extends SpringBrowserlessTest {
     test(tag()).selectItem("release-2");
     assertThat(states()).containsExactly("in-scope", "untouched", "untouched");
     test(button("preview-run")).click();
-    assertThat($(TextArea.class).id("preview-sql").getValue()).isEqualTo("-- rollback-sql TAG:release-2");
+    assertThat($(Pre.class).id("preview-sql").getText()).isEqualTo("-- rollback-sql TAG:release-2");
 
     test(targets()).selectItem("orders@prod");
 
@@ -342,7 +342,7 @@ class RollbackViewTest extends SpringBrowserlessTest {
     navigate(RollbackView.class);
     test(targets()).selectItem("orders@prod");
 
-    assertThat($(Badge.class).id("preview-protected").isVisible()).isTrue();
+    assertThat($(Pill.class).id("preview-protected").isVisible()).isTrue();
     test(button("preview-run")).click();
     assertThat(button("preview-execute").isEnabled()).isFalse();
 
@@ -480,5 +480,35 @@ class RollbackViewTest extends SpringBrowserlessTest {
     return new DatabaseConnection(ConnectionId.random(), name, environment.id(), database.id(), EngineType.POSTGRESQL,
         new ConnectionEndpoint(environment.name() + "-db", 5432, "orders", null), "orders_app", CredentialId.random(),
         new ArtifactId("sha", "local:file:pg.jar"));
+  }
+
+  @Test
+  void inputs_areLabelledGroupsInABottomAlignedRow_andTheScopeListIsHeadless() {
+    navigate(RollbackView.class);
+
+    assertThat($(Grid.class).id("rollback-grid").getClassNames()).contains("lbui-table--headless");
+    assertThat($(RadioButtonGroup.class).id("rollback-target").getParent().orElseThrow().getParent().orElseThrow()
+        .getElement().getClassList()).contains("lbui-target-bar", "lbui-target-bar--top");
+    assertThat($(RadioButtonGroup.class).id("rollback-target").getParent().orElseThrow().getElement().getClassList())
+        .contains("lbui-labelled");
+    assertThat($(RadioButtonGroup.class).id("rollback-method").getParent().orElseThrow().getElement().getTextRecursively())
+        .contains("Method");
+    assertThat($(com.vaadin.flow.component.combobox.ComboBox.class).withId("rollback-tag").exists()).isFalse();
+    // The count input has the same caption style as Method and Target connection, not a default field label.
+    IntegerField count = $(IntegerField.class).id("rollback-count");
+    assertThat(count.getLabel()).isNullOrEmpty();
+    assertThat(count.getAriaLabel()).hasValue("Changesets to roll back");
+    assertThat(count.getParent().orElseThrow().getClassNames()).contains("lbui-labelled");
+    assertThat(count.getParent().orElseThrow().getElement().getTextRecursively()).contains("Changesets to roll back");
+    test(method()).selectItem("By tag");
+    assertThat($(com.vaadin.flow.component.combobox.ComboBox.class).id("rollback-tag").getWidth()).isEqualTo("380px");
+  }
+
+  @Test
+  void page_carriesItsDesignWidthClass() {
+    navigate(RollbackView.class);
+
+    assertThat(getCurrentView().getElement().getClassList()).contains("lbui-page", "lbui-page--narrow")
+        .doesNotContain("lbui-page--wide");
   }
 }

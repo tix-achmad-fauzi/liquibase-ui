@@ -16,19 +16,22 @@ class DiffDialog extends Dialog {
   DiffDialog(String changesetId, String recorded, String current) {
     setId("promote-diff-dialog");
     setHeaderTitle(getTranslation("promote.diff.title", changesetId));
-    Div sides = new Div(side("promote.diff.recorded", recorded), side("promote.diff.current", current));
+    Div sides = new Div(side("promote.diff.recorded", recorded, "recorded"), side("promote.diff.current", current, "current"));
     sides.addClassName("lbui-diff");
     add(sides);
-    setWidth("min(40rem, 90vw)");
+    setWidth("min(680px, 90vw)");
     Button close = new Button(getTranslation("promote.diff.close"), event -> close());
     close.setId("promote-diff-close");
     close.addThemeVariants(ButtonVariant.AURA_TERTIARY);
     getFooter().add(close);
   }
 
-  private Div side(String titleKey, String checksum) {
+  /** {@code tone}: "recorded" is tinted red, "current" green. */
+  private Div side(String titleKey, String checksum, String tone) {
     Span title = new Span(getTranslation(titleKey));
     title.addClassName("lbui-eyebrow");
-    return new Div(title, new CodeBlock(checksum));
+    Div side = new Div(title, new CodeBlock(checksum));
+    side.addClassName("lbui-diff-side--" + tone);
+    return side;
   }
 }

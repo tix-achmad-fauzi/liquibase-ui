@@ -37,6 +37,7 @@ class ChangelogCard extends Composite<Panel> {
   static final String ROW_COLUMN = "changeset";
 
   private final Kind kind;
+  private final Span path = new Span();
   private final Badge state = new Badge();
   private final Paragraph banner = new Paragraph();
   private final Grid<NormalizedChangeset> grid = new Grid<>();
@@ -55,14 +56,19 @@ class ChangelogCard extends Composite<Panel> {
       mode.addThemeVariants(BadgeVariant.SUCCESS);
     }
     mode.setId("changelog-" + kind.id() + "-mode");
-    card.setActions(mode);
+    path.setId("changelog-" + kind.id() + "-path");
+    path.addClassNames("lbui-mono", "lbui-changelog-path");
+    Div title = new Div(path, mode);
+    title.addClassName("lbui-changelog-title");
+    card.getContent().setTitle(title);
     banner.setId("changelog-" + kind.id() + "-validation");
     state.setId("changelog-" + kind.id() + "-state");
     HorizontalLayout validation = new HorizontalLayout(state, banner);
     validation.setAlignItems(HorizontalLayout.Alignment.CENTER);
     validation.addClassNames("lbui-panel-row", "lbui-changelog-validation");
     grid.setId("changelog-" + kind.id() + "-grid");
-    grid.addClassName("lbui-table");
+    grid.addClassNames("lbui-table", "lbui-table--headless");
+    grid.setAriaLabel(getTranslation("changelogs.changeset"));
     grid.setAllRowsVisible(true);
     grid.setEmptyStateText(getTranslation("changelogs.empty"));
     grid.addColumn(new ComponentRenderer<>(this::row)).setKey(ROW_COLUMN)
@@ -78,7 +84,7 @@ class ChangelogCard extends Composite<Panel> {
     blocked.removeAll();
     blocked.setVisible(false);
     Panel card = getContent();
-    card.setTitle(stream.root().map(ChangelogCard::folder).orElse(kind.id() + "/"));
+    path.setText(stream.root().map(ChangelogCard::folder).orElse(kind.id() + "/"));
     card.setSubtitle(getTranslation("changelogs.subtitle." + kind.id(), kind.trackingTable(),
         stream.root().map(ChangelogCard::slashed).orElse("—")));
     state.removeThemeVariants(BadgeVariant.SUCCESS, BadgeVariant.ERROR, BadgeVariant.CONTRAST);
@@ -154,7 +160,8 @@ class ChangelogCard extends Composite<Panel> {
   private Button deleteButton(ChangesetKey key) {
     Button delete = new Button(VaadinIcon.TRASH.create(), event -> onDelete.accept(key));
     delete.setId("changelog-" + kind.id() + "-delete-" + key.id());
-    delete.addThemeVariants(ButtonVariant.AURA_TERTIARY, ButtonVariant.ERROR);
+    delete.addThemeVariants(ButtonVariant.ERROR);
+    delete.addClassName("lbui-delete-button");
     delete.setAriaLabel(getTranslation("changelogs.delete.action", key.id()));
     return delete;
   }

@@ -1,5 +1,6 @@
 package io.github.liquibaseui.app.view.rollback;
 
+import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.Composite;
 import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.datetimepicker.DateTimePicker;
@@ -35,6 +36,9 @@ class RollbackTargetInput extends Composite<Div> {
   private final IntegerField count = new IntegerField();
   private final ComboBox<String> tag = new ComboBox<>();
   private final DateTimePicker date = new DateTimePicker();
+  private final Div countGroup;
+  private final Div tagGroup;
+  private final Div dateGroup;
   private final Runnable onChange;
   private boolean replacingSuggestions;
   private BackgroundTasks.Handle loadingTags = BackgroundTasks.Handle.NONE;
@@ -47,17 +51,14 @@ class RollbackTargetInput extends Composite<Div> {
     method.setId("rollback-method");
     method.setItemLabelGenerator(selector -> getTranslation("rollback.method." + selector.name().toLowerCase(Locale.ROOT)));
     count.setId("rollback-count");
-    count.setLabel(getTranslation("rollback.count"));
     count.setMin(1);
     count.setStepButtonsVisible(true);
     count.setValue(1);
     tag.setId("rollback-tag");
-    tag.setLabel(getTranslation("rollback.tag"));
     tag.setHelperText(getTranslation("rollback.tag.helper"));
     tag.setAllowCustomValue(true);
     tag.addCustomValueSetListener(event -> tag.setValue(event.getDetail()));
     date.setId("rollback-date");
-    date.setLabel(getTranslation("rollback.date"));
     date.setHelperText(getTranslation("rollback.date.helper"));
     method.addValueChangeListener(event -> changed());
     count.addValueChangeListener(event -> changed());
@@ -67,12 +68,19 @@ class RollbackTargetInput extends Composite<Div> {
       }
     });
     date.addValueChangeListener(event -> changed());
-    Span label = new Span(getTranslation("rollback.method"));
-    label.addClassName("lbui-eyebrow");
+    tag.setWidth("380px");
+    tag.setMaxWidth("100%");
+    // The visible captions are the lbui-labelled spans; the aria labels keep the fields named for assistive tech.
+    count.setAriaLabel(getTranslation("rollback.count"));
+    tag.setAriaLabel(getTranslation("rollback.tag"));
+    date.setAriaLabel(getTranslation("rollback.date"));
+    countGroup = labelled("rollback.count", count);
+    tagGroup = labelled("rollback.tag", tag);
+    dateGroup = labelled("rollback.date", date);
     Div content = getContent();
     content.setId("rollback-target-input");
-    content.addClassName("lbui-target-bar");
-    content.add(label, method, count, tag, date);
+    content.addClassName("lbui-target-bar-inline");
+    content.add(labelled("rollback.method", method), countGroup, tagGroup, dateGroup);
     showField();
   }
 
@@ -132,8 +140,17 @@ class RollbackTargetInput extends Composite<Div> {
 
   private void showField() {
     Selector selector = method.getValue();
-    count.setVisible(selector == Selector.COUNT);
-    tag.setVisible(selector == Selector.TAG);
-    date.setVisible(selector == Selector.DATE);
+    countGroup.setVisible(selector == Selector.COUNT);
+    tagGroup.setVisible(selector == Selector.TAG);
+    dateGroup.setVisible(selector == Selector.DATE);
+  }
+
+  /** A control under a small secondary caption, the same look as the other labelled groups of the row. */
+  private Div labelled(String labelKey, Component control) {
+    Span label = new Span(getTranslation(labelKey));
+    label.addClassName("lbui-labelled-label");
+    Div group = new Div(label, control);
+    group.addClassName("lbui-labelled");
+    return group;
   }
 }

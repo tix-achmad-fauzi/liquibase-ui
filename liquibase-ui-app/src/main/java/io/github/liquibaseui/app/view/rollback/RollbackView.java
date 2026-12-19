@@ -2,7 +2,6 @@ package io.github.liquibaseui.app.view.rollback;
 
 import com.vaadin.flow.component.AttachEvent;
 import com.vaadin.flow.component.html.Paragraph;
-import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.notification.NotificationVariant;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Span;
@@ -18,6 +17,7 @@ import io.github.liquibaseui.app.ui.BackgroundTasks;
 import io.github.liquibaseui.app.ui.Banner;
 import io.github.liquibaseui.app.ui.SegmentedToggle;
 import io.github.liquibaseui.app.ui.PreviewExecutePanel;
+import io.github.liquibaseui.app.ui.Toasts;
 import io.github.liquibaseui.core.domain.operation.ExecutionResult;
 import io.github.liquibaseui.core.domain.operation.RollbackTarget;
 import io.github.liquibaseui.core.domain.project.ConnectionId;
@@ -44,7 +44,6 @@ import java.util.Optional;
 @PermitAll
 public class RollbackView extends VerticalLayout implements HasDynamicTitle {
 
-  static final int NOTIFICATION_DURATION_MS = 5000;
 
   private final ProjectSession projectSession;
   private final BackgroundTasks backgroundTasks;
@@ -82,7 +81,7 @@ public class RollbackView extends VerticalLayout implements HasDynamicTitle {
     this.loader = new RollbackScopeLoader(statusService, rollbackService);
     this.panel = new PreviewExecutePanel(backgroundTasks, executionService, dirtyTreeConfirmationService);
     setId("screen-rollback");
-    addClassName("lbui-page");
+    addClassNames("lbui-page", "lbui-page--narrow");
     setPadding(false);
     setSpacing(false);
     emptyState.setId("rollback-empty");
@@ -95,9 +94,12 @@ public class RollbackView extends VerticalLayout implements HasDynamicTitle {
       }
     });
     Span targetLabel = new Span(getTranslation("rollback.target"));
-    targetLabel.addClassName("lbui-eyebrow");
-    targetRow.addClassName("lbui-target-bar");
-    targetRow.add(targetLabel, targets, targetInput);
+    targetLabel.addClassName("lbui-labelled-label");
+    Div targetGroup = new Div(targetLabel, targets);
+    targetGroup.addClassName("lbui-labelled");
+    // Top-aligned so the captions share one top edge; the tag and date helper text hangs below its input.
+    targetRow.addClassNames("lbui-target-bar", "lbui-target-bar--top");
+    targetRow.add(targetGroup, targetInput);
     blocked.getElement().setAttribute("id", "rollback-blocked");
     footer.setId("rollback-honesty");
     footer.addClassName("lbui-text-tertiary");
@@ -204,11 +206,9 @@ public class RollbackView extends VerticalLayout implements HasDynamicTitle {
   }
 
   private void executed(ExecutionResult result) {
-    Notification notification = new Notification(getTranslation(
-        result.success() ? "preview.result.success" : "preview.result.failed",
-        result.operationId().value().toString()), NOTIFICATION_DURATION_MS);
-    notification.addThemeVariants(result.success() ? NotificationVariant.SUCCESS : NotificationVariant.ERROR);
-    notification.open();
+    Toasts.show(getTranslation(result.success() ? "preview.result.success" : "preview.result.failed",
+        result.operationId().value().toString()),
+        result.success() ? NotificationVariant.SUCCESS : NotificationVariant.ERROR);
     reload();
   }
 

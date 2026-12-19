@@ -7,7 +7,9 @@ import static org.mockito.Mockito.when;
 import com.vaadin.browserless.SpringBrowserlessTest;
 import com.vaadin.flow.component.badge.Badge;
 import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.card.Card;
 import com.vaadin.flow.component.html.Paragraph;
+import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.select.Select;
 import com.vaadin.flow.component.textfield.TextArea;
@@ -122,6 +124,17 @@ class AuthoringViewTest extends SpringBrowserlessTest {
     assertThat(stream.getItemEnabledProvider().test(ChangelogStream.DDL)).isTrue();
     assertThat(stream.getItemEnabledProvider().test(ChangelogStream.DML)).isFalse();
     assertThat(stream.getHelperText()).isEqualTo("This logical database has no DML changelog.");
+  }
+
+  @Test
+  void stepContainers_haveNoInlineWidth_soThePanelMarginKeepsThemInsideTheCard() {
+    navigate(AuthoringView.class);
+
+    // The SQL step is hidden on step 1, so look the steps up in the card's children, not by visible id.
+    List<VerticalLayout> steps = $(Card.class).id("authoring-panel").getChildren()
+        .filter(VerticalLayout.class::isInstance).map(VerticalLayout.class::cast).toList();
+    assertThat(steps).extracting(step -> step.getId().orElse("")).containsExactly("authoring-step-metadata", "authoring-step-sql");
+    assertThat(steps).allSatisfy(step -> assertThat(step.getElement().getStyle().get("width")).isNull());
   }
 
   @Test
@@ -328,14 +341,36 @@ class AuthoringViewTest extends SpringBrowserlessTest {
   }
 
   @Test
-  void withoutALogicalDatabase_stepOneShowsAMessage_andNextIsDisabled() throws IOException {
+  void withoutALogicalDatabase_onlyTheMessageShows_andPanelAndButtonsAreHidden() throws IOException {
     openProject(false, false);
     navigate(AuthoringView.class);
 
     assertThat($(Paragraph.class).id("authoring-no-database").isVisible()).isTrue();
     assertThat($(Paragraph.class).id("authoring-no-database").getText())
         .isEqualTo("Open a project and select a logical database in the top bar to author a changeset.");
-    assertThat($(Button.class).id("authoring-next").isEnabled()).isFalse();
+    assertThat($(Card.class).withId("authoring-panel").exists()).isFalse();
+    assertThat($(Button.class).withId("authoring-next").exists()).isFalse();
+    assertThat($(Button.class).withId("authoring-generate").exists()).isFalse();
+  }
+
+  @Test
+  void onePanel_switchesItsTitleAndContentPerStep() {
+    navigate(AuthoringView.class);
+    Card panel = $(Card.class).id("authoring-panel");
+
+    assertThat(panel.getTitleAsText()).isEqualTo("Step 1 of 2: Metadata");
+    assertThat($(Card.class).all()).hasSize(1);
+    assertThat($(VerticalLayout.class).id("authoring-step-metadata").isVisible()).isTrue();
+    assertThat($(VerticalLayout.class).withId("authoring-step-sql").exists()).isFalse();
+    assertThat($(Paragraph.class).withId("authoring-no-database").exists()).isFalse();
+
+    test(field("authoring-title")).setValue("Add Orders Table");
+    test(field("authoring-comment")).setValue("why");
+    click("authoring-next");
+
+    assertThat(panel.getTitleAsText()).isEqualTo("Step 2 of 2: SQL");
+    assertThat($(VerticalLayout.class).withId("authoring-step-metadata").exists()).isFalse();
+    assertThat($(VerticalLayout.class).id("authoring-step-sql").isVisible()).isTrue();
   }
 
   @Test
@@ -370,5 +405,13 @@ class AuthoringViewTest extends SpringBrowserlessTest {
 
   private void click(String id) {
     test($(Button.class).id(id)).click();
+  }
+
+  @Test
+  void page_carriesItsDesignWidthClass() {
+    navigate(AuthoringView.class);
+
+    assertThat(getCurrentView().getElement().getClassList()).contains("lbui-page", "lbui-page--narrow")
+        .doesNotContain("lbui-page--wide");
   }
 }

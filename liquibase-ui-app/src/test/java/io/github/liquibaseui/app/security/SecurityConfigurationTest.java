@@ -118,6 +118,8 @@ class SecurityConfigurationTest {
     assertThat(privilegeEvaluator.isAllowed("/" + AppShell.APP_STYLESHEET, anonymous)).isTrue();
     assertThat(privilegeEvaluator.isAllowed("/" + BrandLogo.LOGO, anonymous)).as("login page logo").isTrue();
     assertThat(privilegeEvaluator.isAllowed("/" + BrandLogo.LOGO_DARK, anonymous)).isTrue();
+    assertThat(privilegeEvaluator.isAllowed("/" + BrandLogo.MARK, anonymous)).as("sign-in mark").isTrue();
+    assertThat(privilegeEvaluator.isAllowed("/" + BrandLogo.MARK_DARK, anonymous)).isTrue();
     assertThat(privilegeEvaluator.isAllowed("/" + BrandLogo.FAVICON, anonymous)).as("favicon").isTrue();
     assertThat(privilegeEvaluator.isAllowed("/settings", anonymous)).as("views stay protected").isFalse();
   }

@@ -26,7 +26,6 @@ public class PreviewExecutePanel extends Composite<VerticalLayout> {
   private final BackgroundTasks backgroundTasks;
   private final ExecutionFlow executionFlow;
 
-  private final ProtectedBadge protectedBadge = new ProtectedBadge();
   private final PreviewSqlSection sqlSection = new PreviewSqlSection();
   private final ProtectionSection protection = new ProtectionSection(
       typed -> update(this.gate.withTypedConnectionName(typed)), reason -> update(this.gate.withOverrideReason(reason)));
@@ -54,7 +53,7 @@ public class PreviewExecutePanel extends Composite<VerticalLayout> {
     getContent().setId("preview-execute-panel");
     getContent().setPadding(false);
     getContent().setWidthFull();
-    getContent().add(protectedBadge, sqlSection, protection, actions, result);
+    getContent().add(sqlSection, protection, actions, result);
     refresh();
   }
 
@@ -72,7 +71,7 @@ public class PreviewExecutePanel extends Composite<VerticalLayout> {
     this.connection = Objects.requireNonNull(connection, "connection is required");
     gate = gate.withProtectedEnvironment(protectedEnvironment, connection.name()).withTypedConnectionName("");
     protection.setTarget(connection.name(), protectedEnvironment);
-    protectedBadge.getContent().setVisible(protectedEnvironment);
+    sqlSection.setProtected(protectedEnvironment);
     clearPreview();
     result.hide();
   }
@@ -83,7 +82,7 @@ public class PreviewExecutePanel extends Composite<VerticalLayout> {
     connection = null;
     planner = null;
     gate = gate.withProtectedEnvironment(false, "").withTypedConnectionName("");
-    protectedBadge.getContent().setVisible(false);
+    sqlSection.setProtected(false);
     protection.clearTarget();
     clearPreview();
     result.hide();

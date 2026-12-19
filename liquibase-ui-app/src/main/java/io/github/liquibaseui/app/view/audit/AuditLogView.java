@@ -61,7 +61,7 @@ public class AuditLogView extends VerticalLayout implements HasDynamicTitle {
     this.loader = new AuditLoader(auditService);
     this.formatter = new AuditExportFormatter(clock);
     setId("screen-audit");
-    addClassName("lbui-page");
+    addClassNames("lbui-page", "lbui-page--wide");
     setPadding(false);
     emptyState.setId("audit-empty");
     emptyState.setVisible(false);

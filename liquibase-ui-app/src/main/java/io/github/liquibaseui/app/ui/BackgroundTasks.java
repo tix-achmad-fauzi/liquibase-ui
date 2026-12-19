@@ -4,7 +4,6 @@ import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.ComponentUtil;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.UIDetachedException;
-import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.notification.NotificationVariant;
 import com.vaadin.flow.shared.Registration;
 import io.github.liquibaseui.core.error.CoreException;
@@ -46,7 +45,6 @@ public class BackgroundTasks {
   /** CSS class set on an owner while at least one of its tasks runs. */
   public static final String BUSY_CLASS_NAME = "lbui-busy";
   static final String SERVER_BUSY_KEY = "error.server-busy";
-  static final int NOTIFICATION_DURATION_MS = 5000;
 
   private static final Logger LOG = LoggerFactory.getLogger(BackgroundTasks.class);
   private static final String BUSY_COUNT = BackgroundTasks.class.getName() + ".busyCount";
@@ -238,8 +236,6 @@ public class BackgroundTasks {
   }
 
   private static void showError(UI ui, String messageKey) {
-    Notification notification = new Notification(ui.getTranslation(messageKey), NOTIFICATION_DURATION_MS);
-    notification.addThemeVariants(NotificationVariant.ERROR);
-    notification.open();
+    Toasts.show(ui.getTranslation(messageKey), NotificationVariant.ERROR);
   }
 }

@@ -20,7 +20,9 @@ class RecentProjectsList extends Composite<Div> {
     Div root = getContent();
     root.setId("recent-projects");
     root.addClassName("lbui-first-launch-recent");
-    root.add(new H3(getTranslation("firstlaunch.recent.title")));
+    H3 title = new H3(getTranslation("firstlaunch.recent.title"));
+    title.addClassName("lbui-first-launch-recent-title");
+    root.add(title);
     for (int index = 0; index < recentProjects.size(); index++) {
       Path project = recentProjects.get(index);
       Button open = new Button(displayPath.apply(project), event -> onOpen.accept(project));

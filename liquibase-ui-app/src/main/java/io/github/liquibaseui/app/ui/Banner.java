@@ -9,8 +9,8 @@ import java.util.Locale;
 import java.util.Objects;
 
 /**
- * An error or warning banner with an icon and text (protected environment, DRIVER_MISSING, rollback
- * blocked). It is a live-region alert; the text must already be translated by the caller.
+ * An error, warning, info or success banner with an icon and text (protected environment, DRIVER_MISSING, rollback
+ * blocked). Error and warning are live-region alerts, info and success are status messages; the text must already be translated by the caller.
  */
 public class Banner extends Composite<Div> {
 
@@ -18,7 +18,8 @@ public class Banner extends Composite<Div> {
   public enum Kind {
     ERROR(VaadinIcon.EXCLAMATION_CIRCLE, "alert"),
     WARNING(VaadinIcon.WARNING, "alert"),
-    INFO(VaadinIcon.INFO_CIRCLE, "status");
+    INFO(VaadinIcon.INFO_CIRCLE, "status"),
+    SUCCESS(VaadinIcon.CHECK_CIRCLE, "status");
 
     private final VaadinIcon icon;
     private final String role;

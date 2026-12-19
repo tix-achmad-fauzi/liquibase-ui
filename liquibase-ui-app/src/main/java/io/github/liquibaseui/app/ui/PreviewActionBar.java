@@ -3,7 +3,6 @@ package io.github.liquibaseui.app.ui;
 import com.vaadin.flow.component.Composite;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
-import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import java.util.Objects;
 
@@ -16,7 +15,6 @@ class PreviewActionBar extends Composite<HorizontalLayout> {
   PreviewActionBar(Runnable onPreview, Runnable onExecute) {
     preview.setId("preview-run");
     preview.setText(getTranslation("preview.preview"));
-    preview.setIcon(VaadinIcon.EYE.create());
     preview.addClassName("lbui-button--primary-outline");
     preview.addClickListener(event -> onPreview.run());
     execute.setId("preview-execute");

@@ -42,6 +42,7 @@ class ConnectionForm extends Composite<Panel> {
   private final Binder<ConnectionDraft> binder = new Binder<>();
   private final FormBinding form = new FormBinding(binder, this);
   private final Pill engineBadge = new Pill("");
+  private final Span title = new Span();
   private final TestOutcome testResult = new TestOutcome();
   private final TextField name = form.textField("name");
   private final ConnectionSelectors selectors = new ConnectionSelectors(this::getTranslation);
@@ -63,8 +64,12 @@ class ConnectionForm extends Composite<Panel> {
   ConnectionForm(boolean editable, Runnable onTest, Runnable onSave) {
     Panel panel = getContent();
     panel.setId("connection-form");
-    panel.setTitle(getTranslation("connections.form.newTitle"));
-    HorizontalLayout actions = selectors.actions(engineBadge, editable, onTest, onSave);
+    title.setId("connection-form-title");
+    title.setText(getTranslation("connections.form.newTitle"));
+    Div heading = new Div(title, engineBadge);
+    heading.addClassName("lbui-connection-title");
+    panel.getContent().setTitle(heading);
+    HorizontalLayout actions = selectors.actions(editable, onTest, onSave);
     panel.setActions(actions);
 
     engineType.addValueChangeListener(event -> {
@@ -101,7 +106,7 @@ class ConnectionForm extends Composite<Panel> {
     testResult.clear();
     binder.readBean(connectionDraft);
     portDefaults.reset(connectionDraft);
-    getContent().setTitle(connectionDraft.persisted()
+    title.setText(connectionDraft.persisted()
         ? connectionDraft.getName()
         : getTranslation("connections.form.newTitle"));
     getContent().setVisible(true);

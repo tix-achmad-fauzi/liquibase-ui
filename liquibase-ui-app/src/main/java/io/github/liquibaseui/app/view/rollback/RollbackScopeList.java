@@ -35,7 +35,8 @@ class RollbackScopeList extends Composite<Panel> {
     order.addClassName("lbui-text-tertiary");
     card.setActions(order);
     grid.setId("rollback-grid");
-    grid.addClassName("lbui-table");
+    grid.addClassNames("lbui-table", "lbui-table--headless");
+    grid.setAriaLabel(getTranslation("rollback.scope.changeset"));
     grid.setAllRowsVisible(true);
     grid.setEmptyStateText(getTranslation("rollback.scope.empty"));
     grid.addColumn(new ComponentRenderer<>(this::row)).setKey(ROW_COLUMN)

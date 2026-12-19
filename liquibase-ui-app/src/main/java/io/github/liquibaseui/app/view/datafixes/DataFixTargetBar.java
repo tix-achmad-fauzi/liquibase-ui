@@ -22,7 +22,7 @@ class DataFixTargetBar extends Composite<Div> {
     targets.setId("datafixes-target");
     targets.setItemLabelGenerator(DatabaseConnection::name);
     Span label = new Span(getTranslation("datafixes.target"));
-    label.addClassName("lbui-eyebrow");
+    label.addClassName("lbui-caption");
     Span note = new Span(getTranslation("datafixes.note", trackingTable));
     note.setId("datafixes-note");
     note.addClassName("lbui-text-secondary");

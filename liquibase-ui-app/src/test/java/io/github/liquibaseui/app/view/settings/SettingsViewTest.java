@@ -299,4 +299,13 @@ class SettingsViewTest extends SpringBrowserlessTest {
   private static Path vaultFile() {
     return DIRECTORIES.dataDir().resolve(SettingsView.VAULT_FILE);
   }
+
+  @Test
+  @WithMockUser(username = "ada", roles = "ADMIN")
+  void page_carriesItsDesignWidthClass() {
+    navigate(SettingsView.class);
+
+    assertThat(getCurrentView().getElement().getClassList()).contains("lbui-page", "lbui-page--narrow")
+        .doesNotContain("lbui-page--wide");
+  }
 }

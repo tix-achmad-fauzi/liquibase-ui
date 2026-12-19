@@ -10,8 +10,8 @@ import com.vaadin.flow.component.html.H3;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.VaadinIcon;
-import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.notification.NotificationVariant;
+import io.github.liquibaseui.app.ui.Toasts;
 
 /**
  * Empty state and the three numbered steps of mockup 10. Each step shows an example with a Copy
@@ -19,7 +19,6 @@ import com.vaadin.flow.component.notification.NotificationVariant;
  */
 class FirstLaunchSteps extends Composite<Div> {
 
-  static final int NOTIFICATION_DURATION_MS = 3000;
 
   private final Span driverScanState = new Span();
 
@@ -88,8 +87,6 @@ class FirstLaunchSteps extends Composite<Div> {
   }
 
   private void notify(String key, NotificationVariant variant) {
-    Notification notification = new Notification(getTranslation(key), NOTIFICATION_DURATION_MS);
-    notification.addThemeVariants(variant);
-    notification.open();
+    Toasts.show(getTranslation(key), variant);
   }
 }

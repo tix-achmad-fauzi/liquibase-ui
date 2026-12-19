@@ -13,7 +13,8 @@ class PromotionTagField extends TextField {
     setId("promote-tag");
     setValueChangeMode(ValueChangeMode.EAGER);
     setClearButtonVisible(true);
-    setWidthFull();
+    setWidth("380px");
+    setMaxWidth("100%");
     addValueChangeListener(event -> onChange.run());
   }
 

@@ -3,6 +3,7 @@ package io.github.liquibaseui.app.ui;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -10,11 +11,12 @@ import static org.mockito.Mockito.when;
 
 import com.vaadin.browserless.SpringBrowserlessTest;
 import com.vaadin.flow.component.UI;
-import com.vaadin.flow.component.badge.Badge;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.confirmdialog.ConfirmDialog;
 import com.vaadin.flow.component.html.Anchor;
+import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Paragraph;
+import com.vaadin.flow.component.html.Pre;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.textfield.TextArea;
 import io.github.liquibaseui.app.TestServerDirectories;
@@ -34,8 +36,8 @@ import io.github.liquibaseui.core.domain.project.EnvironmentId;
 import io.github.liquibaseui.core.domain.project.LogicalDatabaseId;
 import io.github.liquibaseui.core.error.CoreException;
 import io.github.liquibaseui.core.error.ErrorCode;
-import io.github.liquibaseui.core.port.AuditRepository;
 import io.github.liquibaseui.core.port.AuditRepository.AuditEvent;
+import io.github.liquibaseui.core.port.AuditRepository;
 import io.github.liquibaseui.core.port.ClockPort;
 import io.github.liquibaseui.core.port.GitStatusPort;
 import io.github.liquibaseui.core.port.MigrationEngine;
@@ -124,25 +126,36 @@ class PreviewExecutePanelTest extends SpringBrowserlessTest {
     assertThat(button("preview-run").isEnabled()).isTrue();
     assertThat(button("preview-execute").isEnabled()).as("not previewed").isFalse();
     assertThat($(Anchor.class).withId("preview-download").exists()).isFalse();
+    assertThat($(Pre.class).withId("preview-sql").exists()).as("no SQL before a preview").isFalse();
+    assertThat($(Div.class).id("preview-sql-placeholder").getText()).isEqualTo("SQL that Liquibase will run (secrets redacted)");
 
     test(button("preview-run")).click();
 
-    String shown = $(TextArea.class).id("preview-sql").getValue();
+    assertThat($(Div.class).withId("preview-sql-placeholder").exists()).as("placeholder hidden after a preview").isFalse();
+    String shown = $(Pre.class).id("preview-sql").getText();
     assertThat(shown).contains("CREATE TABLE orders").doesNotContain("hunter2")
         .contains("jdbc:postgresql://***@prod-db").contains("password=***");
     assertThat(panel.shownSql()).isEqualTo(shown);
     String meta = $(Paragraph.class).id("preview-meta").getText();
     assertThat(meta).startsWith("Fingerprint ").contains(" · expires ");
     assertThat(button("preview-execute").isEnabled()).isTrue();
+    assertThat(button("preview-copy").getText()).isEqualTo("Copy SQL");
     assertThat(button("preview-copy").isEnabled()).isTrue();
+    // Copy SQL and Download SQL share one small secondary look (class on the button, class on the link).
+    assertThat(button("preview-copy").getClassNames()).contains("lbui-button--secondary-small");
+    assertThat($(Anchor.class).id("preview-download").getClassNames()).contains("lbui-button-link");
+    assertThat($(Anchor.class).id("preview-download").getText()).isEqualTo("Download SQL");
     assertThat($(Anchor.class).id("preview-download").isVisible()).isTrue();
+    assertThat($(Pre.class).id("preview-sql").getElement().getAttribute("tabindex")).isEqualTo("0");
     assertThat($(Anchor.class).id("preview-download").getHref()).isNotBlank();
   }
 
   @Test
   void protectedEnvironment_requiresTheExactConnectionName() {
     target(true);
-    assertThat($(Badge.class).id("preview-protected").isVisible()).isTrue();
+    assertThat($(Pill.class).id("preview-protected").isVisible()).isTrue();
+    assertThat($(Pill.class).id("preview-protected").getText()).isEqualTo("Protected environment");
+    assertThat($(Pill.class).id("preview-protected").getClassNames()).contains("lbui-pill--error");
     test(button("preview-run")).click();
 
     assertThat(button("preview-execute").isEnabled()).as("name not typed").isFalse();
@@ -165,7 +178,7 @@ class PreviewExecutePanelTest extends SpringBrowserlessTest {
   void unprotectedEnvironment_hidesBannerAndConfirmation() {
     target(false);
 
-    assertThat($(Badge.class).withId("preview-protected").exists()).isFalse();
+    assertThat($(Pill.class).withId("preview-protected").exists()).isFalse();
     assertThat($(TypedConfirmationField.class).withId("preview-confirmation").exists()).isFalse();
   }
 
@@ -182,9 +195,28 @@ class PreviewExecutePanelTest extends SpringBrowserlessTest {
     assertThat(events.getAllValues()).extracting(AuditEvent::eventType)
         .containsExactly("OPERATION_STARTED", "OPERATION_SUCCEEDED");
     String operationId = events.getValue().operationId().value().toString();
-    assertThat($(Paragraph.class).id("preview-result").getText()).isEqualTo("Executed. Audit id: " + operationId);
+    assertThat($(Banner.class).id("preview-result").getElement().getTextRecursively()).isEqualTo("Executed. Audit id: " + operationId);
+    assertThat($(Banner.class).id("preview-result").kind()).isEqualTo(Banner.Kind.SUCCESS);
+    assertThat($(Banner.class).id("preview-result").getElement().getAttribute("data-outcome")).isEqualTo("success");
     assertThat(button("preview-execute").isEnabled()).as("a plan runs once").isFalse();
-    assertThat($(TextArea.class).id("preview-sql").getValue()).isEmpty();
+    assertThat($(Pre.class).withId("preview-sql").exists()).isFalse();
+  }
+
+  @Test
+  void engineFailure_isAnErrorBannerWithTheAuditId() {
+    doAnswer(invocation -> {
+      OperationPlan plan = invocation.getArgument(0);
+      return new ExecutionResult(plan.id(), false, "boom", T0.plusSeconds(5));
+    }).when(migrationEngine).execute(any(), anyString());
+    target(false);
+    test(button("preview-run")).click();
+
+    test(button("preview-execute")).click();
+
+    Banner banner = $(Banner.class).id("preview-result");
+    assertThat(banner.kind()).isEqualTo(Banner.Kind.ERROR);
+    assertThat(banner.getElement().getAttribute("data-outcome")).isEqualTo("failure");
+    assertThat(banner.getElement().getTextRecursively()).startsWith("Liquibase reported a failure. Audit id: ");
   }
 
   @Test
@@ -200,8 +232,10 @@ class PreviewExecutePanelTest extends SpringBrowserlessTest {
     verify(migrationEngine, never()).execute(any(), anyString());
     verify(auditRepository, never()).append(any());
     assertThat(button("preview-execute").isEnabled()).isFalse();
-    assertThat($(Paragraph.class).id("preview-result").getText())
+    assertThat($(Banner.class).id("preview-result").getElement().getTextRecursively())
         .isEqualTo("The execution did not complete. Preview again before retrying.");
+    assertThat($(Banner.class).id("preview-result").kind()).isEqualTo(Banner.Kind.ERROR);
+    assertThat($(Banner.class).id("preview-result").getElement().getAttribute("data-outcome")).isEqualTo("failure");
 
     when(clockPort.now()).thenReturn(T0.plus(Duration.ofMinutes(20)));
     test(button("preview-run")).click();
@@ -225,7 +259,7 @@ class PreviewExecutePanelTest extends SpringBrowserlessTest {
     test($(ConfirmDialog.class).last()).confirm();
 
     verify(migrationEngine).execute(any(), anyString());
-    assertThat($(Paragraph.class).id("preview-result").getText()).startsWith("Executed. Audit id: ");
+    assertThat($(Banner.class).id("preview-result").getElement().getTextRecursively()).startsWith("Executed. Audit id: ");
   }
 
   @Test
@@ -277,7 +311,7 @@ class PreviewExecutePanelTest extends SpringBrowserlessTest {
     test(button("preview-run")).click();
     target(false);
     assertThat(button("preview-execute").isEnabled()).isFalse();
-    assertThat($(TextArea.class).id("preview-sql").getValue()).isEmpty();
+    assertThat($(Pre.class).withId("preview-sql").exists()).isFalse();
   }
 
   @Test
@@ -306,7 +340,7 @@ class PreviewExecutePanelTest extends SpringBrowserlessTest {
     test(button("preview-run")).click();
 
     assertThat(button("preview-execute").isEnabled()).isFalse();
-    assertThat($(TextArea.class).id("preview-sql").getValue()).isEmpty();
+    assertThat($(Pre.class).withId("preview-sql").exists()).isFalse();
   }
 
   // ---- fixtures -------------------------------------------------------------------------------

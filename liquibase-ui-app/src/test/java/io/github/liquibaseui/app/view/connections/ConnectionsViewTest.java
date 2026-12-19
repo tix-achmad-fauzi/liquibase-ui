@@ -493,4 +493,29 @@ class ConnectionsViewTest extends SpringBrowserlessTest {
           });
     }
   }
+
+  @Test
+  @WithMockUser(username = "ada", roles = "ADMIN")
+  void formHeader_putsTheEnginePillNextToTheTitle_andTheButtonsAtTheRight() {
+    navigate(ConnectionsView.class);
+    test($(Button.class).id("connection-new")).click();
+
+    com.vaadin.flow.component.html.Span title = $(com.vaadin.flow.component.html.Span.class).id("connection-form-title");
+    com.vaadin.flow.component.Component heading = title.getParent().orElseThrow();
+    assertThat(heading.getElement().getClassList()).contains("lbui-connection-title");
+    assertThat(heading.getChildren().anyMatch(child -> child.hasClassName("lbui-pill"))).isTrue();
+    assertThat($(Button.class).id("connection-test").findAncestor(com.vaadin.flow.component.card.Card.class))
+        .isSameAs(heading.findAncestor(com.vaadin.flow.component.card.Card.class));
+    assertThat(heading.findAncestor(com.vaadin.flow.component.card.Card.class).getHeaderSuffix()
+        .getElement().getTextRecursively()).contains("Test connection").doesNotContain("PostgreSQL");
+  }
+
+  @Test
+  @WithMockUser(username = "ada", roles = "ADMIN")
+  void page_carriesItsDesignWidthClass() {
+    navigate(ConnectionsView.class);
+
+    assertThat(getCurrentView().getElement().getClassList()).contains("lbui-page", "lbui-page--wide")
+        .doesNotContain("lbui-page--narrow");
+  }
 }

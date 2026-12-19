@@ -9,17 +9,15 @@ import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.VaadinIcon;
-import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
-import io.github.liquibaseui.app.ui.Panel;
 import io.github.liquibaseui.app.view.promote.PromoteLoader.Model;
 import io.github.liquibaseui.core.domain.operation.GateBlockCode;
 import io.github.liquibaseui.core.domain.operation.PromotionGateResult;
 
 /**
- * The PROMOTABLE PREFIX card of mockup 3: how many changesets a promotion applies, why, the gate
+ * The PROMOTABLE PREFIX card of mockup 3 (docs/v13 G16: one tinted card, no header strip): how many changesets a promotion applies, why, the gate
  * override (start or remove) and the approval state of the previewed plan.
  */
-class PrefixCard extends Composite<Panel> {
+class PrefixCard extends Composite<Div> {
 
   private final Span count = new Span();
   private final Paragraph explanation = new Paragraph();
@@ -29,9 +27,11 @@ class PrefixCard extends Composite<Panel> {
   private final Div actionSlot = new Div();
 
   PrefixCard(Runnable onOverride, Runnable onRemoveOverride) {
-    Panel card = getContent();
+    Div card = getContent();
     card.setId("promote-prefix");
-    card.setTitle(getTranslation("promote.prefix.title"));
+    card.addClassName("lbui-prefix-card");
+    Span eyebrow = new Span(getTranslation("promote.prefix.title"));
+    eyebrow.addClassNames("lbui-eyebrow", "lbui-promote-eyebrow");
     count.setId("promote-prefix-count");
     count.addClassName("lbui-promote-count");
     explanation.setId("promote-prefix-text");
@@ -47,12 +47,10 @@ class PrefixCard extends Composite<Panel> {
     removeOverride.setId("promote-override-remove");
     removeOverride.setText(getTranslation("promote.override.remove"));
     removeOverride.addClickListener(event -> onRemoveOverride.run());
-    HorizontalLayout actions = new HorizontalLayout(override, removeOverride, approval);
-    actions.setAlignItems(HorizontalLayout.Alignment.BASELINE);
     actionSlot.addClassName("lbui-promote-slot");
-    Div aside = new Div(actionSlot, actions);
+    Div aside = new Div(actionSlot, override, removeOverride, approval);
     aside.addClassName("lbui-promote-aside");
-    Div body = new Div(count, explanation, aside);
+    Div body = new Div(eyebrow, count, explanation, aside);
     body.addClassName("lbui-promote-summary");
     card.add(body);
   }

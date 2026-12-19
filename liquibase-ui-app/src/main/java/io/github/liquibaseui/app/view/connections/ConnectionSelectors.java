@@ -5,7 +5,6 @@ import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.textfield.PasswordField;
-import io.github.liquibaseui.app.ui.Pill;
 import io.github.liquibaseui.core.domain.project.EngineType;
 import io.github.liquibaseui.core.domain.project.Environment;
 import io.github.liquibaseui.core.domain.project.EnvironmentId;
@@ -61,12 +60,12 @@ final class ConnectionSelectors {
     return translate.apply("connections.engine." + type.name());
   }
 
-  /** Header actions: engine badge, Test and (when editable) Save. */
-  HorizontalLayout actions(Pill engineBadge, boolean editable, Runnable onTest, Runnable onSave) {
+  /** Header actions: Test and (when editable) Save. The engine pill sits with the title. */
+  HorizontalLayout actions(boolean editable, Runnable onTest, Runnable onSave) {
     Button testButton = new Button(translate.apply("connections.form.test"), event -> onTest.run());
     testButton.setId("connection-test");
     testButton.addClassName("lbui-button--primary-outline");
-    HorizontalLayout actions = new HorizontalLayout(engineBadge, testButton);
+    HorizontalLayout actions = new HorizontalLayout(testButton);
     if (editable) {
       Button saveButton = new Button(translate.apply("connections.form.save"), event -> onSave.run());
       saveButton.setId("connection-save");

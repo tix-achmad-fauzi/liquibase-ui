@@ -105,7 +105,7 @@ public class ConnectionsView extends VerticalLayout implements HasDynamicTitle {
         },
         exception -> notices.error(exception.getCode()));
     setId("screen-connections");
-    addClassName("lbui-page");
+    addClassNames("lbui-page", "lbui-page--wide");
     setPadding(false);
 
     Div masterDetail = new Div(list, form);

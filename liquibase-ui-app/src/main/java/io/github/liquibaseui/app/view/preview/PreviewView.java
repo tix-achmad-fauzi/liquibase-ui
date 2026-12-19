@@ -4,7 +4,6 @@ import com.vaadin.flow.component.AttachEvent;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
-import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.router.HasDynamicTitle;
 import com.vaadin.flow.router.Route;
@@ -13,7 +12,6 @@ import io.github.liquibaseui.app.navigation.NavigationRegistry;
 import io.github.liquibaseui.app.service.DirtyTreeConfirmationService;
 import io.github.liquibaseui.app.session.ProjectSession;
 import io.github.liquibaseui.app.ui.BackgroundTasks;
-import io.github.liquibaseui.app.ui.Panel;
 import io.github.liquibaseui.app.ui.PreviewExecutePanel;
 import io.github.liquibaseui.app.ui.SegmentedToggle;
 import io.github.liquibaseui.core.domain.operation.OperationType;
@@ -43,8 +41,7 @@ public class PreviewView extends VerticalLayout implements HasDynamicTitle {
   private final Paragraph emptyState = new Paragraph();
   private final SegmentedToggle<DatabaseConnection> connection;
   private final SegmentedToggle<OperationType> operation;
-  private final HorizontalLayout selectorRow = new HorizontalLayout();
-  private final Panel selectors = new Panel();
+  private final Div selectors = new Div();
   private final PreviewExecutePanel panel;
   private Project project;
 
@@ -59,15 +56,14 @@ public class PreviewView extends VerticalLayout implements HasDynamicTitle {
     this.plans = new PreviewPlans(operationPlanner);
     this.panel = new PreviewExecutePanel(backgroundTasks, executionService, dirtyTreeConfirmationService);
     setId("screen-preview");
-    addClassName("lbui-page");
+    addClassNames("lbui-page", "lbui-page--narrow");
     setPadding(false);
     setSpacing(false);
     connection = new SegmentedToggle<>(getTranslation("preview.connection"), List.of(), this::connectionLabel);
     operation = new SegmentedToggle<>(getTranslation("preview.operation"), List.of(),
         type -> getTranslation("preview.operation." + type.name()));
-    selectorRow.add(captioned("preview.connection", connection), captioned("preview.operation", operation));
-    selectorRow.setWidthFull();
-    selectors.add(selectorRow);
+    selectors.addClassNames("lbui-target-bar", "lbui-target-bar--bottom");
+    selectors.add(captioned("preview.connection", connection), captioned("preview.operation", operation));
     emptyState.setId("preview-empty");
     emptyState.setVisible(false);
 
@@ -82,9 +78,9 @@ public class PreviewView extends VerticalLayout implements HasDynamicTitle {
 
   private Div captioned(String captionKey, SegmentedToggle<?> toggle) {
     Span caption = new Span(getTranslation(captionKey));
-    caption.addClassName("lbui-eyebrow");
+    caption.addClassName("lbui-labelled-label");
     Div group = new Div(caption, toggle);
-    group.addClassName("lbui-preview-selector");
+    group.addClassName("lbui-labelled");
     return group;
   }
 

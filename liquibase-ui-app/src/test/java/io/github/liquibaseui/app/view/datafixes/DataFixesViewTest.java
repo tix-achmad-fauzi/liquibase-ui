@@ -11,21 +11,21 @@ import static org.mockito.Mockito.when;
 
 import com.vaadin.browserless.SpringBrowserlessTest;
 import com.vaadin.flow.component.Component;
-import com.vaadin.flow.component.badge.Badge;
-import io.github.liquibaseui.app.ui.Banner;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.checkbox.Checkbox;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.grid.GridTester;
 import com.vaadin.flow.component.html.Paragraph;
+import com.vaadin.flow.component.html.Pre;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.radiobutton.RadioButtonGroup;
-import com.vaadin.flow.component.textfield.TextArea;
 import io.github.liquibaseui.app.TestServerDirectories;
 import io.github.liquibaseui.app.bootstrap.LiquibaseUiApplication;
 import io.github.liquibaseui.app.session.ProjectSession;
 import io.github.liquibaseui.app.ui.BackgroundTasks;
+import io.github.liquibaseui.app.ui.Banner;
+import io.github.liquibaseui.app.ui.Pill;
 import io.github.liquibaseui.app.ui.TypedConfirmationField;
 import io.github.liquibaseui.app.view.datafixes.DataFixLoader.Row;
 import io.github.liquibaseui.core.domain.changelog.ChangesetKey;
@@ -49,11 +49,11 @@ import io.github.liquibaseui.core.domain.project.LogicalDatabase;
 import io.github.liquibaseui.core.domain.project.LogicalDatabaseId;
 import io.github.liquibaseui.core.domain.project.Project;
 import io.github.liquibaseui.core.domain.project.ProjectId;
-import io.github.liquibaseui.core.port.AuditRepository;
 import io.github.liquibaseui.core.port.AuditRepository.AuditEvent;
+import io.github.liquibaseui.core.port.AuditRepository;
 import io.github.liquibaseui.core.port.ChangelogInspector;
-import io.github.liquibaseui.core.port.DatabaseStateReader;
 import io.github.liquibaseui.core.port.DatabaseStateReader.ChangesetStatus;
+import io.github.liquibaseui.core.port.DatabaseStateReader;
 import io.github.liquibaseui.core.port.GitStatusPort;
 import io.github.liquibaseui.core.port.MigrationEngine;
 import java.io.IOException;
@@ -193,7 +193,7 @@ class DataFixesViewTest extends SpringBrowserlessTest {
     test(checkbox(2)).click();
 
     test(button("preview-run")).click();
-    assertThat($(TextArea.class).id("preview-sql").getValue()).isEqualTo("-- update-count-sql 2 on DATABASECHANGELOG_DML");
+    assertThat($(Pre.class).id("preview-sql").getText()).isEqualTo("-- update-count-sql 2 on DATABASECHANGELOG_DML");
     test(button("preview-execute")).click();
 
     ArgumentCaptor<OperationPlan> executed = ArgumentCaptor.forClass(OperationPlan.class);
@@ -220,7 +220,7 @@ class DataFixesViewTest extends SpringBrowserlessTest {
     test(checkbox(3)).click();
 
     assertThat(button("preview-execute").isEnabled()).isFalse();
-    assertThat($(TextArea.class).id("preview-sql").getValue()).isEmpty();
+    assertThat($(Pre.class).withId("preview-sql").exists()).isFalse();
   }
 
   @Test
@@ -239,7 +239,7 @@ class DataFixesViewTest extends SpringBrowserlessTest {
     test(targets()).selectItem("orders@prod");
 
     assertThat(states()).containsExactly("idle", "idle", "idle", "idle");
-    assertThat($(Badge.class).id("preview-protected").isVisible()).isTrue();
+    assertThat($(Pill.class).id("preview-protected").isVisible()).isTrue();
     test(checkbox(0)).click();
     test(button("preview-run")).click();
     assertThat(button("preview-execute").isEnabled()).isFalse();
@@ -320,5 +320,26 @@ class DataFixesViewTest extends SpringBrowserlessTest {
     return new DatabaseConnection(ConnectionId.random(), name, environment.id(), database.id(), EngineType.POSTGRESQL,
         new ConnectionEndpoint(environment.name() + "-db", 5432, "orders", null), "orders_app", CredentialId.random(),
         new ArtifactId("sha", "local:file:pg.jar"));
+  }
+
+  @Test
+  void list_isHeadless_withACheckboxFirstAndTheChipLast_andTheCaptionIsSentenceCase() {
+    navigate(DataFixesView.class);
+
+    assertThat($(Grid.class).id("datafixes-grid").getClassNames()).contains("lbui-table--headless");
+    com.vaadin.flow.component.Component cell = grid().getCellComponent(0, DataFixList.ROW_COLUMN);
+    assertThat(cell.getElement().getClassList()).contains("lbui-fix-row");
+    assertThat(cell.getChildren().map(child -> child.getClass().getSimpleName()).toList())
+        .containsExactly("Checkbox", "Div", "StatusChip");
+    assertThat($(Span.class).all()).anyMatch(span -> span.hasClassName("lbui-caption")
+        && span.getText().equals("Target connection"));
+  }
+
+  @Test
+  void page_carriesItsDesignWidthClass() {
+    navigate(DataFixesView.class);
+
+    assertThat(getCurrentView().getElement().getClassList()).contains("lbui-page", "lbui-page--narrow")
+        .doesNotContain("lbui-page--wide");
   }
 }

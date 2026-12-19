@@ -6,11 +6,11 @@ import static org.mockito.Mockito.when;
 import com.vaadin.browserless.SpringBrowserlessTest;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.html.Image;
-import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.login.LoginForm;
 import io.github.liquibaseui.app.TestServerDirectories;
 import io.github.liquibaseui.app.bootstrap.LiquibaseUiApplication;
 import io.github.liquibaseui.app.security.FirstAdminSetupGuard;
+import io.github.liquibaseui.app.ui.Banner;
 import io.github.liquibaseui.app.ui.BrandLogo;
 import io.github.liquibaseui.app.view.firstlaunch.FirstLaunchView;
 import io.github.liquibaseui.app.view.setup.SetupView;
@@ -44,11 +44,14 @@ class LoginViewTest extends SpringBrowserlessTest {
     assertThat(form.getAction()).isEqualTo("login");
     assertThat(form.isForgotPasswordButtonVisible()).isFalse();
     assertThat(form.isError()).isFalse();
-    assertThat($(Paragraph.class).withId("login-setup-complete").exists()).as("hidden unless setup just finished").isFalse();
+    assertThat($(Banner.class).withId("login-setup-complete").exists()).as("hidden unless setup just finished").isFalse();
     assertThat(view.getPageTitle()).isEqualTo("Sign in · liquibase-ui");
     assertThat($(Image.class, $(BrandLogo.class).id("auth-logo")).all())
         .extracting(Image::getSrc)
-        .containsExactly(BrandLogo.LOGO, BrandLogo.LOGO_DARK);
+        .containsExactly(BrandLogo.MARK, BrandLogo.MARK_DARK);
+    assertThat($(com.vaadin.flow.component.html.Span.class).all()).extracting(span -> span.getText())
+        .contains("liquibase-ui", "Unofficial community UI");
+    assertThat(view.getClassNames()).contains("lbui-auth-page");
   }
 
   @Test
@@ -66,9 +69,10 @@ class LoginViewTest extends SpringBrowserlessTest {
 
     navigate("login?setup-complete", LoginView.class);
 
-    Paragraph message = $(Paragraph.class).id("login-setup-complete");
+    Banner message = $(Banner.class).id("login-setup-complete");
     assertThat(message.isVisible()).isTrue();
-    assertThat(message.getText()).isEqualTo("Administrator account created. Sign in to continue.");
+    assertThat(message.kind()).isEqualTo(Banner.Kind.SUCCESS);
+    assertThat(message.getElement().getTextRecursively()).contains("Administrator account created. Sign in to continue.");
   }
 
   @Test

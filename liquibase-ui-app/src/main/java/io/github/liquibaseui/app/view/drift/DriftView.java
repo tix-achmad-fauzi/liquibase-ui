@@ -1,8 +1,12 @@
 package io.github.liquibaseui.app.view.drift;
 
 import com.vaadin.flow.component.AttachEvent;
+import com.vaadin.flow.component.Component;
+import com.vaadin.flow.component.HasTheme;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.combobox.ComboBox;
+import com.vaadin.flow.component.button.ButtonVariant;
+import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
@@ -14,7 +18,6 @@ import io.github.liquibaseui.app.layout.MainLayout;
 import io.github.liquibaseui.app.navigation.NavigationRegistry;
 import io.github.liquibaseui.app.session.ProjectSession;
 import io.github.liquibaseui.app.ui.BackgroundTasks;
-import io.github.liquibaseui.app.ui.Panel;
 import io.github.liquibaseui.core.domain.project.DatabaseConnection;
 import io.github.liquibaseui.core.domain.project.Environment;
 import io.github.liquibaseui.core.domain.project.LogicalDatabase;
@@ -68,7 +71,7 @@ public class DriftView extends VerticalLayout implements HasDynamicTitle {
   private final TextField schema = new TextField();
   private final Button run = new Button();
   private final HorizontalLayout inputRow;
-  private final Panel inputs = new Panel();
+  private final Div inputs = new Div();
   private final DriftReportPanel report = new DriftReportPanel();
   private List<Target> targets = List.of();
   private String checkedTargetName;
@@ -91,8 +94,15 @@ public class DriftView extends VerticalLayout implements HasDynamicTitle {
     emptyState.setVisible(false);
     intro.setId("drift-intro");
     intro.setText(getTranslation("drift.intro"));
+    intro.addClassName("lbui-intro--drift");
     environmentField(target, "drift-target", "drift.target");
     environmentField(baseline, "drift-baseline", "drift.baseline");
+    target.setWidth("240px");
+    baseline.setWidth("260px");
+    schema.setWidth("220px");
+    for (Component field : List.of(baseline, schema)) {
+      ((HasTheme) field).addThemeName("helper-above-field");
+    }
     baseline.setHelperText(getTranslation("drift.baseline.helper"));
     target.addValueChangeListener(event -> selectDefaultBaseline(event.getValue()));
     schema.setId("drift-schema");
@@ -101,15 +111,17 @@ public class DriftView extends VerticalLayout implements HasDynamicTitle {
     schema.addValueChangeListener(event -> showReport(null));
     run.setId("drift-run");
     run.setText(getTranslation("drift.run"));
-    run.addClassName("lbui-button--primary-outline");
+    run.addThemeVariants(ButtonVariant.PRIMARY);
     run.addClickListener(event -> check());
     inputRow = new HorizontalLayout(target, baseline, schema, run);
-    inputRow.setAlignItems(FlexComponent.Alignment.BASELINE);
+    inputRow.setAlignItems(FlexComponent.Alignment.END);
+    inputRow.setPadding(false);
     inputRow.setWrap(true);
+    inputs.addClassName("lbui-drift-inputs");
     inputs.add(intro, inputRow);
     showReport(null);
     refreshRun();
-    addClassName("lbui-page");
+    addClassNames("lbui-page", "lbui-page--narrow");
     setPadding(false);
     setSpacing(false);
     add(emptyState, inputs, report);

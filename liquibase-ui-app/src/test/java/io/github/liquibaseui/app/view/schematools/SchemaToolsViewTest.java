@@ -135,6 +135,14 @@ class SchemaToolsViewTest extends SpringBrowserlessTest {
   }
 
   @Test
+  void helperTextSitsAboveTheInput_soEachRowSharesOneBottomEdge() {
+    navigate(SchemaToolsView.class);
+
+    assertThat($(TextField.class).id("schema-diff-schema").getThemeNames()).contains("helper-above-field");
+    assertThat($(TextField.class).id("schema-generate-output").getThemeNames()).contains("helper-above-field");
+  }
+
+  @Test
   void generate_isPlannedFirst_thenWritesInsideTheProjectRoot() {
     navigate(SchemaToolsView.class);
     Button generate = $(Button.class).id("schema-generate-run");
@@ -244,5 +252,13 @@ class SchemaToolsViewTest extends SpringBrowserlessTest {
     return new DatabaseConnection(ConnectionId.random(), name, environment.id(), database.id(), EngineType.POSTGRESQL,
         new ConnectionEndpoint(environment.name() + "-db", 5432, "orders", null), "orders_app", CredentialId.random(),
         new ArtifactId("sha", "local:file:pg.jar"));
+  }
+
+  @Test
+  void page_carriesItsDesignWidthClass() {
+    navigate(SchemaToolsView.class);
+
+    assertThat(getCurrentView().getElement().getClassList()).contains("lbui-page", "lbui-page--narrow")
+        .doesNotContain("lbui-page--wide");
   }
 }

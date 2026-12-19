@@ -1,7 +1,6 @@
 package io.github.liquibaseui.app.view.authoring;
 
 import com.vaadin.flow.component.formlayout.FormLayout;
-import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.select.Select;
 import com.vaadin.flow.component.textfield.TextField;
@@ -43,7 +42,6 @@ final class MetadataStep extends VerticalLayout {
   }
 
   private final IdPreviewer previewer;
-  private final Paragraph noLogicalDatabase = new Paragraph();
   private final FormLayout form;
   private final Select<AuthoringFormat> format = new Select<>();
   private final Select<ChangelogStream> stream = new Select<>();
@@ -63,8 +61,9 @@ final class MetadataStep extends VerticalLayout {
     this.previewer = Objects.requireNonNull(previewer, "previewer is required");
     setId("authoring-step-metadata");
     setPadding(false);
-    noLogicalDatabase.setId("authoring-no-database");
-    noLogicalDatabase.setText(getTranslation("authoring.noLogicalDatabase"));
+    setSpacing(false);
+    // VerticalLayout sets an inline width of 100%, which beats the panel's 20px margin and overflows the card.
+    setWidth(null);
 
     format.setId("authoring-format");
     format.setLabel(getTranslation("authoring.format"));
@@ -86,7 +85,9 @@ final class MetadataStep extends VerticalLayout {
     changesetId.setLabel(getTranslation("authoring.changesetId"));
     changesetId.setHelperText(getTranslation("authoring.changesetId.helper"));
     changesetId.setReadOnly(true);
+    changesetId.addClassNames("lbui-field--mono", "lbui-field--dashed");
     required(fileName, "authoring-file-name", "authoring.fileName");
+    fileName.addClassName("lbui-field--mono");
     required(author, "authoring-author", "authoring.author");
     author.setValue(defaultAuthor);
     required(comment, "authoring-comment", "authoring.comment");
@@ -105,18 +106,18 @@ final class MetadataStep extends VerticalLayout {
     });
 
     form = new FormLayout(format, stream, title, changesetId, fileName, author, comment);
-    add(noLogicalDatabase, form);
+    // Auto-responsive mode never rendered more than one column here (its max-columns variable stays at 1), so
+    // the steps are explicit: one column below two 380px columns plus the gap, two above.
+    form.setResponsiveSteps(new FormLayout.ResponsiveStep("0", 1), new FormLayout.ResponsiveStep("780px", 2));
+    add(form);
     show(null, null);
   }
 
-  /** Points the step at the project and the selected logical database; keeps what was typed. Without one it shows a message. */
+  /** Points the step at the project and the selected logical database; keeps what was typed. The view hides the step without one. */
   void show(Path projectRoot, LogicalDatabase database) {
     this.root = projectRoot;
     this.logicalDatabase = projectRoot == null ? null : database;
-    boolean available = logicalDatabase != null;
-    form.setVisible(available);
-    noLogicalDatabase.setVisible(!available);
-    if (available && !stream.getValue().isAvailable(logicalDatabase)) {
+    if (logicalDatabase != null && !stream.getValue().isAvailable(logicalDatabase)) {
       stream.setValue(ChangelogStream.DDL);
     }
     refreshTarget();

@@ -1,6 +1,5 @@
 package io.github.liquibaseui.app.view.settings;
 
-import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.notification.NotificationVariant;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.router.HasDynamicTitle;
@@ -11,6 +10,7 @@ import io.github.liquibaseui.app.layout.MainLayout;
 import io.github.liquibaseui.app.navigation.NavigationRegistry;
 import io.github.liquibaseui.app.service.ThemeService;
 import io.github.liquibaseui.app.ui.BackgroundTasks;
+import io.github.liquibaseui.app.ui.Toasts;
 import io.github.liquibaseui.core.domain.user.Role;
 import io.github.liquibaseui.core.domain.user.UserAccount;
 import io.github.liquibaseui.core.domain.user.UserId;
@@ -32,7 +32,6 @@ public class SettingsView extends VerticalLayout implements HasDynamicTitle {
 
   /** Same file name as the vault bean in {@code CoreServiceConfiguration}. */
   static final String VAULT_FILE = "vault.enc";
-  static final int NOTIFICATION_DURATION_MS = 3000;
 
   private final AuthenticationContext authenticationContext;
   private final UserAccountService userAccountService;
@@ -49,7 +48,7 @@ public class SettingsView extends VerticalLayout implements HasDynamicTitle {
     this.authenticationContext = authenticationContext;
     this.userAccountService = userAccountService;
     setId("screen-settings");
-    addClassName("lbui-page");
+    addClassNames("lbui-page", "lbui-page--narrow");
     setPadding(false);
     setSpacing(false);
     String username = authenticationContext.getPrincipalName().orElse("");
@@ -90,8 +89,6 @@ public class SettingsView extends VerticalLayout implements HasDynamicTitle {
   }
 
   private void notify(String key, NotificationVariant variant) {
-    Notification notification = new Notification(getTranslation(key), NOTIFICATION_DURATION_MS);
-    notification.addThemeVariants(variant);
-    notification.open();
+    Toasts.show(getTranslation(key), variant);
   }
 }

@@ -31,4 +31,13 @@ class PillBannerTest {
     assertThat(new Banner(Banner.Kind.INFO, "x").getElement().getAttribute("role")).isEqualTo("status");
     assertThat(banner.kind()).isEqualTo(Banner.Kind.WARNING);
   }
+
+  @Test
+  void successBanner_isAGreenStatusRegion() {
+    Banner banner = new Banner(Banner.Kind.SUCCESS, "Executed. Audit id: 42");
+    assertThat(banner.getElement().getClassList()).contains("lbui-banner", "lbui-banner--success");
+    assertThat(banner.getElement().getAttribute("role")).isEqualTo("status");
+    assertThat(banner.getElement().getOuterHTML()).contains("Executed. Audit id: 42");
+    assertThat(banner.kind()).isEqualTo(Banner.Kind.SUCCESS);
+  }
 }

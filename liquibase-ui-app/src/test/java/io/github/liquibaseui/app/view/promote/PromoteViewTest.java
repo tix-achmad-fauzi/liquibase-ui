@@ -12,13 +12,13 @@ import static org.mockito.Mockito.when;
 
 import com.vaadin.browserless.SpringBrowserlessTest;
 import com.vaadin.flow.component.badge.Badge;
-import io.github.liquibaseui.app.ui.Banner;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.grid.GridTester;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Paragraph;
+import com.vaadin.flow.component.html.Pre;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.radiobutton.RadioButtonGroup;
@@ -28,6 +28,8 @@ import io.github.liquibaseui.app.TestServerDirectories;
 import io.github.liquibaseui.app.bootstrap.LiquibaseUiApplication;
 import io.github.liquibaseui.app.session.ProjectSession;
 import io.github.liquibaseui.app.ui.BackgroundTasks;
+import io.github.liquibaseui.app.ui.Banner;
+import io.github.liquibaseui.app.ui.Pill;
 import io.github.liquibaseui.app.ui.TypedConfirmationField;
 import io.github.liquibaseui.app.view.promote.GateRows.GateRow;
 import io.github.liquibaseui.core.domain.changelog.ChangesetKey;
@@ -53,13 +55,13 @@ import io.github.liquibaseui.core.domain.project.Project;
 import io.github.liquibaseui.core.domain.project.ProjectId;
 import io.github.liquibaseui.core.error.CoreException;
 import io.github.liquibaseui.core.error.ErrorCode;
-import io.github.liquibaseui.core.port.ApprovalPolicy;
 import io.github.liquibaseui.core.port.ApprovalPolicy.ApprovalDecision;
-import io.github.liquibaseui.core.port.AuditRepository;
+import io.github.liquibaseui.core.port.ApprovalPolicy;
 import io.github.liquibaseui.core.port.AuditRepository.AuditEvent;
+import io.github.liquibaseui.core.port.AuditRepository;
 import io.github.liquibaseui.core.port.ChangelogInspector;
-import io.github.liquibaseui.core.port.DatabaseStateReader;
 import io.github.liquibaseui.core.port.DatabaseStateReader.ChangesetStatus;
+import io.github.liquibaseui.core.port.DatabaseStateReader;
 import io.github.liquibaseui.core.port.GitStatusPort;
 import io.github.liquibaseui.core.port.MigrationEngine;
 import java.io.IOException;
@@ -201,7 +203,7 @@ class PromoteViewTest extends SpringBrowserlessTest {
     assertThat(button("preview-execute").isEnabled()).as("not previewed").isFalse();
 
     test(button("preview-run")).click();
-    assertThat($(TextArea.class).id("preview-sql").getValue()).startsWith("-- update-count-sql 2");
+    assertThat($(Pre.class).id("preview-sql").getText()).startsWith("-- update-count-sql 2");
     test(button("preview-execute")).click();
 
     ArgumentCaptor<OperationPlan> executed = ArgumentCaptor.forClass(OperationPlan.class);
@@ -265,8 +267,7 @@ class PromoteViewTest extends SpringBrowserlessTest {
     test(tagField()).setValue("release-2");
 
     assertThat(button("preview-execute").isEnabled()).isFalse();
-    assertThat($(TextArea.class).withId("preview-sql").exists()
-        && !$(TextArea.class).id("preview-sql").getValue().isEmpty()).isFalse();
+    assertThat($(Pre.class).withId("preview-sql").exists()).isFalse();
   }
 
   @Test
@@ -329,7 +330,7 @@ class PromoteViewTest extends SpringBrowserlessTest {
     assertThat($(Paragraph.class).id("promote-prefix-text").getText()).endsWith("Reason: " + REASON);
     assertThat(kinds()).containsExactly("ALREADY_THERE", "ALREADY_THERE", "PROMOTABLE", "PROMOTABLE");
     assertThat($(Button.class).withId("promote-override").exists()).isFalse();
-    assertThat($(Badge.class).id("preview-protected").isVisible()).isTrue();
+    assertThat($(Pill.class).id("preview-protected").isVisible()).isTrue();
 
     test(button("preview-run")).click();
     assertThat(button("preview-execute").isEnabled()).as("protected: name not typed").isFalse();
@@ -418,7 +419,41 @@ class PromoteViewTest extends SpringBrowserlessTest {
 
     Dialog dialog = $(Dialog.class).id("promote-diff-dialog");
     assertThat(dialog.isOpened()).isTrue();
-    assertThat(dialog.getElement().getOuterHTML()).contains("9:hotfix").contains("9:sum-1");
+    assertThat(dialog.getElement().getOuterHTML()).contains("9:hotfix").contains("9:sum-1")
+        .contains("lbui-diff-side--recorded").contains("lbui-diff-side--current");
+  }
+
+  @Test
+  void prefixCard_hasNoHeaderStrip_andHoldsTheActions() {
+    navigate(PromoteView.class);
+    test(targets()).selectItem("production");
+
+    Div card = $(Div.class).id("promote-prefix");
+    assertThat(card.hasClassName("lbui-prefix-card")).isTrue();
+    assertThat(descendants(card)).noneMatch(component -> component instanceof com.vaadin.flow.component.card.Card);
+    assertThat(descendants(card)).contains($(Button.class).id("preview-run"), $(Button.class).id("preview-execute"),
+        $(Button.class).id("promote-override"));
+    assertThat(card.getElement().getTextRecursively()).contains("Promotable prefix");
+  }
+
+  @Test
+  void gateList_isHeadless_andViewDiffIsASmallSecondaryButton() {
+    when(databaseStateReader.status(prod.id())).thenReturn(List.of(deployed(0),
+        new ChangesetStatus(changesets.get(1).key(), new Checksum("LIQUIBASE", "9:hotfix"), ChangesetState.DEPLOYED)));
+    navigate(PromoteView.class);
+    test(targets()).selectItem("production");
+
+    assertThat($(Grid.class).id("promote-gate-grid").getClassNames()).contains("lbui-table--headless");
+    assertThat(rowButton("lbui-gate-diff").getThemeNames()).contains("small").doesNotContain("tertiary");
+  }
+
+  @Test
+  void targetCaption_isSentenceCase_andTheTagFieldKeepsItsNaturalWidth() {
+    navigate(PromoteView.class);
+
+    assertThat(descendants($(Div.class).id("promote-protected").getParent().orElseThrow())
+        .anyMatch(component -> component.hasClassName("lbui-caption"))).isTrue();
+    assertThat($(TextField.class).id("promote-tag").getWidth()).isEqualTo("380px");
   }
 
   @Test
@@ -515,8 +550,9 @@ class PromoteViewTest extends SpringBrowserlessTest {
   }
 
   private String evidence(int row) {
-    Div cell = (Div) gate().getCellComponent(row, GateList.ROW_COLUMN);
-    return cell.getChildren().skip(1).findFirst().orElseThrow().getElement().getTextRecursively();
+    return descendants(gate().getCellComponent(row, GateList.ROW_COLUMN))
+        .filter(component -> component.getElement().hasAttribute("data-evidence"))
+        .findFirst().orElseThrow().getElement().getTextRecursively();
   }
 
   private static NormalizedChangeset changeset(int index) {
@@ -528,5 +564,13 @@ class PromoteViewTest extends SpringBrowserlessTest {
     return new DatabaseConnection(ConnectionId.random(), name, environment.id(), database.id(), EngineType.POSTGRESQL,
         new ConnectionEndpoint(environment.name() + "-db", 5432, "orders", null), "orders_app", CredentialId.random(),
         new ArtifactId("sha", "local:file:pg.jar"));
+  }
+
+  @Test
+  void page_carriesItsDesignWidthClass() {
+    navigate(PromoteView.class);
+
+    assertThat(getCurrentView().getElement().getClassList()).contains("lbui-page", "lbui-page--narrow")
+        .doesNotContain("lbui-page--wide");
   }
 }

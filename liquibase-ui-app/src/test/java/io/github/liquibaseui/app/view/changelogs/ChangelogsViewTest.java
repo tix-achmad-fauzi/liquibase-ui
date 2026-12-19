@@ -16,6 +16,7 @@ import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.grid.GridTester;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Paragraph;
+import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.notification.Notification;
 import io.github.liquibaseui.app.TestServerDirectories;
 import io.github.liquibaseui.app.bootstrap.LiquibaseUiApplication;
@@ -191,7 +192,11 @@ class ChangelogsViewTest extends SpringBrowserlessTest {
 
     assertThat($(Badge.class).id("changelog-ddl-mode").getText()).isEqualTo("Promotion-gated");
     assertThat($(Badge.class).id("changelog-dml-mode").getText()).isEqualTo("Free-running");
-    assertThat($(Card.class).id("changelog-ddl").getTitleAsText()).isEqualTo("ddl/");
+    assertThat($(Span.class).id("changelog-ddl-path").getText()).isEqualTo("ddl/");
+    Component title = $(Card.class).id("changelog-ddl").getTitle();
+    assertThat(descendants(title)).contains($(Span.class).id("changelog-ddl-path"),
+        $(Badge.class).id("changelog-ddl-mode"));
+    assertThat(((Grid<?>) $(Grid.class).id("changelog-ddl-grid")).getClassNames()).contains("lbui-table--headless");
     assertThat($(Badge.class).id("changelog-ddl-state").getText()).isEqualTo("Valid");
     assertThat($(Paragraph.class).id("changelog-ddl-validation").getText()).isEqualTo("2 changesets, in execution order");
 
@@ -298,6 +303,8 @@ class ChangelogsViewTest extends SpringBrowserlessTest {
     assertThat(deleteButtons("ddl")).extracting(button -> button.getId().orElseThrow())
         .containsExactly("changelog-ddl-delete-003-add-note");
     assertThat(deleteButtons("ddl").getFirst().getAriaLabel()).contains("Delete changeset 003-add-note");
+    // A tertiary variant would override the error-tinted border, so the button stays a bordered error button.
+    assertThat(deleteButtons("ddl").getFirst().getThemeNames()).contains("error").doesNotContain("tertiary");
     assertThat(cell("ddl", 0).getElement().getAttribute("title")).contains("cannot be deleted here");
     assertThat(cell("ddl", 2).getElement().getAttribute("title")).isNull();
   }

@@ -289,4 +289,12 @@ class AuditLogViewTest extends SpringBrowserlessTest {
         new ConnectionEndpoint(environment.name() + "-db", 5432, "orders", null), "orders_app", CredentialId.random(),
         new ArtifactId("sha", "local:file:pg.jar"));
   }
+
+  @Test
+  void page_carriesItsDesignWidthClass() {
+    navigate(AuditLogView.class);
+
+    assertThat(getCurrentView().getElement().getClassList()).contains("lbui-page", "lbui-page--wide")
+        .doesNotContain("lbui-page--narrow");
+  }
 }

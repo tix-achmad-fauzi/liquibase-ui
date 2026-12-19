@@ -39,8 +39,10 @@ public class AuthoringView extends VerticalLayout implements HasDynamicTitle {
   private final ChangesetAuthoringService authoringService;
   private final AuthoringResult result = new AuthoringResult();
   private final MetadataStep metadataStep;
-  private final Panel metadataPanel = new Panel();
-  private final Panel sqlStep = new Panel();
+  private final Panel panel = new Panel();
+  private final VerticalLayout sqlStep = new VerticalLayout();
+  private final Paragraph noDatabase = new Paragraph();
+  private final HorizontalLayout actions = new HorizontalLayout();
   private final Paragraph targetText = new Paragraph();
   private final TextArea sql = new TextArea();
   private final TextArea rollbackSql = new TextArea();
@@ -50,6 +52,7 @@ public class AuthoringView extends VerticalLayout implements HasDynamicTitle {
   private Metadata metadata;
   /** The logical database step 1 was accepted for; the changeset is written into its stream. */
   private LogicalDatabase target;
+  private boolean sqlVisible;
   private IdPreviewLoader previewLoader;
 
   public AuthoringView(
@@ -66,12 +69,16 @@ public class AuthoringView extends VerticalLayout implements HasDynamicTitle {
     previewLoader = new IdPreviewLoader(this, projectSession, backgroundTasks, authoringService, metadataStep::showPreview);
     configureSqlStep();
     configureButtons();
-    metadataPanel.setTitle(getTranslation("authoring.step1"));
-    metadataPanel.add(metadataStep);
-    addClassName("lbui-page");
+    noDatabase.setId("authoring-no-database");
+    noDatabase.setText(getTranslation("authoring.noLogicalDatabase"));
+    panel.setId("authoring-panel");
+    panel.addClassName("lbui-panel--roomy");
+    panel.add(metadataStep, sqlStep);
+    actions.add(back, next, generate);
+    addClassNames("lbui-page", "lbui-page--narrow");
     setPadding(false);
     setSpacing(false);
-    add(result, metadataPanel, sqlStep, new HorizontalLayout(back, next, generate));
+    add(result, noDatabase, panel, actions);
     showStep(false);
   }
 
@@ -88,7 +95,8 @@ public class AuthoringView extends VerticalLayout implements HasDynamicTitle {
 
   private void configureSqlStep() {
     sqlStep.setId("authoring-step-sql");
-    sqlStep.setTitle(getTranslation("authoring.step2"));
+    sqlStep.setPadding(false);
+    sqlStep.setWidth(null);
     targetText.setId("authoring-target");
     sql.setId("authoring-sql");
     sql.setLabel(getTranslation("authoring.sql"));
@@ -100,7 +108,8 @@ public class AuthoringView extends VerticalLayout implements HasDynamicTitle {
     rollbackSql.setLabel(getTranslation("authoring.rollbackSql"));
     rollbackSql.setHelperText(getTranslation("authoring.rollbackSql.helper"));
     rollbackSql.setWidthFull();
-    rollbackSql.setMinRows(6);    sqlStep.add(targetText, sql, rollbackSql);
+    rollbackSql.setMinRows(6);
+    sqlStep.add(targetText, sql, rollbackSql);
   }
 
   private void configureButtons() {
@@ -191,6 +200,7 @@ public class AuthoringView extends VerticalLayout implements HasDynamicTitle {
   private void refreshTarget() {
     metadataStep.show(projectSession.root().orElse(null), projectSession.selectedLogicalDatabase().orElse(null));
     next.setEnabled(metadataStep.isAvailable());
+    showStep(sqlVisible);
   }
 
   private void showMetadataStep() {
@@ -208,8 +218,15 @@ public class AuthoringView extends VerticalLayout implements HasDynamicTitle {
     return metadata.stream().master(target).map(master -> master.toString().replace('\\', '/')).orElse("");
   }
 
-  private void showStep(boolean sqlVisible) {
-    metadataPanel.setVisible(!sqlVisible);
+  /** One panel whose title and content follow the step; without a logical database only the empty-state text shows. */
+  private void showStep(boolean sqlStepShown) {
+    sqlVisible = sqlStepShown;
+    boolean available = metadataStep.isAvailable();
+    noDatabase.setVisible(!available);
+    panel.setVisible(available);
+    actions.setVisible(available);
+    panel.setTitle(getTranslation(sqlVisible ? "authoring.step2" : "authoring.step1"));
+    metadataStep.setVisible(!sqlVisible);
     next.setVisible(!sqlVisible);
     sqlStep.setVisible(sqlVisible);
     back.setVisible(sqlVisible);

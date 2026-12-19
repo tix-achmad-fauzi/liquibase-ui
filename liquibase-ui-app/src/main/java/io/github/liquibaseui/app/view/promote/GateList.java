@@ -6,7 +6,6 @@ import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Span;
-import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.data.renderer.ComponentRenderer;
 import io.github.liquibaseui.app.ui.Panel;
 import io.github.liquibaseui.app.ui.StatusChip;
@@ -34,7 +33,8 @@ class GateList extends Composite<Panel> {
     panel.setId("promote-gate");
     panel.setTitle(getTranslation("promote.gate.title"));
     grid.setId("promote-gate-grid");
-    grid.addClassName("lbui-table");
+    grid.addClassNames("lbui-table", "lbui-table--headless");
+    grid.setAriaLabel(getTranslation("promote.gate.title"));
     grid.setAllRowsVisible(true);
     grid.setEmptyStateText(getTranslation("promote.gate.empty"));
     grid.addColumn(new ComponentRenderer<>(this::row)).setKey(ROW_COLUMN)
@@ -48,26 +48,23 @@ class GateList extends Composite<Panel> {
     grid.setItems(rows);
   }
 
+  /** Number column, then the id with the evidence under it, then the chip and actions at the right. */
   private Div row(GateRow row) {
     Span order = new Span(String.format("%02d", row.order()));
-    order.addClassNames("lbui-mono", "lbui-text-tertiary");
+    order.addClassNames("lbui-mono", "lbui-text-tertiary", "lbui-gate-order");
     Span id = new Span(row.changeset().key().id());
     id.addClassName("lbui-mono");
-    HorizontalLayout heading = new HorizontalLayout(order, id);
-    heading.setPadding(false);
-    heading.setAlignItems(HorizontalLayout.Alignment.CENTER);
-    heading.setWidthFull();
-    HorizontalLayout trailing = new HorizontalLayout(chip(row.kind()));
-    trailing.setPadding(false);
-    trailing.setAlignItems(HorizontalLayout.Alignment.CENTER);
-    actions(row).forEach(trailing::add);
-    heading.addToEnd(trailing);
     Span evidence = new Span(getTranslation(row.evidenceKey(), row.evidenceArgs().toArray()));
     evidence.addClassName("lbui-text-tertiary");
     Div line = new Div(evidence);
     line.getElement().setAttribute("data-evidence", "");
-    Div container = new Div(heading, line);
-    container.addClassName("lbui-changeset-cell");
+    Div main = new Div(id, line);
+    main.addClassName("lbui-gate-main");
+    Div trailing = new Div(chip(row.kind()));
+    trailing.addClassName("lbui-gate-trailing");
+    actions(row).forEach(trailing::add);
+    Div container = new Div(order, main, trailing);
+    container.addClassName("lbui-gate-row");
     container.getElement().setAttribute("data-kind", row.kind().name());
     return container;
   }
@@ -79,7 +76,7 @@ class GateList extends Composite<Panel> {
     if (drifted && row.evidenceArgs().size() >= 2) {
       Button diff = new Button(getTranslation("promote.gate.viewDiff"),
           event -> new DiffDialog(row.changeset().key().id(), row.evidenceArgs().get(1), row.evidenceArgs().get(0)).open());
-      diff.addThemeVariants(ButtonVariant.AURA_TERTIARY);
+      diff.addThemeVariants(ButtonVariant.SMALL);
       diff.addClassName("lbui-gate-diff");
       buttons.add(diff);
     }

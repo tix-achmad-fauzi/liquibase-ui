@@ -243,6 +243,8 @@ class FirstLaunchViewTest extends SpringBrowserlessTest {
     navigate(FirstLaunchView.class);
 
     assertThat($(Button.class).id("recent-project-0").getText()).isEqualTo("teams/orders-service");
+    assertThat($(com.vaadin.flow.component.html.H3.class).all())
+        .anyMatch(title -> title.hasClassName("lbui-first-launch-recent-title") && title.getText().equals("Recent projects"));
     assertThat($(Button.class).withId("recent-project-1").exists()).as("outside project filtered").isFalse();
 
     test($(Button.class).id("recent-project-0")).click();

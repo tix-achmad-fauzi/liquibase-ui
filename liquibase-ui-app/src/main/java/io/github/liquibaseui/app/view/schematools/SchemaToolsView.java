@@ -39,7 +39,7 @@ public class SchemaToolsView extends VerticalLayout implements HasDynamicTitle {
     emptyState.setText(getTranslation("schema.noConnections"));
     diffPanel = new SchemaDiffPanel(backgroundTasks, schemaToolsService);
     generatePanel = new GenerateChangelogPanel(backgroundTasks, schemaToolsService);
-    addClassName("lbui-page");
+    addClassNames("lbui-page", "lbui-page--narrow");
     setPadding(false);
     setSpacing(false);
     add(emptyState, diffPanel, generatePanel);

@@ -7,15 +7,16 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.vaadin.browserless.SpringBrowserlessTest;
-import com.vaadin.flow.component.badge.Badge;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.html.Paragraph;
+import com.vaadin.flow.component.html.Pre;
 import com.vaadin.flow.component.radiobutton.RadioButtonGroup;
-import com.vaadin.flow.component.textfield.TextArea;
 import io.github.liquibaseui.app.TestServerDirectories;
 import io.github.liquibaseui.app.bootstrap.LiquibaseUiApplication;
 import io.github.liquibaseui.app.session.ProjectSession;
 import io.github.liquibaseui.app.ui.BackgroundTasks;
+import io.github.liquibaseui.app.ui.Banner;
+import io.github.liquibaseui.app.ui.Pill;
 import io.github.liquibaseui.app.ui.TypedConfirmationField;
 import io.github.liquibaseui.core.domain.operation.ExecutionResult;
 import io.github.liquibaseui.core.domain.operation.OperationPlan;
@@ -34,8 +35,8 @@ import io.github.liquibaseui.core.domain.project.LogicalDatabase;
 import io.github.liquibaseui.core.domain.project.LogicalDatabaseId;
 import io.github.liquibaseui.core.domain.project.Project;
 import io.github.liquibaseui.core.domain.project.ProjectId;
-import io.github.liquibaseui.core.port.AuditRepository;
 import io.github.liquibaseui.core.port.AuditRepository.AuditEvent;
+import io.github.liquibaseui.core.port.AuditRepository;
 import io.github.liquibaseui.core.port.GitStatusPort;
 import io.github.liquibaseui.core.port.MigrationEngine;
 import java.io.IOException;
@@ -138,14 +139,14 @@ class PreviewViewTest extends SpringBrowserlessTest {
 
     test($(Button.class).id("preview-run")).click();
 
-    assertThat($(TextArea.class).id("preview-sql").getValue()).startsWith("-- DDL_UPDATE on DATABASECHANGELOG\n");
+    assertThat($(Pre.class).id("preview-sql").getText()).startsWith("-- DDL_UPDATE on DATABASECHANGELOG\n");
     test($(Button.class).id("preview-execute")).click();
 
     ArgumentCaptor<AuditEvent> events = ArgumentCaptor.forClass(AuditEvent.class);
     verify(auditRepository, org.mockito.Mockito.times(2)).append(events.capture());
     assertThat(events.getAllValues()).extracting(AuditEvent::actor).containsOnly("olivia");
     assertThat(events.getValue().connectionId()).isEqualTo(dev.id());
-    assertThat($(Paragraph.class).id("preview-result").getText()).startsWith("Executed. Audit id: ");
+    assertThat($(Banner.class).id("preview-result").getElement().getTextRecursively()).startsWith("Executed. Audit id: ");
   }
 
   @Test
@@ -155,7 +156,7 @@ class PreviewViewTest extends SpringBrowserlessTest {
 
     test($(Button.class).id("preview-run")).click();
 
-    assertThat($(TextArea.class).id("preview-sql").getValue()).startsWith("-- DML_UPDATE on DATABASECHANGELOG_DML\n");
+    assertThat($(Pre.class).id("preview-sql").getText()).startsWith("-- DML_UPDATE on DATABASECHANGELOG_DML\n");
     test($(Button.class).id("preview-execute")).click();
     ArgumentCaptor<OperationPlan> executed = ArgumentCaptor.forClass(OperationPlan.class);
     verify(migrationEngine).execute(executed.capture(), anyString());
@@ -168,7 +169,7 @@ class PreviewViewTest extends SpringBrowserlessTest {
     navigate(PreviewView.class);
     connectionSelect().setValue(prod);
 
-    assertThat($(Badge.class).id("preview-protected").isVisible()).isTrue();
+    assertThat($(Pill.class).id("preview-protected").isVisible()).isTrue();
     assertThat(context.getBean(ProjectSession.class).selectedConnection()).contains(prod);
     test($(Button.class).id("preview-run")).click();
     assertThat($(Button.class).id("preview-execute").isEnabled()).isFalse();
@@ -233,5 +234,28 @@ class PreviewViewTest extends SpringBrowserlessTest {
   @SuppressWarnings("unchecked")
   private RadioButtonGroup<OperationType> operationSelect() {
     return (RadioButtonGroup<OperationType>) $(RadioButtonGroup.class).id("preview-operation");
+  }
+
+  @Test
+  void selectors_areLabelledGroupsInAPlainRow_notInsideAPanel() {
+    navigate(PreviewView.class);
+
+    com.vaadin.flow.component.Component connectionGroup = $(RadioButtonGroup.class).id("preview-connection").getParent().orElseThrow();
+    com.vaadin.flow.component.Component operationGroup = $(RadioButtonGroup.class).id("preview-operation").getParent().orElseThrow();
+    assertThat(connectionGroup.getElement().getClassList()).contains("lbui-labelled");
+    assertThat(connectionGroup.getElement().getTextRecursively()).contains("Connection");
+    assertThat(operationGroup.getElement().getTextRecursively()).contains("Operation");
+    assertThat(connectionGroup.getParent().orElseThrow()).isSameAs(operationGroup.getParent().orElseThrow());
+    assertThat(connectionGroup.getParent().orElseThrow().getElement().getClassList())
+        .contains("lbui-target-bar", "lbui-target-bar--bottom");
+    assertThat(connectionGroup.findAncestor(com.vaadin.flow.component.card.Card.class)).isNull();
+  }
+
+  @Test
+  void page_carriesItsDesignWidthClass() {
+    navigate(PreviewView.class);
+
+    assertThat(getCurrentView().getElement().getClassList()).contains("lbui-page", "lbui-page--narrow")
+        .doesNotContain("lbui-page--wide");
   }
 }

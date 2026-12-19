@@ -6,7 +6,6 @@ import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Pre;
-import com.vaadin.flow.component.icon.VaadinIcon;
 import java.util.Objects;
 
 /**
@@ -32,11 +31,15 @@ public class CodeBlock extends Composite<Div> {
     return pre.getText();
   }
 
-  /** Adds a copy button labelled {@code label} that puts the current text on the clipboard. */
+  /**
+   * Adds a small secondary copy button labelled {@code label} to the right of the code. It puts the
+   * current text on the clipboard.
+   */
   public CodeBlock withCopyButton(String label) {
-    Button copy = new Button(Objects.requireNonNull(label, "label is required"), VaadinIcon.COPY_O.create());
-    copy.addThemeVariants(ButtonVariant.AURA_TERTIARY);
+    Button copy = new Button(Objects.requireNonNull(label, "label is required"));
+    copy.addThemeVariants(ButtonVariant.SMALL);
     copy.addClassName("lbui-code-copy");
+    getContent().addClassName("lbui-code--with-copy");
     copy.addClickListener(event -> UI.getCurrent().getPage()
         .executeJs("navigator.clipboard && navigator.clipboard.writeText($0)", pre.getText()));
     getContent().add(copy);

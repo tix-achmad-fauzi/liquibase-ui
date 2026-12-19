@@ -6,7 +6,6 @@ import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.checkbox.Checkbox;
 import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.html.Paragraph;
-import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.notification.NotificationVariant;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
@@ -14,6 +13,7 @@ import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.textfield.TextField;
 import io.github.liquibaseui.app.ui.BackgroundTasks;
 import io.github.liquibaseui.app.ui.Panel;
+import io.github.liquibaseui.app.ui.Toasts;
 import io.github.liquibaseui.core.domain.project.DatabaseConnection;
 import io.github.liquibaseui.core.port.SchemaToolsPort.GenerateChangelogPlan;
 import io.github.liquibaseui.core.port.SchemaToolsPort.GenerateChangelogRequest;
@@ -32,7 +32,6 @@ import java.util.Objects;
 final class GenerateChangelogPanel extends Composite<Panel> {
 
   static final String DEFAULT_OUTPUT = "db/generated/changelog.yaml";
-  static final int NOTIFICATION_DURATION_MS = 5000;
 
   private final BackgroundTasks backgroundTasks;
   private final SchemaToolsService schemaToolsService;
@@ -53,20 +52,24 @@ final class GenerateChangelogPanel extends Composite<Panel> {
     source.setId("schema-generate-source");
     source.setLabel(getTranslation("schema.generate.source"));
     source.setItemLabelGenerator(DatabaseConnection::name);
+    source.setWidth("220px");
     source.addValueChangeListener(event -> dropPlan());
     output.setId("schema-generate-output");
     output.setLabel(getTranslation("schema.generate.output"));
     output.setHelperText(getTranslation("schema.generate.output.helper"));
+    output.addThemeName("helper-above-field");
     output.setValue(DEFAULT_OUTPUT);
-    output.setMinWidth("20em");
+    output.setWidth("320px");
+    output.addClassName("lbui-field--mono");
     output.addValueChangeListener(event -> dropPlan());
     plan.setId("schema-generate-plan");
     plan.setText(getTranslation("schema.generate.plan"));
     plan.addClassName("lbui-button--primary-outline");
     plan.addClickListener(event -> runPlan());
     HorizontalLayout inputs = new HorizontalLayout(source, output, plan);
-    inputs.setAlignItems(FlexComponent.Alignment.BASELINE);
+    inputs.setAlignItems(FlexComponent.Alignment.END);
     inputs.setWrap(true);
+    inputs.setPadding(false);
     planText.setId("schema-generate-plan-text");
     overwrite.setId("schema-generate-overwrite");
     overwrite.addValueChangeListener(event -> refreshButtons());
@@ -74,9 +77,11 @@ final class GenerateChangelogPanel extends Composite<Panel> {
     generate.setText(getTranslation("schema.generate.run"));
     generate.addThemeVariants(ButtonVariant.PRIMARY);
     generate.addClickListener(event -> runGenerate());
-    VerticalLayout body = new VerticalLayout(new Paragraph(getTranslation("schema.generate.text")),
-        inputs, planText, overwrite, generate);
+    Paragraph intro = new Paragraph(getTranslation("schema.generate.text"));
+    intro.addClassName("lbui-intro");
+    VerticalLayout body = new VerticalLayout(intro, inputs, planText, overwrite, generate);
     body.setPadding(false);
+    body.addClassName("lbui-panel-body");
     getContent().setTitle(getTranslation("schema.generate.title"));
     getContent().add(body);
     dropPlan();
@@ -124,10 +129,7 @@ final class GenerateChangelogPanel extends Composite<Panel> {
     refreshButtons();
     backgroundTasks.run(this, () -> schemaToolsService.generateChangelog(request, overwriteConfirmed), result -> {
       running = false;
-      Notification notification = new Notification(
-          getTranslation("schema.generate.done", planned.outputPath().toString()), NOTIFICATION_DURATION_MS);
-      notification.addThemeVariants(NotificationVariant.SUCCESS);
-      notification.open();
+      Toasts.show(getTranslation("schema.generate.done", planned.outputPath().toString()), NotificationVariant.SUCCESS);
       dropPlan();
     }, () -> {
       running = false;
@@ -143,8 +145,7 @@ final class GenerateChangelogPanel extends Composite<Panel> {
     try {
       return new GenerateChangelogRequest(source.getValue().id(), projectRoot, Path.of(output.getValue().trim()));
     } catch (InvalidPathException invalid) {
-      Notification.show(getTranslation("error.VALIDATION_FAILED"), NOTIFICATION_DURATION_MS, Notification.Position.BOTTOM_START)
-          .addThemeVariants(NotificationVariant.ERROR);
+      Toasts.show(getTranslation("error.VALIDATION_FAILED"), NotificationVariant.ERROR);
       return null;
     }
   }

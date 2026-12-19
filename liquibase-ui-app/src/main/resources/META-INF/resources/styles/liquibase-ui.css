@@ -259,7 +259,7 @@ html[theme="dark"] .lbui-logo .lbui-logo-dark {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--aura-red);
+  background: var(--aura-orange);
 }
 
 .lbui-vault-dot[data-state="unlocked"] {
@@ -586,8 +586,81 @@ vaadin-card.lbui-sheet {
   font-size: var(--aura-font-size-xs);
 }
 
-vaadin-card.lbui-sheet::part(title) {
-  font-family: var(--lbui-font-mono);
+/* Sheet header (docs/v13 Task 4): eyebrow above the mono id, bordered 28px close button. */
+.lbui-sheet-title {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.lbui-sheet-id {
+  overflow-wrap: anywhere;
+  font-weight: var(--aura-font-weight-semibold);
+}
+
+vaadin-button.lbui-sheet-close {
+  --vaadin-button-height: 28px;
+  --vaadin-button-padding: 0 6px;
+  --vaadin-button-border-width: 1px;
+  --vaadin-button-border-color: var(--lbui-line);
+  --vaadin-button-background: transparent;
+  min-width: 28px;
+}
+
+.lbui-sheet-chip {
+  margin: 12px 16px 0;
+}
+
+.lbui-sheet-line {
+  margin: 8px 16px 0;
+  font-size: var(--aura-font-size-s);
+  color: var(--lbui-text-secondary);
+}
+
+.lbui-detail-table {
+  margin: 16px;
+  border: 1px solid var(--lbui-line);
+  border-radius: var(--vaadin-radius-m);
+  overflow: hidden;
+  font-size: var(--aura-font-size-s);
+}
+
+.lbui-detail-table-title {
+  display: block;
+  padding: 8px 12px;
+  background: var(--lbui-surface-subtle);
+  border-bottom: 1px solid var(--lbui-line);
+  font-size: var(--aura-font-size-xs);
+  font-weight: var(--aura-font-weight-semibold);
+  color: var(--lbui-text-secondary);
+}
+
+.lbui-detail-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: 12px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--lbui-line-soft);
+}
+
+.lbui-detail-row:last-child {
+  border-bottom: 0;
+}
+
+.lbui-detail-label {
+  color: var(--lbui-text-secondary);
+}
+
+.lbui-detail-value {
+  overflow-wrap: anywhere;
+}
+
+/* Environment card title: the name, then the rank pill right after it. */
+.lbui-env-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 /* Matrix rollback column: green when defined, tertiary when not. */
@@ -648,9 +721,9 @@ vaadin-grid.lbui-table::part(lbui-rollback-none) {
   width: 56px;
   height: 56px;
   border-radius: var(--vaadin-radius-l);
-  border: 1px solid var(--lbui-tint-accent-border);
-  background: var(--lbui-tint-accent-bg);
-  color: var(--aura-accent-text-color, var(--aura-accent-color));
+  border: 1px solid var(--lbui-line);
+  background: var(--lbui-surface-subtle);
+  color: var(--lbui-text-tertiary);
 }
 
 .lbui-first-launch-description {
@@ -690,8 +763,8 @@ vaadin-grid.lbui-table::part(lbui-rollback-none) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
+  width: 26px;
+  height: 26px;
   border-radius: 50%;
   background: var(--aura-accent-color);
   color: var(--vaadin-background-color);
@@ -727,8 +800,15 @@ vaadin-grid.lbui-table::part(lbui-rollback-none) {
 .lbui-first-launch-recent {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
+  text-align: center;
   width: min(680px, 100%);
+}
+
+.lbui-first-launch-recent .lbui-first-launch-recent-title {
+  margin: 0 0 4px;
+  font-size: var(--aura-font-size-m);
+  font-weight: var(--aura-font-weight-semibold);
 }
 
 .lbui-first-launch-footnote {
@@ -778,6 +858,12 @@ vaadin-grid::part(lbui-hidden-folder) {
   background: var(--lbui-tint-warning-bg);
   border-color: var(--lbui-tint-warning-border);
   color: var(--aura-orange-text);
+}
+
+.lbui-banner--success {
+  background: var(--lbui-tint-success-bg);
+  border-color: var(--lbui-tint-success-border);
+  color: var(--aura-green-text);
 }
 
 /* Segmented toggle (app.ui.SegmentedToggle): a RadioButtonGroup drawn as a joined button group. */
@@ -862,10 +948,25 @@ vaadin-radio-group.lbui-segmented vaadin-radio-button[checked] {
   line-height: 1.5;
 }
 
+/* With a copy button the code and the button sit side by side; the <pre> carries the frame. */
+.lbui-code--with-copy {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  border: 0;
+  background: transparent;
+}
+
+.lbui-code--with-copy pre {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 1px solid var(--lbui-line);
+  border-radius: var(--vaadin-radius-m);
+  background: var(--lbui-surface-subtle);
+}
+
 .lbui-code-copy {
-  position: absolute;
-  top: 4px;
-  inset-inline-end: 4px;
+  flex: none;
 }
 
 /*
@@ -901,13 +1002,118 @@ html {
   --aura-notification-color-scheme: dark;
 }
 
+/*
+ * Toast icon: a decorative glyph before the text, chosen by the class Toasts adds to the card. The
+ * second "content" declaration gives it an empty alternative text, so assistive technology reads
+ * the message only; browsers without alt-text support keep the first declaration.
+ */
+vaadin-notification-card[class*="lbui-toast--"]::part(content)::before {
+  display: inline-block;
+  margin-inline-end: 10px;
+  font-weight: var(--aura-font-weight-semibold);
+}
+
+vaadin-notification-card.lbui-toast--success::part(content)::before {
+  content: "\2713";
+  content: "\2713" / "";
+}
+
+vaadin-notification-card.lbui-toast--warning::part(content)::before {
+  content: "\26A0";
+  content: "\26A0" / "";
+}
+
+vaadin-notification-card.lbui-toast--info::part(content)::before {
+  content: "\2139";
+  content: "\2139" / "";
+}
+
 /* Typed confirmation: the connection name is typed exactly, so show it in the mono face. */
 vaadin-text-field.lbui-typed-confirm input {
   font-family: var(--lbui-font-mono);
 }
 
+/* SQL preview block (docs/v13 Task 2): heading row, dashed placeholder, SQL in a scrolling code block. */
+.lbui-preview-sql {
+  gap: 8px;
+}
+
+.lbui-preview-sql-heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.lbui-preview-sql-heading > h3 {
+  margin: 0;
+}
+
+.lbui-sql-placeholder {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 28px 16px;
+  border: 1px dashed var(--lbui-line);
+  border-radius: var(--vaadin-radius-m);
+  text-align: center;
+  font-size: var(--aura-font-size-s);
+  color: var(--lbui-text-tertiary);
+}
+
+.lbui-preview-sql-shown {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+}
+
+.lbui-preview-sql-shown > p {
+  margin: 0;
+}
+
+.lbui-preview-sql .lbui-code pre {
+  max-height: 420px;
+  overflow: auto;
+  white-space: pre;
+}
+
 .lbui-preview-sql-actions {
-  margin-top: 4px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* The small secondary look shared by Copy SQL (a button) and Download SQL (a link): neutral border and text. */
+vaadin-button.lbui-button--secondary-small {
+  --vaadin-button-height: 28px;
+  --vaadin-button-padding: 0 10px;
+  --vaadin-button-background: transparent;
+  --vaadin-button-border-width: 1px;
+  --vaadin-button-border-color: var(--lbui-line);
+  --vaadin-button-text-color: var(--vaadin-text-color);
+  --vaadin-button-font-size: var(--aura-font-size-s);
+  --vaadin-button-font-weight: var(--aura-font-weight-medium);
+}
+
+/* A link drawn as a small secondary button (Download SQL). */
+a.lbui-button-link {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--lbui-line);
+  border-radius: var(--vaadin-radius-m);
+  font-size: var(--aura-font-size-s);
+  font-weight: var(--aura-font-weight-medium);
+  color: var(--vaadin-text-color);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+a.lbui-button-link:hover {
+  background: var(--lbui-tint-neutral-bg);
 }
 
 /* Changelogs (design: two-column grid of root panels). One column below ~900px. */
@@ -941,6 +1147,31 @@ vaadin-text-field.lbui-typed-confirm input {
 
 .lbui-changelog-hint[data-hint="warning"] {
   color: var(--aura-orange-text);
+}
+
+/* Changelog card title (docs/v13 Task 5): mono path with the mode pill right after it. */
+.lbui-changelog-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.lbui-changelog-path {
+  font-size: var(--aura-font-size-s);
+  font-weight: var(--aura-font-weight-semibold);
+  overflow-wrap: anywhere;
+}
+
+/* 28px square delete button with an error-tinted border. */
+vaadin-button.lbui-delete-button {
+  --vaadin-button-height: 28px;
+  --vaadin-button-padding: 0 6px;
+  --vaadin-button-border-width: 1px;
+  --vaadin-button-border-color: var(--lbui-tint-error-border);
+  --vaadin-button-background: transparent;
+  min-width: 28px;
+  width: 28px;
 }
 
 vaadin-badge#changelog-ddl-mode,
@@ -981,17 +1212,61 @@ vaadin-card.lbui-panel::part(header) {
   font-size: var(--aura-font-size-s);
 }
 
+/* Labelled control rows (Rollback, Preview): bottom-aligned; the inner row joins the outer one. */
+.lbui-target-bar--bottom {
+  align-items: flex-end;
+}
+
+/* Rollback: groups differ in height (helper text), so align the captions at the top instead. */
+.lbui-target-bar--top {
+  align-items: flex-start;
+}
+
+.lbui-target-bar-inline {
+  display: contents;
+}
+
+/* Data fixes rows: top-aligned checkbox, id and meta stacked, chip at the right. */
+.lbui-fix-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 12px;
+  white-space: normal;
+}
+
+.lbui-fix-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--aura-font-size-s);
+}
+
 .lbui-promote-summary {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   grid-template-areas:
+    "eyebrow actions"
     "count actions"
     "text actions";
-  grid-template-rows: auto 1fr;
+  grid-template-rows: auto auto 1fr;
   column-gap: 24px;
   row-gap: 8px;
   align-items: start;
-  padding: 16px;
+}
+
+/* docs/v13 Task 7: one tinted, bordered card without a header strip. */
+.lbui-prefix-card {
+  padding: 20px;
+  border: 1px solid var(--lbui-line);
+  border-radius: var(--vaadin-radius-l);
+  background: var(--lbui-surface-subtle);
+}
+
+.lbui-promote-summary > .lbui-promote-eyebrow {
+  grid-area: eyebrow;
 }
 
 .lbui-promote-summary > .lbui-promote-count {
@@ -1000,7 +1275,7 @@ vaadin-card.lbui-panel::part(header) {
 
 .lbui-promote-summary > p {
   grid-area: text;
-  max-width: 60ch;
+  max-width: 64ch;
 }
 
 .lbui-promote-summary > .lbui-promote-aside {
@@ -1010,7 +1285,7 @@ vaadin-card.lbui-panel::part(header) {
   flex-direction: column;
   align-items: stretch;
   gap: 8px;
-  width: 220px;
+  width: 224px;
 }
 
 /* Preview / Execute buttons placed directly under a list (Data fixes, Rollback). */
@@ -1030,8 +1305,9 @@ vaadin-card.lbui-panel::part(header) {
 }
 
 .lbui-promote-count {
-  font-size: var(--aura-font-size-xl);
-  font-weight: var(--aura-font-weight-semibold);
+  font-size: calc(var(--aura-font-size-xl) * 1.5);
+  font-weight: var(--aura-font-weight-bold, 700);
+  line-height: 1.1;
 }
 
 .lbui-promote-summary p {
@@ -1044,6 +1320,43 @@ vaadin-card.lbui-panel::part(header) {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
+}
+
+.lbui-diff-side--recorded .lbui-code pre {
+  background: var(--lbui-tint-error-bg);
+  border-color: var(--lbui-tint-error-border);
+}
+
+.lbui-diff-side--current .lbui-code pre {
+  background: var(--lbui-tint-success-bg);
+  border-color: var(--lbui-tint-success-border);
+}
+
+/* Gate rows: 26px number column, id with the reason under it, chip and actions right-aligned. */
+.lbui-gate-row {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 12px;
+  white-space: normal;
+}
+
+.lbui-gate-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--aura-font-size-s);
+}
+
+.lbui-gate-trailing {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+  max-width: 340px;
 }
 
 .lbui-diff > div {
@@ -1124,10 +1437,10 @@ a.lbui-export-link {
   white-space: nowrap;
 }
 
-/* Connections (design: 280px list panel beside a detail panel). One column below ~900px. */
+/* Connections (design: 260px list panel beside a detail panel). One column below ~900px. */
 .lbui-master-detail {
   display: grid;
-  grid-template-columns: 280px minmax(0, 1fr);
+  grid-template-columns: 260px minmax(0, 1fr);
   gap: 20px;
   align-items: start;
   width: 100%;
@@ -1170,18 +1483,48 @@ a.lbui-export-link {
 .lbui-auth-card {
   display: flex;
   flex-direction: column;
-  gap: 12px;
   box-sizing: border-box;
-  width: min(28rem, 100%);
-  padding: 28px;
+  width: min(420px, 100%);
+  gap: 20px;
+  padding: 32px;
   background: var(--aura-surface-color);
   border: 1px solid var(--lbui-line);
   border-radius: var(--vaadin-radius-l);
 }
 
-.lbui-auth-brand {
-  height: 32px;
-  margin-block-end: 4px;
+/* Sign-in and setup pages sit on a subtle tinted background. */
+.lbui-auth-page {
+  background: var(--lbui-surface-subtle);
+}
+
+.lbui-auth-brand-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.lbui-auth-mark {
+  height: 36px;
+  width: 36px;
+  flex: none;
+}
+
+.lbui-auth-name {
+  font-size: var(--aura-font-size-l);
+  font-weight: var(--aura-font-weight-bold, 700);
+}
+
+.lbui-auth-tagline {
+  font-size: var(--aura-font-size-xs);
+  color: var(--lbui-text-secondary);
+}
+
+/* LoginForm's error through its documented part: reads as an error banner. */
+.lbui-auth-card vaadin-login-form::part(error-message) {
+  padding: 10px 12px;
+  border: 1px solid var(--lbui-tint-error-border);
+  border-radius: var(--vaadin-radius-m);
+  background: var(--lbui-tint-error-bg);
 }
 
 .lbui-auth-card h1 {
@@ -1229,11 +1572,15 @@ vaadin-grid.lbui-table {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  .lbui-prefix-card {
+    padding: 14px;
+  }
+
   .lbui-promote-summary {
-    padding: 12px;
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto;
     grid-template-areas:
+      "eyebrow"
       "count"
       "text"
       "actions";
@@ -1284,8 +1631,104 @@ vaadin-card.lbui-panel--padded > :not([slot]) {
   --vaadin-login-form-width: 100%;
 }
 
-.lbui-preview-selector {
+/*
+ * docs/v13 Task 1: shared layer. Page width caps (the prototype leaves the right side empty on wide
+ * screens; Overview, Changelogs and Drivers stay full width), sentence-case captions, stacked field
+ * labels and single-column grids without a header row.
+ */
+.lbui-page.lbui-page--narrow {
+  max-width: 1080px;
+}
+
+.lbui-page.lbui-page--wide {
+  max-width: 1180px;
+}
+
+.lbui-caption {
+  font-size: var(--aura-font-size-s);
+  color: var(--lbui-text-secondary);
+}
+
+.lbui-labelled {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
+  min-width: 0;
+}
+
+.lbui-labelled > .lbui-labelled-label {
+  font-size: var(--aura-font-size-xs);
+  font-weight: var(--aura-font-weight-medium);
+  color: var(--lbui-text-secondary);
+}
+
+/*
+ * Headless grid: the header row is hidden for sighted users only. Vaadin documents no hook that
+ * hides the header, so this collapses the header cells through ::part(header-cell). Keep the header
+ * text set and give the grid an aria-label (docs/v13 edge cases).
+ */
+vaadin-grid.lbui-table--headless::part(header-cell) {
+  display: none;
+}
+
+/*
+ * docs/v13 Task 6: authoring and schema tools. Panels with form content get a 20px body; mono and
+ * dashed read-only fields; intro text capped at 80ch.
+ */
+vaadin-card.lbui-panel--roomy > :not([slot]),
+vaadin-card.lbui-panel > .lbui-panel-body {
+  margin: 20px;
+  width: auto;
+}
+
+.lbui-intro {
+  max-width: 80ch;
+  margin: 0;
+  color: var(--lbui-text-secondary);
+}
+
+vaadin-text-field.lbui-field--mono > input {
+  font-family: var(--lbui-font-mono);
+}
+
+vaadin-text-field.lbui-field--dashed {
+  --vaadin-input-field-border-width: 1px;
+  --vaadin-input-field-border-color: var(--lbui-line);
+}
+
+vaadin-text-field.lbui-field--dashed::part(input-field) {
+  border-style: dashed;
+}
+
+/* docs/v13 Task 10: connection form title with the engine pill, locks bar, drift inputs on the page. */
+.lbui-connection-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  font-size: var(--aura-font-size-m);
+  font-weight: var(--aura-font-weight-medium);
+}
+
+.lbui-locks-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.lbui-locks-bar > p {
+  margin: 0;
+}
+
+.lbui-drift-inputs {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.lbui-drift-inputs > p {
+  max-width: 88ch;
+  margin: 0;
+  color: var(--lbui-text-secondary);
 }

@@ -287,4 +287,26 @@ class DriftViewTest extends SpringBrowserlessTest {
         new ConnectionEndpoint(environment.name() + "-db", 5432, "orders", null), "orders_app", CredentialId.random(),
         new ArtifactId("sha", "local:file:pg.jar"));
   }
+
+  @Test
+  void inputs_sitOnThePage_withFixedWidths_andCheckDriftIsAFilledPrimaryButton() {
+    navigate(DriftView.class);
+
+    Button run = $(Button.class).id("drift-run");
+    assertThat(run.getThemeNames()).contains("primary");
+    assertThat(run.hasClassName("lbui-button--primary-outline")).isFalse();
+    assertThat(targetField("drift-target").getWidth()).isEqualTo("240px");
+    assertThat(targetField("drift-baseline").getWidth()).isEqualTo("260px");
+    assertThat($(TextField.class).id("drift-schema").getWidth()).isEqualTo("220px");
+    assertThat(run.findAncestor(com.vaadin.flow.component.card.Card.class)).isNull();
+    assertThat($(Paragraph.class).id("drift-intro").findAncestor(com.vaadin.flow.component.card.Card.class)).isNull();
+  }
+
+  @Test
+  void page_carriesItsDesignWidthClass() {
+    navigate(DriftView.class);
+
+    assertThat(getCurrentView().getElement().getClassList()).contains("lbui-page", "lbui-page--narrow")
+        .doesNotContain("lbui-page--wide");
+  }
 }

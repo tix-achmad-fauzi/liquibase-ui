@@ -2,15 +2,14 @@ package io.github.liquibaseui.app.ui;
 
 import com.vaadin.flow.component.Composite;
 import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.html.Anchor;
+import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H3;
 import com.vaadin.flow.component.html.Paragraph;
-import com.vaadin.flow.component.icon.VaadinIcon;
+import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.notification.NotificationVariant;
-import com.vaadin.flow.component.orderedlayout.FlexComponent;
-import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
-import com.vaadin.flow.component.textfield.TextArea;
 import com.vaadin.flow.server.streams.DownloadHandler;
 import com.vaadin.flow.server.streams.DownloadResponse;
 import io.github.liquibaseui.core.domain.operation.OperationPlan;
@@ -23,15 +22,19 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.FormatStyle;
 
 /**
- * The SQL part of the preview panel: title, fingerprint line, the redacted SQL and its Copy and
- * Download actions. It only ever holds the redacted text.
+ * The SQL part of the preview panel: a heading row with the protected pill, a dashed placeholder
+ * before a preview, and after it the fingerprint line, the redacted SQL in a {@link CodeBlock} and
+ * small Copy SQL and Download SQL buttons. It only ever holds the redacted text.
  */
 class PreviewSqlSection extends Composite<VerticalLayout> {
 
   private static final String DOWNLOAD_CONTENT_TYPE = "application/sql";
 
+  private final ProtectedBadge protectedBadge = new ProtectedBadge();
+  private final Div placeholder = new Div();
+  private final Div shown = new Div();
   private final Paragraph meta = new Paragraph();
-  private final TextArea sql = new TextArea();
+  private final CodeBlock code = new CodeBlock("");
   private final Button copy = new Button();
   private final Anchor download = new Anchor();
   private String redactedSql = "";
@@ -41,50 +44,60 @@ class PreviewSqlSection extends Composite<VerticalLayout> {
     content.setPadding(false);
     content.setSpacing(false);
     content.addClassName("lbui-preview-sql");
+    Div heading = new Div(new H3(getTranslation("preview.title")), protectedBadge.getContent());
+    heading.addClassName("lbui-preview-sql-heading");
+    placeholder.setId("preview-sql-placeholder");
+    placeholder.addClassName("lbui-sql-placeholder");
+    placeholder.setText(getTranslation("preview.sql.label"));
     meta.setId("preview-meta");
     meta.addClassNames("lbui-text-tertiary", "lbui-mono");
-    sql.setId("preview-sql");
-    sql.setLabel(getTranslation("preview.sql.label"));
-    sql.setReadOnly(true);
-    sql.setWidthFull();
-    sql.setMinRows(8);
-    sql.setMaxRows(24);
-    sql.addClassName("lbui-mono");
+    Span label = new Span(getTranslation("preview.sql.label"));
+    label.addClassName("lbui-labelled-label");
+    // The <pre> carries the id and is focusable, so keyboard users can scroll a long script.
+    code.getElement().getChild(0).setAttribute("id", "preview-sql").setAttribute("tabindex", "0");
     copy.setId("preview-copy");
     copy.setText(getTranslation("preview.copy"));
-    copy.setIcon(VaadinIcon.COPY.create());
+    copy.addThemeVariants(ButtonVariant.SMALL);
+    copy.addClassName("lbui-button--secondary-small");
     copy.addClickListener(event -> copySql());
     download.setId("preview-download");
     download.setText(getTranslation("preview.download"));
-    HorizontalLayout actions = new HorizontalLayout(copy, download);
-    actions.setAlignItems(FlexComponent.Alignment.BASELINE);
+    download.addClassName("lbui-button-link");
+    Div actions = new Div(copy, download);
     actions.addClassName("lbui-preview-sql-actions");
-    content.add(new H3(getTranslation("preview.title")), meta, sql, actions);
+    shown.addClassName("lbui-preview-sql-shown");
+    shown.add(meta, label, code, actions);
+    content.add(heading, placeholder, shown);
     clear();
+  }
+
+  /** Shows or hides the tinted "Protected environment" pill in the heading. */
+  void setProtected(boolean protectedEnvironment) {
+    protectedBadge.getContent().setVisible(protectedEnvironment);
   }
 
   /** Shows the plan's SQL, redacted, with its fingerprint and expiry, and enables Copy and Download. */
   void show(OperationPlan plan) {
     redactedSql = RedactionSanitizer.redact(plan.previewSql());
-    sql.setValue(redactedSql);
+    code.setCode(redactedSql);
     meta.setText(getTranslation("preview.meta", plan.fingerprint(), format(plan.expiresAt())));
-    meta.setVisible(true);
     byte[] bytes = redactedSql.getBytes(StandardCharsets.UTF_8);
     String fileName = "liquibase-ui-preview-" + plan.id().value() + ".sql";
     download.setHref(DownloadHandler.fromInputStream(event ->
         new DownloadResponse(new ByteArrayInputStream(bytes), fileName, DOWNLOAD_CONTENT_TYPE, bytes.length)));
     copy.setEnabled(true);
-    download.setVisible(true);
+    placeholder.setVisible(false);
+    shown.setVisible(true);
   }
 
   void clear() {
     redactedSql = "";
-    sql.clear();
+    code.setCode("");
     meta.setText("");
-    meta.setVisible(false);
     download.removeHref();
-    download.setVisible(false);
     copy.setEnabled(false);
+    shown.setVisible(false);
+    placeholder.setVisible(true);
   }
 
   /** The SQL as shown, copied and downloaded (redacted). */

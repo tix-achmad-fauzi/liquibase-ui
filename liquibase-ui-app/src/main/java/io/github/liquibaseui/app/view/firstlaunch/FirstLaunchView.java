@@ -5,7 +5,6 @@ import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.confirmdialog.ConfirmDialog;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Span;
-import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.notification.NotificationVariant;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.router.BeforeEnterEvent;
@@ -19,6 +18,7 @@ import io.github.liquibaseui.app.navigation.NavigationRegistry;
 import io.github.liquibaseui.app.service.StartupStateService;
 import io.github.liquibaseui.app.session.ProjectSession;
 import io.github.liquibaseui.app.ui.BackgroundTasks;
+import io.github.liquibaseui.app.ui.Toasts;
 import io.github.liquibaseui.app.ui.WorkspaceFolderPicker;
 import io.github.liquibaseui.core.domain.project.Project;
 import io.github.liquibaseui.core.domain.project.ProjectScaffold;
@@ -163,9 +163,7 @@ public class FirstLaunchView extends VerticalLayout implements HasDynamicTitle, 
       if (code == ErrorCode.PROJECT_NAME_INVALID || code == ErrorCode.PROJECT_ALREADY_EXISTS) {
         dialog.showNameError(message);
       } else {
-        Notification failed = new Notification(message, FirstLaunchSteps.NOTIFICATION_DURATION_MS);
-        failed.addThemeVariants(NotificationVariant.ERROR);
-        failed.open();
+        Toasts.show(message, NotificationVariant.ERROR);
       }
     });
   }
@@ -224,16 +222,11 @@ public class FirstLaunchView extends VerticalLayout implements HasDynamicTitle, 
     if (isAdmin()) {
       return true;
     }
-    Notification denied = new Notification(
-        getTranslation("error." + ErrorCode.ACCESS_DENIED.name()), FirstLaunchSteps.NOTIFICATION_DURATION_MS);
-    denied.addThemeVariants(NotificationVariant.ERROR);
-    denied.open();
+    Toasts.show(getTranslation("error." + ErrorCode.ACCESS_DENIED.name()), NotificationVariant.ERROR);
     return false;
   }
 
   private void notify(String key, NotificationVariant variant) {
-    Notification notification = new Notification(getTranslation(key), FirstLaunchSteps.NOTIFICATION_DURATION_MS);
-    notification.addThemeVariants(variant);
-    notification.open();
+    Toasts.show(getTranslation(key), variant);
   }
 }
